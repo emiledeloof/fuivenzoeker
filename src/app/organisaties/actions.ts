@@ -12,7 +12,7 @@ import { sendMail } from "@/lib/mail";
 import { parseText, slugify } from "@/lib/validation";
 import { withinLimit } from "@/lib/rate-limit";
 import { saveAvatar } from "@/lib/uploads";
-import { BAD_IMAGE, parseOrganisation, saveImage } from "./form-values";
+import { parseOrganisation, saveImage } from "./form-values";
 
 export async function createOrganisation(form: FormData): Promise<ActionState> {
   const user = await requireUser();
@@ -23,8 +23,8 @@ export async function createOrganisation(form: FormData): Promise<ActionState> {
   if (!(await withinLimit(`create-organisation:${user.id}`, 5, 3600))) {
     return { error: "Je hebt net al veel organisaties gemaakt. Probeer het later opnieuw." };
   }
-  const logo = await saveImage(form.get("logo"), saveAvatar);
-  if (logo === null) return { error: BAD_IMAGE };
+  const { image: logo, error: imageError } = await saveImage(form.get("logo"), saveAvatar, user.id);
+  if (imageError) return { error: imageError };
 
   const base = slugify(values.name) || "organisatie";
   const slug = await db.transaction(async (tx) => {

@@ -6,7 +6,8 @@ export async function GET(_request: Request, { params }: RouteContext<"/uploads/
   return new Response(new Uint8Array(file), {
     headers: {
       "Content-Type": "image/webp",
-      "Cache-Control": "public, max-age=31536000, immutable",
+      // Short and private, so a deleted photo does not live on in caches.
+      "Cache-Control": "private, max-age=3600",
     },
   });
 }

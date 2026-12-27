@@ -8,12 +8,12 @@ import { db } from "@/db";
 import { event, member, memberInvitation, memberRole, organisation } from "@/db/schema";
 import { deleteOrganisation } from "@/lib/account";
 import { isUuid, parseText } from "@/lib/validation";
-import { sendMail } from "@/lib/mail";
+import { mailInBackground } from "@/lib/mail";
 import { getRole } from "@/lib/organisations";
 import { withinLimit } from "@/lib/rate-limit";
 import type { Role } from "@/lib/roles";
 import { deleteUpload, saveAvatar } from "@/lib/uploads";
-import { BAD_IMAGE, parseOrganisation, saveImage } from "../../form-values";
+import { parseOrganisation, saveImage } from "../../form-values";
 import { roles } from "../../labels";
 import { requireAdmin, requireMember } from "./access";
 
@@ -24,11 +24,11 @@ function parseRole(form: FormData): Role {
 }
 
 export async function updateOrganisation(slug: string, form: FormData): Promise<ActionState> {
-  const { organisation: current } = await requireAdmin(slug);
+  const { user, organisation: current } = await requireAdmin(slug);
   const { values, error } = parseOrganisation(form);
   if (!values) return { error };
-  const logo = await saveImage(form.get("logo"), saveAvatar);
-  if (logo === null) return { error: BAD_IMAGE };
+  const { image: logo, error: imageError } = await saveImage(form.get("logo"), saveAvatar, user.id);
+  if (imageError) return { error: imageError };
 
   // shortcut: a new name after approval is not checked again, ask for a new approval when groups abuse that
   await db
@@ -67,16 +67,12 @@ export async function inviteMember(slug: string, form: FormData): Promise<Action
       .returning();
   });
   refresh();
-  try {
-    await sendMail(
-      email,
-      `Uitnodiging van ${current.name}`,
-      `Dag,\n\n${current.name} nodigt je op Fuivenzoeker uit als ${roles[role].toLowerCase()}. Bekijk de uitnodiging via deze link:\n${process.env.BETTER_AUTH_URL}/uitnodiging/${invitation.id}\n\nDe link blijft 7 dagen geldig. Ken je deze organisatie niet? Dan hoef je niets te doen.`,
-    );
-  } catch (error) {
-    console.error("Sending mail failed", error);
-    return { error: "De mail kon niet verstuurd worden. Nodig dit adres later opnieuw uit." };
-  }
+  mailInBackground(
+    "invitation",
+    email,
+    `Uitnodiging van ${current.name}`,
+    `Dag,\n\n${current.name} nodigt je op Fuivenzoeker uit als ${roles[role].toLowerCase()}. Bekijk de uitnodiging via deze link:\n${process.env.BETTER_AUTH_URL}/uitnodiging/${invitation.id}\n\nDe link blijft 7 dagen geldig. Ken je deze organisatie niet? Dan hoef je niets te doen.`,
+  );
   return { saved: `De uitnodiging is verstuurd naar ${email}.` };
 }
 

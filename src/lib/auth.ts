@@ -1,26 +1,22 @@
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { and, eq } from "drizzle-orm";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { username } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { after } from "next/server";
 import { cache } from "react";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
-import { sendMail } from "./mail";
+import { mailInBackground } from "./mail";
 import { parseName } from "./profile";
-
-// Not awaited by the caller: response time would reveal whether an address has an account.
-function mailInBackground(...args: Parameters<typeof sendMail>) {
-  after(() => sendMail(...args).catch((error) => console.error("Sending mail failed", error)));
-}
+import { parseText } from "./validation";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   rateLimit: { storage: "database" },
   // Profile changes go through our own server action, which validates them.
-  disabledPaths: ["/update-user", "/sign-in/username", "/is-username-available"],
+  disabledPaths: ["/update-user", "/sign-in/username", "/is-username-available", "/verify-password"],
   user: {
     additionalFields: {
       isPublic: { type: "boolean", defaultValue: false, input: false },
@@ -31,23 +27,49 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
+    // No name in these two mails: whoever filled in the address may not be its owner.
     sendResetPassword: async ({ user, url }) =>
       mailInBackground(
+        "password-reset",
         user.email,
         "Kies een nieuw wachtwoord",
-        `Dag ${user.name},\n\nKies een nieuw wachtwoord via deze link:\n${url}\n\nHeb je dit niet gevraagd? Dan hoef je niets te doen.`,
+        `Dag,\n\nKies een nieuw wachtwoord via deze link:\n${url}\n\nHeb je dit niet gevraagd? Dan hoef je niets te doen.`,
       ),
   },
   emailVerification: {
     sendOnSignUp: true,
     sendOnSignIn: true,
-    autoSignInAfterVerification: true,
-    sendVerificationEmail: async ({ user, url }) =>
+    // The link only confirms the address: signing in still takes the password.
+    autoSignInAfterVerification: false,
+    sendVerificationEmail: async ({ user, url }) => {
+      const link = new URL(url);
+      link.searchParams.set("callbackURL", "/aanmelden?bevestigd=1");
       mailInBackground(
+        "confirmation",
         user.email,
         "Bevestig je e-mailadres",
-        `Dag ${user.name},\n\nBevestig je e-mailadres via deze link:\n${url}\n\nHeb je geen account gemaakt op Fuivenzoeker? Dan hoef je niets te doen.`,
-      ),
+        `Dag,\n\nBevestig je e-mailadres via deze link:\n${link}\n\nHeb je geen account gemaakt op Fuivenzoeker? Dan hoef je niets te doen.`,
+      );
+    },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+      // Better Auth hides whether an address has an account, so what we refuse has to be refused before it looks.
+      const { name, username, displayUsername, email } = ctx.body ?? {};
+      if (!parseName(name) || typeof username !== "string" || !username || displayUsername !== undefined) {
+        throw new APIError("BAD_REQUEST", { code: "INVALID_PROFILE" });
+      }
+      // Someone else may have filled in this address before: the last sign-up counts, until one is confirmed.
+      const address = parseText(email, 254)?.toLowerCase();
+      if (address) {
+        await db.delete(schema.user).where(and(eq(schema.user.email, address), eq(schema.user.emailVerified, false)));
+      }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      // The user in the normal answer differs in details between a new and a known address.
+      if (ctx.path === "/sign-up/email" && !(ctx.context.returned instanceof APIError)) return ctx.json({ status: true });
+    }),
   },
   databaseHooks: {
     user: {

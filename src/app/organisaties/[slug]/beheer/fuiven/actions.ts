@@ -11,21 +11,24 @@ import { cancelEvent } from "@/lib/events";
 import { withinLimit } from "@/lib/rate-limit";
 import { deleteUpload, savePoster } from "@/lib/uploads";
 import { parseEvent, slugify } from "@/lib/validation";
-import { BAD_IMAGE, saveImage } from "../../../form-values";
+import { saveImage } from "../../../form-values";
 import { requireEditor, requireEvent } from "../access";
 
 const PAST = "Deze fuif is al voorbij. Pas de datum aan om ze te publiceren.";
 const NOT_APPROVED = "Een moderator moet jullie organisatie nog goedkeuren. Bewaar de fuif intussen als concept.";
 
 export async function createEvent(slug: string, form: FormData): Promise<ActionState> {
-  const { organisation } = await requireEditor(slug);
+  const { user, organisation } = await requireEditor(slug);
   const { values, error } = parseEvent(form);
   if (!values) return { error };
   const publish = form.has("publish");
   if (publish && !organisation.approvedAt) return { error: NOT_APPROVED };
   if (publish && values.endsAt <= new Date()) return { error: PAST };
-  const poster = await saveImage(form.get("poster"), savePoster);
-  if (poster === null) return { error: BAD_IMAGE };
+  if (!(await withinLimit(`create-event:${user.id}`, 20, 3600))) {
+    return { error: "Je hebt net al veel fuiven gemaakt. Probeer het later opnieuw." };
+  }
+  const { image: poster, error: imageError } = await saveImage(form.get("poster"), savePoster, user.id);
+  if (imageError) return { error: imageError };
 
   const [created] = await db
     .insert(event)
@@ -41,7 +44,7 @@ export async function createEvent(slug: string, form: FormData): Promise<ActionS
 }
 
 export async function updateEvent(slug: string, id: string, form: FormData): Promise<ActionState> {
-  const { organisation, event: current } = await requireEvent(slug, id);
+  const { user, organisation, event: current } = await requireEvent(slug, id);
   const { values, error } = parseEvent(form);
   if (!values) return { error };
   const publish = form.has("publish");
@@ -53,8 +56,8 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
       error: "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
     };
   }
-  const poster = await saveImage(form.get("poster"), savePoster);
-  if (poster === null) return { error: BAD_IMAGE };
+  const { image: poster, error: imageError } = await saveImage(form.get("poster"), savePoster, user.id);
+  if (imageError) return { error: imageError };
 
   const [updated] = await db
     .update(event)
