@@ -70,7 +70,7 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
 export async function cancelPublishedEvent(slug: string, id: string): Promise<ActionState> {
   const { user, role, event: current } = await requireEvent(slug, id);
   if (role !== "admin") notFound();
-  if (!withinLimit(`cancel-event:${user.id}`, 10, 3600)) {
+  if (!(await withinLimit(`cancel-event:${user.id}`, 10, 3600))) {
     return { error: "Je hebt net al veel fuiven geannuleerd. Probeer het later opnieuw." };
   }
   const cancelled = current.endsAt > new Date() && (await cancelEvent(id));

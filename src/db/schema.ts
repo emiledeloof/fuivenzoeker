@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   index,
@@ -19,7 +20,7 @@ const updatedAt = timestamp({ withTimezone: true })
   .defaultNow()
   .$onUpdate(() => new Date());
 
-// These four tables are read and written by Better Auth: keep the property names.
+// These five tables are read and written by Better Auth: keep the property names.
 export const user = pgTable("user", {
   id: text().primaryKey(),
   name: text().notNull(),
@@ -84,6 +85,24 @@ export const verification = pgTable(
     updatedAt,
   },
   (t) => [index().on(t.identifier)],
+);
+
+export const rateLimit = pgTable("rate_limit", {
+  id: text().primaryKey(),
+  key: text().notNull().unique(),
+  count: integer().notNull(),
+  lastRequest: bigint({ mode: "number" }).notNull(),
+});
+
+// Counted by withinLimit. Not in rate_limit: Better Auth deletes rows there after a minute.
+export const actionLimit = pgTable(
+  "action_limit",
+  {
+    key: text().primaryKey(),
+    count: integer().notNull(),
+    resetsAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [index().on(t.resetsAt)],
 );
 
 const id = uuid().primaryKey().defaultRandom();

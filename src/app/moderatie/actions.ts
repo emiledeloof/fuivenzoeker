@@ -32,7 +32,7 @@ export async function createReport(target: unknown, form: FormData): Promise<Rep
   };
   if (!(await targets[kind]())) return gone;
 
-  if (!withinLimit(`report:${reporterId}`, 10, 3600)) {
+  if (!(await withinLimit(`report:${reporterId}`, 10, 3600))) {
     return { error: "Je hebt veel meldingen verstuurd. Probeer het later opnieuw." };
   }
 

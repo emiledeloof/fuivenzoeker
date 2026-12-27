@@ -47,7 +47,7 @@ export async function inviteMember(slug: string, form: FormData): Promise<Action
   if (!email || !/^[^\s@,;:<>"()]+@[^\s@,;:<>"()]+\.[^\s@,;:<>"()]+$/.test(email)) {
     return { error: "Vul een geldig e-mailadres in." };
   }
-  if (!withinLimit(`invite-member:${user.id}`, 20, 3600)) {
+  if (!(await withinLimit(`invite-member:${user.id}`, 20, 3600))) {
     return { error: "Je hebt net al veel uitnodigingen verstuurd. Probeer het later opnieuw." };
   }
 

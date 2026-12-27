@@ -10,7 +10,7 @@ export type DeleteState = { error?: string; deleted?: boolean };
 
 export async function deleteAccount(_previous: DeleteState, form: FormData): Promise<DeleteState> {
   const { id } = await requireUser();
-  if (!withinLimit(`delete-account:${id}`, 5, 900)) {
+  if (!(await withinLimit(`delete-account:${id}`, 5, 900))) {
     return { error: "Te veel pogingen. Probeer het over een kwartier opnieuw." };
   }
 
