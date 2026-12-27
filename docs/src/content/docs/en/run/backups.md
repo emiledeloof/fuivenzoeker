@@ -16,7 +16,7 @@ docker compose exec -T postgres pg_dump -U fuivenzoeker -Fc fuivenzoeker > fuive
 docker compose exec -T app tar -C /data/uploads -cf - . > uploads.tar
 ```
 
-Copy both files and `fuivenzoeker.env` to another place, every day, encrypted.
+Copy both files and `fuivenzoeker.env` to another place, every day, encrypted. Delete old ones after the period that your privacy page promises.
 
 ## Restore
 
