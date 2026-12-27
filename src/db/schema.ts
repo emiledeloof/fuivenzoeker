@@ -335,6 +335,10 @@ export const eventMessage = pgTable(
     eventId,
     senderId: text().references(() => user.id, { onDelete: "set null" }), // only for moderators
     text: text().notNull(),
+    // waiting: it has a word of the word list, and nobody gets it until a moderator decides
+    state: text({ enum: ["sent", "waiting", "refused"] })
+      .notNull()
+      .default("sent"),
     createdAt,
   },
   (t) => [index().on(t.eventId, t.createdAt)],
@@ -381,6 +385,7 @@ export const report = pgTable(
     userId: text().references(() => user.id, cascade),
     eventId: uuid().references(() => event.id, cascade),
     organisationId: uuid().references(() => organisation.id, cascade),
+    automatic: boolean().notNull().default(false), // made by flagTexts, the reason is the text that was found
     reason: text().notNull(),
     resolvedAt: timestamp({ withTimezone: true }),
     createdAt,
@@ -403,9 +408,11 @@ export const moderatorDecision = pgTable("moderator_decision", {
       "event_cancelled",
       "user_blocked",
       "report_resolved",
+      "message_approved",
+      "message_refused",
     ],
   }).notNull(),
-  target: text().notNull(), // slug of the organisation or the party, id of the user or the report
+  target: text().notNull(), // slug of the organisation or the party, id of the user, the report or the message
   createdAt,
 });
 

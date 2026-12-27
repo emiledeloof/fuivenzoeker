@@ -4,7 +4,8 @@ import { mock, test } from "node:test";
 import { eq } from "drizzle-orm";
 import nodemailer from "nodemailer";
 import { db } from "@/db";
-import { user } from "@/db/schema";
+import { report, user } from "@/db/schema";
+import { wordList } from "@/lib/word-list";
 import { newUser, times } from "./fixtures.ts";
 import { runBackground, setHeaders } from "./next-stubs.ts";
 
@@ -56,6 +57,16 @@ test("an address is confirmed only by the link and the password of the same sign
   assert.equal((await signIn(email, "tweede-wachtwoord", second.token)).status, 200);
   assert.equal((await find(email))?.emailVerified, true);
   assert.equal((await signIn(email, "tweede-wachtwoord")).status, 200);
+});
+
+test("a username on the word list is flagged once the address is confirmed", async () => {
+  const email = `${newName()}@example.com`;
+  const { token } = await signUp(email, "wachtwoord", `${wordList[0]}_${newName()}`);
+  const { id } = (await find(email))!;
+  assert.equal(await db.$count(report, eq(report.userId, id)), 0);
+  assert.equal((await signIn(email, "wachtwoord", token)).status, 200);
+  assert.equal((await signIn(email, "wachtwoord", token)).status, 200);
+  assert.equal(await db.$count(report, eq(report.userId, id)), 1);
 });
 
 test("a sign-up that is refused leaves the earlier one alone", async () => {

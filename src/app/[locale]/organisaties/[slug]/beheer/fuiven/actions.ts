@@ -11,6 +11,7 @@ import { event, ticket } from "@/db/schema";
 import { localeRedirect } from "@/i18n/redirect";
 import { findChanges, pendingNews, storeDetails } from "@/lib/event-changes";
 import { cancelEvent } from "@/lib/events";
+import { eventTexts, flagTexts } from "@/lib/flags";
 import { notifyFollowers } from "@/lib/followers";
 import type { Transaction } from "@/lib/friends";
 import { withinLimit } from "@/lib/rate-limit";
@@ -45,7 +46,10 @@ export async function createEvent(slug: string, form: FormData): Promise<ActionS
         status: publish ? "published" : "draft",
       })
       .returning();
-    if (publish) await notifyFollowers(tx, created.id);
+    if (publish) {
+      await notifyFollowers(tx, created.id);
+      await flagTexts(tx, { eventId: created.id }, eventTexts(created));
+    }
     return created;
   };
   const created = await storeImage(poster, () => db.transaction(create));
@@ -89,6 +93,9 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
       .where(eq(event.id, id))
       .returning();
     if (publish && before.status === "draft") await notifyFollowers(tx, id);
+    if (updated.status === "published") {
+      await flagTexts(tx, { eventId: id }, eventTexts(updated), before.status === "draft" ? [] : eventTexts(before));
+    }
     return { before, updated };
   };
   const result = await storeImage(poster, () => db.transaction(save));

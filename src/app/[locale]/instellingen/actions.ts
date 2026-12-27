@@ -6,6 +6,7 @@ import { refresh } from "next/cache";
 import { db } from "@/db";
 import { user } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
+import { flagTexts } from "@/lib/flags";
 import { parseName } from "@/lib/profile";
 import { deleteUploads, saveAvatar } from "@/lib/uploads";
 import { saveImage, storeImage } from "../organisaties/form-values";
@@ -30,6 +31,7 @@ export async function saveProfile(_previous: SaveState, form: FormData): Promise
         .update(user)
         .set({ name, isPublic: form.get("isPublic") === "on", image }) // undefined keeps the current photo
         .where(eq(user.id, currentUser.id));
+      if (locked) await flagTexts(tx, { userId: locked.id }, [locked.username, name], [locked.username, locked.name]);
       return locked;
     }),
   );
