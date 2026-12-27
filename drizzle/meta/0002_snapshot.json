@@ -1,5 +1,5 @@
 {
-  "id": "bd72bae0-a60f-42be-845f-caa186927fde",
+  "id": "161749cd-b505-4b91-9741-141aa117912d",
   "prevId": "2ca51158-4314-440e-9c8f-4134fc135416",
   "version": "7",
   "dialect": "postgresql",
@@ -988,12 +988,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "organisation_id": {
-          "name": "organisation_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "read_at": {
           "name": "read_at",
           "type": "timestamp with time zone",
@@ -1070,19 +1064,6 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "notification_organisation_id_organisation_id_fk": {
-          "name": "notification_organisation_id_organisation_id_fk",
-          "tableFrom": "notification",
-          "tableTo": "organisation",
-          "columnsFrom": [
-            "organisation_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1127,25 +1108,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "proof": {
-          "name": "proof",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "created_by_id": {
-          "name": "created_by_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "approved_at": {
-          "name": "approved_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1162,21 +1124,7 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {
-        "organisation_created_by_id_user_id_fk": {
-          "name": "organisation_created_by_id_user_id_fk",
-          "tableFrom": "organisation",
-          "tableTo": "user",
-          "columnsFrom": [
-            "created_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "organisation_slug_unique": {
@@ -1893,6 +1841,7 @@
       "schema": "public",
       "values": [
         "admin",
+        "editor",
         "scanner"
       ]
     },
@@ -1903,8 +1852,7 @@
         "friend_request",
         "friend_accepted",
         "event_invite",
-        "event_cancelled",
-        "organisation_approved"
+        "event_cancelled"
       ]
     },
     "public.province": {

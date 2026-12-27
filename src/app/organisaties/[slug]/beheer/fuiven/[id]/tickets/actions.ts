@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { ticketType } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fromLocalInput } from "@/lib/dates";
+import { canEdit } from "@/lib/roles";
 import { parseCount } from "@/lib/ticket-rules";
 import { deleteTicketType, getManagedEvent, updateTicketType } from "@/lib/tickets";
 import { isUuid, parseText } from "@/lib/validation";
@@ -13,9 +14,9 @@ export type TypeState = { error?: string; saved?: boolean };
 
 const NO_ACCESS = "Je hebt geen toegang tot deze fuif.";
 
-async function isAdmin(eventId: string) {
+async function mayEdit(eventId: string) {
   const user = await requireUser();
-  return (await getManagedEvent(eventId, user.id))?.role === "admin";
+  return canEdit((await getManagedEvent(eventId, user.id))?.role);
 }
 
 /** Without a type id this creates a new type. */
@@ -25,7 +26,7 @@ export async function saveType(
   _previous: TypeState,
   form: FormData,
 ): Promise<TypeState> {
-  if (!(await isAdmin(eventId))) return { error: NO_ACCESS };
+  if (!(await mayEdit(eventId))) return { error: NO_ACCESS };
   if (typeId !== null && !isUuid(typeId)) return { error: "Dit tickettype bestaat niet meer." };
 
   const name = parseText(form.get("name"), 80);
@@ -55,7 +56,7 @@ export async function saveType(
 }
 
 export async function removeType(eventId: string, typeId: string): Promise<TypeState> {
-  if (!(await isAdmin(eventId)) || !isUuid(typeId)) return { error: NO_ACCESS };
+  if (!(await mayEdit(eventId)) || !isUuid(typeId)) return { error: NO_ACCESS };
   const error = await deleteTicketType(eventId, typeId);
   if (error) return { error };
   refresh();

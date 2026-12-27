@@ -20,7 +20,7 @@ export async function createOrganisation(form: FormData): Promise<ActionState> {
   if (!values) return { error };
   const proof = parseText(form.get("proof"), 200);
   if (!proof) return { error: "Vertel in maximaal 200 tekens hoe een moderator kan nagaan wie jullie zijn." };
-  if (!withinLimit(`create-organisation:${user.id}`, 5, 3600)) {
+  if (!(await withinLimit(`create-organisation:${user.id}`, 5, 3600))) {
     return { error: "Je hebt net al veel organisaties gemaakt. Probeer het later opnieuw." };
   }
   const logo = await saveImage(form.get("logo"), saveAvatar);
