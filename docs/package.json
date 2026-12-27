@@ -16,5 +16,8 @@
     "@fontsource-variable/bricolage-grotesque": "^6.0.1",
     "astro": "^7.5.3",
     "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }

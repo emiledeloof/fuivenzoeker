@@ -9,7 +9,7 @@ sidebar:
 
 | In the log | What to do |
 | --- | --- |
-| `Missing environment variables` | Add them and start the container again. |
+| `Missing environment variables` | The app exits with code 1. Add the settings that the line names. |
 | `Migrating the database failed` | The app exits and starts again. If it keeps coming back, the lines below it say why. |
 | `Idle database connection dropped` | Harmless once. Often: look at the database or the network. |
 | `Sending mail failed` | It is not sent again. Someone without a confirmation mail gets a new one by signing in. |

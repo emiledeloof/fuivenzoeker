@@ -10,6 +10,8 @@ sidebar:
 3. Werk je met tickets? [Voeg ze nu toe](../tickets/).
 4. Kies **Opslaan en publiceren**.
 
+![De onderkant van een concept, met de knoppen om op te slaan en te publiceren](../../../assets/nl/publish.webp)
+
 Publiceren kan pas als een moderator je organisatie heeft goedgekeurd.
 
 ## Aanpassen

@@ -8,6 +8,8 @@ sidebar:
 1. Open the party, choose how many tickets you want and choose **Get tickets**.
 2. At the door, open **My tickets** and show the QR code. Each ticket works once.
 
+![A ticket with its QR code](../../../../assets/en/ticket.webp)
+
 The admins see your name, even when your profile is private.
 
 :::tip[No signal or an empty battery?]

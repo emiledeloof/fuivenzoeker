@@ -8,6 +8,8 @@ sidebar:
 1. Open de fuif, kies hoeveel tickets je wil en kies **Neem tickets**.
 2. Open aan de deur **Mijn tickets** en toon de QR-code. Elk ticket werkt één keer.
 
+![Een ticket met de QR-code](../../../assets/nl/ticket.webp)
+
 De beheerders zien je naam, ook als je profiel privé is.
 
 :::tip[Geen bereik of platte batterij?]

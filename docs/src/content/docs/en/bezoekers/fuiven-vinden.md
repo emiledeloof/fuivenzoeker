@@ -9,6 +9,8 @@ sidebar:
 2. Open **Date and province** to filter further.
 3. On the page of the party, choose **I'm going**. Your friends see that, others only see the number.
 
+![The list of parties, with the search field at the top](../../../../assets/en/find.webp)
+
 :::note
 **I'm going** is not a ticket. If there are tickets, [get one too](../tickets/).
 :::

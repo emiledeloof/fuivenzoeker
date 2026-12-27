@@ -19,6 +19,10 @@ Kies bij het aanmelden **Wachtwoord vergeten?**. Je wordt daarna overal afgemeld
 
 Klik bovenaan op je naam of foto en kies **Profiel bewerken**.
 
+## Een andere taal
+
+Kies onderaan **English**. Je mails komen dan ook in het Engels.
+
 ## Je account verwijderen
 
 Klik bovenaan op je naam of foto, kies **Profiel bewerken** en scrol naar **Account verwijderen**. Dat kan je niet ongedaan maken.

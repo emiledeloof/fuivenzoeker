@@ -9,6 +9,8 @@ sidebar:
 2. Give the type a name, the **Number of tickets** and **Max. per person**.
 3. Choose **Add**.
 
+![The Tickets page, with a ticket type and the guest list](../../../../assets/en/ticket-types.webp)
+
 There are never more tickets handed out than the number you enter. You can change it later, but not to less than what has been taken.
 
 ## The guest list

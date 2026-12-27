@@ -9,6 +9,8 @@ sidebar:
 2. Open **Datum en provincie** om verder te filteren.
 3. Kies op de pagina van de fuif **Ik ga**. Je vrienden zien dat, anderen zien enkel het aantal.
 
+![De lijst met fuiven, met bovenaan het zoekveld](../../../assets/nl/find.webp)
+
 :::note
 **Ik ga** is geen ticket. Zijn er tickets, [neem er dan ook een](../tickets/).
 :::

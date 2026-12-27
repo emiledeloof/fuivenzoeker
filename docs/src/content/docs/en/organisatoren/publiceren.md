@@ -10,6 +10,8 @@ sidebar:
 3. Using tickets? [Add them now](../tickets/).
 4. Choose **Save and publish**.
 
+![The bottom of a draft, with the buttons to save and to publish](../../../../assets/en/publish.webp)
+
 You can only publish once a moderator has approved your organisation.
 
 ## Changing

@@ -65,12 +65,12 @@ export const readSource = () => sourceFiles().join("\n").replace(/\s+/g, " ");
 
 /** Every call of withinLimit: the start of its key, the limit and the window. */
 export const readLimits = () =>
-  [...readSource().matchAll(/withinLimit\( ?`([\w-]+):[^`]+`, (\d+), (\d+)\)/g)]
+  [...readSource().matchAll(/withinLimit\( ?`([\w-]+):[^`]+`, (\d+), (\d+),? ?\)/g)]
     .map(([, key, limit, seconds]) => ({ key, limit: Number(limit), seconds: Number(seconds) }))
     .sort((a, b) => a.key.localeCompare(b.key));
 
 export const readEnvNames = () => [...read(".env.example").matchAll(/^([A-Z_]+)=/gm)].map(([, name]) => name);
 export const readRequiredEnv = () => {
   const [, list] = /const required = \[([^\]]+)\]/.exec(read("src/instrumentation.ts"))!;
-  return [...list.matchAll(/"(\w+)"/g)].map(([, name]) => name);
+  return [...list.matchAll(/["'](\w+)["']/g)].map(([, name]) => name);
 };

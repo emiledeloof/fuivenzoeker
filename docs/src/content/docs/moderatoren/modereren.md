@@ -3,12 +3,14 @@ title: Modereren
 description: Organisaties goedkeuren en meldingen afhandelen.
 ---
 
-Alles staat bovenaan bij **Moderatie**.
+Alles staat bovenaan bij **Moderatie**. Bij een nieuwe organisatie krijg je een mail.
 
 ## Een nieuwe organisatie
 
 1. Zoek op wat er bij **Wie zijn ze?** staat. Bij twijfel neem je contact op via een adres dat je zelf vond.
 2. Kies **Goedkeuren** of **Weigeren**.
+
+![Een organisatie die op goedkeuring wacht](../../../assets/nl/moderate.webp)
 
 Weigeren verwijdert de organisatie. Wie ze maakte, krijgt jouw reden in een mail.
 

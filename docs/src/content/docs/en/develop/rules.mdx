@@ -42,5 +42,6 @@ Better Auth limits signing in by itself, per address and in production only.
 
 - Every page that reads the session, the address or the database needs its own `loading.tsx`.
 - The server runs in UTC. Use `src/lib/dates.ts` for Belgian time.
-- Link with `src/components/link.tsx` and redirect with `src/i18n/redirect.ts`, to stay in the same language.
+- Texts are in `src/messages/`; a missing or extra key fails the type check. Mails use the language of the recipient (`user.locale`).
+- To stay in the same language, link with `src/components/link.tsx`, redirect with `src/i18n/redirect.ts` and use `localePath` for any other address.
 - A comment with `shortcut:` marks a limit that was chosen on purpose.

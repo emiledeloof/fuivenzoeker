@@ -19,6 +19,10 @@ When signing in, choose **Forgot your password?**. After that you are signed out
 
 Click your name or photo at the top and choose **Edit profile**.
 
+## Another language
+
+Choose **Nederlands** at the bottom. Your emails are then in Dutch too.
+
 ## Deleting your account
 
 Click your name or photo at the top, choose **Edit profile** and scroll to **Delete account**. You cannot undo this.

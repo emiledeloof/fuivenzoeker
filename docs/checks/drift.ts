@@ -41,7 +41,7 @@ test("both languages have the same guide", () => {
 });
 
 test("every text in bold in the guide is on the screen of the app", () => {
-  const source = readSource().replaceAll('\\"', '"');
+  const source = readSource().replace(/\\(["'])/g, "$1");
   const missing = [...guideNl, ...guideEn].flatMap(({ file, text }) =>
     [...text.matchAll(/\*\*(.+?)\*\*/gs)]
       .map(([, label]) => label.replace(/\s+/g, " "))

@@ -9,6 +9,8 @@ sidebar:
 2. Geef het type een naam, het **Aantal tickets** en **Max. per persoon**.
 3. Kies **Toevoegen**.
 
+![De pagina Tickets, met een tickettype en de gastenlijst](../../../assets/nl/ticket-types.webp)
+
 Er gaan nooit meer tickets weg dan het aantal dat je invult. Je kan het later aanpassen, maar niet lager dan wat al genomen is.
 
 ## De gastenlijst
