@@ -95,6 +95,9 @@ export const organisation = pgTable("organisation", {
   name: text().notNull(),
   description: text().notNull().default(""),
   logo: text(), // file name in UPLOAD_DIR
+  proof: text().notNull().default(""), // how a moderator can check who they are, only for moderators and admins
+  createdById: text().references(() => user.id, { onDelete: "set null" }),
+  approvedAt: timestamp({ withTimezone: true }), // null: waiting for a moderator
   createdAt,
   updatedAt,
 });
@@ -242,6 +245,7 @@ export const notificationType = pgEnum("notification_type", [
   "friend_accepted",
   "event_invite",
   "event_cancelled",
+  "organisation_approved",
 ]);
 
 export const notification = pgTable(
@@ -252,6 +256,7 @@ export const notification = pgTable(
     type: notificationType().notNull(),
     actorId: text().references(() => user.id, cascade),
     eventId: uuid().references(() => event.id, cascade),
+    organisationId: uuid().references(() => organisation.id, cascade),
     readAt: timestamp({ withTimezone: true }),
     createdAt,
   },

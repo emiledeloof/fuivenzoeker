@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Organisatie beheren" };
 
 export default async function ManagePage({ params }: PageProps<"/organisaties/[slug]/beheer">) {
   const { user, organisation, role } = await requireMember((await params).slug);
-  const { id, slug, name, description, logo } = organisation;
+  const { id, slug, name, description, logo, proof, approvedAt } = organisation;
   const isAdmin = role === "admin";
   const events = await db
     .select({
@@ -46,6 +46,25 @@ export default async function ManagePage({ params }: PageProps<"/organisaties/[s
           </p>
         </div>
       </header>
+
+      {!approvedAt && (
+        <section className="space-y-2 rounded-lg border-2 border-ink bg-flyer p-4">
+          <h2 className="text-xl font-extrabold">Wacht op goedkeuring</h2>
+          <p>
+            Een moderator moet deze organisatie nog bekijken. Tot dan zien enkel de leden de openbare pagina en kunnen
+            jullie nog geen fuiven publiceren of tickets aanbieden. Wie de organisatie maakte, krijgt een mail na de
+            beslissing.
+          </p>
+          {isAdmin && (
+            <>
+              <p>Intussen kan je wel al het logo en de gegevens invullen, leden uitnodigen en fuiven als concept klaarzetten.</p>
+              <p className="break-words">
+                <strong>Voor de moderator:</strong> {proof}
+              </p>
+            </>
+          )}
+        </section>
+      )}
 
       <section className="space-y-4">
         <h2 className="text-2xl font-extrabold">Fuiven</h2>

@@ -39,7 +39,7 @@ export default async function ManageEventPage({ params }: PageProps<"/organisati
       ) : (
         <ActionForm action={updateEvent.bind(null, slug, id)} className="mb-2 space-y-5">
           <EventFields event={event} />
-          {event.status === "draft" ? <DraftButtons /> : <button className="button">Opslaan</button>}
+          {event.status === "draft" ? <DraftButtons approved={organisation.approvedAt !== null} /> : <button className="button">Opslaan</button>}
         </ActionForm>
       )}
 

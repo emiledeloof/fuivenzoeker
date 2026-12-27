@@ -15,12 +15,14 @@ import { BAD_IMAGE, saveImage } from "../../../form-values";
 import { requireAdmin, requireEvent } from "../access";
 
 const PAST = "Deze fuif is al voorbij. Pas de datum aan om ze te publiceren.";
+const NOT_APPROVED = "Een moderator moet jullie organisatie nog goedkeuren. Bewaar de fuif intussen als concept.";
 
 export async function createEvent(slug: string, form: FormData): Promise<ActionState> {
   const { organisation } = await requireAdmin(slug);
   const { values, error } = parseEvent(form);
   if (!values) return { error };
   const publish = form.has("publish");
+  if (publish && !organisation.approvedAt) return { error: NOT_APPROVED };
   if (publish && values.endsAt <= new Date()) return { error: PAST };
   const poster = await saveImage(form.get("poster"), savePoster);
   if (poster === null) return { error: BAD_IMAGE };
@@ -39,10 +41,11 @@ export async function createEvent(slug: string, form: FormData): Promise<ActionS
 }
 
 export async function updateEvent(slug: string, id: string, form: FormData): Promise<ActionState> {
-  const { event: current } = await requireEvent(slug, id);
+  const { organisation, event: current } = await requireEvent(slug, id);
   const { values, error } = parseEvent(form);
   if (!values) return { error };
   const publish = form.has("publish");
+  if (publish && !organisation.approvedAt) return { error: NOT_APPROVED };
   if (publish && values.endsAt <= new Date()) return { error: PAST };
   const poster = await saveImage(form.get("poster"), savePoster);
   if (poster === null) return { error: BAD_IMAGE };

@@ -43,7 +43,8 @@ What the infrastructure has to provide:
 - Check that the proxy overwrites `X-Forwarded-For` instead of appending to what the visitor sent
 - Run exactly one instance: the rate limits are counted in memory and restart with the container
 - Fill in the marked placeholders in `src/app/privacy/page.tsx`
-- Appoint the first moderator, who then finds the open reports on `/moderatie`:
+- Appoint the first moderator. A new organisation cannot publish parties before a moderator approves it.
+  Moderators get a mail for each new organisation and find those and the open reports under "Moderatie" in the menu:
 
 ```sql
 update "user" set is_moderator = true where username = 'their-username';

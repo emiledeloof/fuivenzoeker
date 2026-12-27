@@ -39,6 +39,7 @@ export default function PrivacyPage() {
           <li>Welke fuiven je leuk vindt, waar je naartoe gaat en welke uitnodigingen je stuurt of krijgt.</li>
           <li>Je tickets, ook die je teruggeeft, en wanneer en door wie ze gescand zijn.</li>
           <li>Van welke organisaties je lid bent, met je rol, en uitnodigingen daarvoor op jouw e-mailadres.</li>
+          <li>Welke organisaties je maakte, en wat je invulde om een moderator te laten nagaan wie jullie zijn.</li>
           <li>Je berichten in de app, en meldingen die je over iets of iemand doet.</li>
         </ul>
         <p>We gebruiken dit om de site te laten werken en misbruik tegen te gaan. We verkopen niets door.</p>
@@ -64,6 +65,11 @@ export default function PrivacyPage() {
             Ben je lid van een organisatie, dan zien de beheerders je gebruikersnaam en je rol. Nodigen
             ze je uit, dan zien ze het e-mailadres dat ze daarvoor invulden.
           </li>
+          <li>
+            Maak je een organisatie, dan zien moderatoren je naam, gebruikersnaam, e-mailadres en sinds wanneer je
+            een account hebt, tot ze de organisatie goedkeuren of weigeren. Wat je voor hen invulde, zien ook de
+            andere beheerders van de organisatie.
+          </li>
           <li>Moderatoren lezen meldingen en zien wie ze stuurde.</li>
           <li>Wie de site technisch beheert, kan bij de databank en de bestanden.</li>
         </ul>
@@ -80,7 +86,9 @@ export default function PrivacyPage() {
         <p>
           We bewaren je gegevens zolang je account bestaat. Verwijder je je account, dan wissen we je
           profiel, foto, vrienden, tickets en aanmeldingen meteen. Een melding die je deed, blijft
-          bestaan zonder je naam. Een gastenlijst die een organisatie al downloadde, kunnen wij niet
+          bestaan zonder je naam. Een organisatie die je maakte en die nog een andere beheerder heeft, blijft
+          ook bestaan, met de tekst voor de moderator maar zonder link met jou. Weigert een moderator een
+          organisatie, dan wissen we ze meteen. Een gastenlijst die een organisatie al downloadde, kunnen wij niet
           wissen. In back-ups kunnen gegevens nog een tijd blijven staan:{" "}
           <mark>[IN TE VULLEN: hoelang back-ups bewaard worden]</mark>.
         </p>
