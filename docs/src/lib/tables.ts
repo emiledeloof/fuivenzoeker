@@ -15,6 +15,7 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
       organisation: "A youth group. It can publish once approved_at is set by a moderator.",
       member: "Who belongs to an organisation, with exactly one role.",
       member_invitation: "An open invitation to become a member. Its id is the secret in the mailed link, and it goes when it is accepted.",
+      follower: "Who hears about the new parties of an organisation. Only the number is ever shown.",
     },
   },
   {
@@ -60,6 +61,8 @@ export const limitNames: Record<string, string> = {
   invite: "Inviting friends to a party (one submit, whatever the number of friends)",
   "invite-member": "Inviting members to an organisation",
   mail: "Mails to one address, for each kind: confirmation, new password and invitation",
+  "publish-event": "Publishing drafts",
+  "rename-organisation": "Mails to the moderators about a new name, per organisation; the change itself always goes through",
   report: "Reports",
   "waiting-list": "Joining a waiting list",
 };

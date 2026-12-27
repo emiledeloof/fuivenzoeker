@@ -12,7 +12,7 @@ sidebar:
 
 ![De onderkant van een concept, met de knoppen om op te slaan en te publiceren](../../../assets/nl/publish.webp)
 
-Publiceren kan pas als een moderator je organisatie heeft goedgekeurd.
+Publiceren kan pas als een moderator je organisatie heeft goedgekeurd. Wie je organisatie volgt, krijgt één keer een melding.
 
 ## Aanpassen
 

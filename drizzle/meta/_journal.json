@@ -57,6 +57,13 @@
       "when": 1798383824761,
       "tag": "0007_superb_taskmaster",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798385915825,
+      "tag": "0008_red_blue_blade",
+      "breakpoints": true
     }
   ]
 }

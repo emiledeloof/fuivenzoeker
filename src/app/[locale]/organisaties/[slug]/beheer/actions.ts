@@ -4,6 +4,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import type { ActionState } from "@/components/action-form";
 import { db } from "@/db";
 import { event, member, memberInvitation, memberRole, organisation, user as userTable } from "@/db/schema";
@@ -12,6 +13,7 @@ import { localeRedirect } from "@/i18n/redirect";
 import { deleteOrganisation } from "@/lib/account";
 import { isUuid, parseText } from "@/lib/validation";
 import { mailInBackground } from "@/lib/mail";
+import { mailModerators } from "@/lib/moderators";
 import { getRole } from "@/lib/organisations";
 import { withinLimit } from "@/lib/rate-limit";
 import type { Role } from "@/lib/roles";
@@ -33,11 +35,30 @@ export async function updateOrganisation(slug: string, form: FormData): Promise<
   const { image: logo, error: imageError } = await saveImage(form.get("logo"), saveAvatar, user.id);
   if (imageError) return { error: t(imageError) };
 
-  // shortcut: a new name after approval is not checked again, ask for a new approval when groups abuse that
-  await db
-    .update(organisation)
-    .set({ ...values, logo }) // undefined keeps the current logo
-    .where(eq(organisation.id, current.id));
+  const before = await db.transaction(async (tx) => {
+    // Locked, so that two changes at the same moment each see the name they replace.
+    const [locked] = await tx
+      .select({ name: organisation.name, approvedAt: organisation.approvedAt })
+      .from(organisation)
+      .where(eq(organisation.id, current.id))
+      .for("no key update");
+    await tx
+      .update(organisation)
+      .set({ ...values, logo }) // undefined keeps the current logo
+      .where(eq(organisation.id, current.id));
+    return locked;
+  });
+  if (before?.approvedAt && before.name !== values.name) {
+    after(async () => {
+      // shortcut: a sixth new name within the hour is not mailed, list the changes under /moderatie when groups abuse that
+      if (!(await withinLimit(`rename-organisation:${current.id}`, 5, 3600))) return;
+      await mailModerators("renamed", {
+        organisation: values.name,
+        previous: before.name,
+        path: `/organisaties/${current.slug}`,
+      });
+    });
+  }
   if (logo && current.logo) await deleteUpload(current.logo);
   refresh();
   return { saved: (await getTranslations("manage"))("detailsSaved") };

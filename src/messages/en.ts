@@ -204,6 +204,7 @@ const en: Same<typeof nl> = {
     event_cancelled: "<b>{event}</b> has been cancelled.",
     organisation_approved: "<b>{organisation}</b> has been approved. You can now publish parties.",
     waiting_list_ticket: "A place became free: you have a ticket for <b>{event}</b>.",
+    event_published: "<b>{organisation}</b> has a new party: <b>{event}</b>",
   },
   friends: {
     incoming: "New requests",
@@ -312,6 +313,12 @@ const en: Same<typeof nl> = {
     manage: "Manage",
     upcoming: "Upcoming parties",
     noneUpcoming: "No parties have been announced yet.",
+    follow: "Follow",
+    followers: "{count, plural, one {# follower} other {# followers}}",
+    signInToFollow: "Sign in to follow",
+    followed: "Organisations you follow",
+    unfollow: "Unfollow",
+    unfollowLabel: "Unfollow {name}",
   },
   manage: {
     publicPage: "Public page",
@@ -487,6 +494,7 @@ const en: Same<typeof nl> = {
     proof: "Tell us in at most 200 characters how a moderator can check who you are.",
     notApproved: "A moderator still has to approve your organisation. Save the party as a draft in the meantime.",
     tooManyEvents: "You have just created a lot of parties. Try again later.",
+    tooManyPublished: "You have just published a lot of parties. Try again later.",
     eventTitle: "Enter a title of at most 120 characters.",
     eventDescription: "Keep the description under 5000 characters.",
     eventTimes: "Enter a valid start and end.",
@@ -570,6 +578,9 @@ const en: Same<typeof nl> = {
       "Hi,\n\n{organisation} has invited you to Fuivenzoeker with the role of {role}. View the invitation using this link:\n{url}\n\nThe link is valid for 7 days. Don't know this organisation? Then you do not have to do anything.",
     waitingSubject: "New organisation: {organisation}",
     waitingBody: "Hi,\n\n{organisation} is waiting for approval. View the request:\n{url}",
+    renamedSubject: "New name: {organisation}",
+    renamedBody:
+      "Hi,\n\nAn approved organisation has changed its name.\n\nOld name: {previous}\nNew name: {organisation}\n\nView the page:\n{url}",
     approvedSubject: "Approved: {organisation}",
     approvedBody:
       "Hi {name},\n\nA moderator has approved {organisation}. You can now publish parties and offer tickets:\n{url}",
