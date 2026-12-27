@@ -46,6 +46,10 @@
   "knip": {
     "entry": [
       "tests/database.mts"
+    ],
+    "project": [
+      "**",
+      "!docs/**"
     ]
   },
   "engines": {

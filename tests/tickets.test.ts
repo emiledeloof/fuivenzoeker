@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout } from "node:timers/promises";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { event, notification, ticket, ticketType, user } from "@/db/schema";
 import { cancelEvent } from "@/lib/events";
-import { checkIn, claimTickets, getMyTickets, giveBackTicket, updateTicketType } from "@/lib/tickets";
+import { checkIn, claimTickets, getMyTickets, giveBackTicket, joinWaitingList, updateTicketType } from "@/lib/tickets";
+import { taken } from "@/lib/waiting-list";
 import { newFuif, newUser, times } from "./fixtures.ts";
 
-const taken = (typeId: string) => db.$count(ticket, and(eq(ticket.ticketTypeId, typeId), isNull(ticket.cancelledAt)));
+const countTaken = (typeId: string) => db.$count(ticket, taken(typeId));
 const succeeded = (results: object[]) => results.filter((result) => !("error" in result)).length;
 
 test("parallel claims never pass the capacity", async () => {
@@ -16,14 +17,14 @@ test("parallel claims never pass the capacity", async () => {
   const visitors = await times(20, () => newUser());
   const results = await Promise.all(visitors.map(({ id }) => claimTickets(type.id, id, 2)));
   assert.equal(succeeded(results), 2);
-  assert.equal(await taken(type.id), 4);
+  assert.equal(await countTaken(type.id), 4);
 });
 
 test("parallel claims never pass the maximum per person", async () => {
   const { type } = await newFuif(100, 3);
   const { id } = await newUser();
   assert.equal(succeeded(await times(10, () => claimTickets(type.id, id, 1))), 3);
-  assert.equal(await taken(type.id), 3);
+  assert.equal(await countTaken(type.id), 3);
   assert.ok("error" in (await claimTickets(type.id, (await newUser()).id, 4)));
 });
 
@@ -90,5 +91,31 @@ test("the capacity never drops below what is taken, also during claims", async (
   assert.ok(await lower(2));
   await Promise.all([...visitors.map(({ id }) => claimTickets(type.id, id, 1)), lower(4), lower(3)]);
   const [{ capacity }] = await db.select().from(ticketType).where(eq(ticketType.id, type.id));
-  assert.ok((await taken(type.id)) <= capacity);
+  assert.ok((await countTaken(type.id)) <= capacity);
+});
+
+test("free places go to the first in line, before anyone else can claim them", async () => {
+  const { type, event: fuif } = await newFuif(2);
+  const [owner, first, second, third, ...others] = await times(9, () => newUser());
+  assert.ok(await joinWaitingList(type.id, first.id)); // not sold out yet
+  await claimTickets(type.id, owner.id, 2);
+  for (const { id } of [first, second, third]) assert.equal(await joinWaitingList(type.id, id), undefined);
+
+  const mine = await getMyTickets(owner.id);
+  await Promise.all([
+    ...mine.map(({ ticket: { id } }) => giveBackTicket(id, owner.id)),
+    ...others.map(({ id }) => claimTickets(type.id, id, 1)),
+  ]);
+  const holders = async () => {
+    const rows = await db.select().from(ticket).where(taken(type.id));
+    return new Set(rows.map(({ userId }) => userId));
+  };
+  assert.deepEqual(await holders(), new Set([first.id, second.id]));
+  assert.equal(
+    await db.$count(notification, and(eq(notification.userId, first.id), eq(notification.eventId, fuif.id))),
+    1,
+  );
+
+  await updateTicketType(fuif.id, type.id, { name: "Standaard", capacity: 3 });
+  assert.deepEqual(await holders(), new Set([first.id, second.id, third.id]));
 });
