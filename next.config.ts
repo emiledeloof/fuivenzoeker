@@ -8,6 +8,18 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Phone photos easily pass the 1 MB default.
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        // The ticket scanner needs the camera.
+        { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+      ],
+    },
+  ],
   turbopack: {
     rules: {
       "*.css": {

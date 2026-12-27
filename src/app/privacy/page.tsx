@@ -1,0 +1,111 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+
+export const metadata: Metadata = { title: "Privacy" };
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <h2 className="text-2xl font-extrabold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+export default function PrivacyPage() {
+  return (
+    <div className="max-w-2xl space-y-8 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+      <h1>Privacy</h1>
+      <p>Hier lees je wat Fuivenzoeker over je bewaart, wie dat kan zien en hoe je het weer weghaalt.</p>
+
+      <Section title="Wie is verantwoordelijk?">
+        {/* TODO before launch: fill in the operator's name and contact address. */}
+        <p>
+          <mark>[IN TE VULLEN: naam van de beheerder]</mark>, bereikbaar via{" "}
+          <mark>[IN TE VULLEN: contactadres]</mark>.
+        </p>
+      </Section>
+
+      <Section title="Wat we bewaren">
+        <ul>
+          <li>Je account: naam, gebruikersnaam, e-mailadres en of je profiel openbaar is.</li>
+          <li>Je wachtwoord, enkel als hash. Niemand kan het daaruit aflezen.</li>
+          <li>
+            Je profielfoto, als je er een kiest. We verkleinen ze en halen verborgen gegevens zoals de
+            plaats en het toestel eruit.
+          </li>
+          <li>Per keer dat je je aanmeldt: het tijdstip, je IP-adres en welke browser je gebruikt.</li>
+          <li>Je vrienden, vriendschapsverzoeken en wie je blokkeert.</li>
+          <li>Welke fuiven je leuk vindt, waar je naartoe gaat en welke uitnodigingen je stuurt of krijgt.</li>
+          <li>Je tickets, ook die je teruggeeft, en wanneer en door wie ze gescand zijn.</li>
+          <li>Van welke organisaties je lid bent, met je rol, en uitnodigingen daarvoor op jouw e-mailadres.</li>
+          <li>Je berichten in de app, en meldingen die je over iets of iemand doet.</li>
+        </ul>
+        <p>We gebruiken dit om de site te laten werken en misbruik tegen te gaan. We verkopen niets door.</p>
+      </Section>
+
+      <Section title="Wie ziet wat?">
+        <ul>
+          <li>
+            Je profiel is privé tot je het zelf openbaar zet. Anderen zien dan enkel je gebruikersnaam.
+            Je vrienden zien ook je naam en foto.
+          </li>
+          <li>
+            Zet je je profiel openbaar, dan kan iedereen je naam en foto zien. Wie het webadres van je
+            foto kent, kan ze altijd openen, ook als je profiel privé is.
+          </li>
+          <li>Enkel je vrienden zien naar welke fuiven je gaat. Anderen zien alleen aantallen.</li>
+          <li>
+            Neem je een ticket, dan zien de beheerders van de organisatie op de gastenlijst je naam,
+            gebruikersnaam, soort ticket en wanneer je het nam en gescand werd, ook als je profiel
+            privé is. Ze kunnen die lijst downloaden. Wie aan de deur scant, kan er ook in zoeken.
+          </li>
+          <li>
+            Ben je lid van een organisatie, dan zien de beheerders je gebruikersnaam en je rol. Nodigen
+            ze je uit, dan zien ze het e-mailadres dat ze daarvoor invulden.
+          </li>
+          <li>Moderatoren lezen meldingen en zien wie ze stuurde.</li>
+          <li>Wie de site technisch beheert, kan bij de databank en de bestanden.</li>
+        </ul>
+      </Section>
+
+      <Section title="Cookies">
+        <p>
+          We gebruiken enkel een cookie om je aangemeld te houden. Er zijn geen trackers, advertenties
+          of statistieken van derden.
+        </p>
+      </Section>
+
+      <Section title="Hoelang?">
+        <p>
+          We bewaren je gegevens zolang je account bestaat. Verwijder je je account, dan wissen we je
+          profiel, foto, vrienden, tickets en aanmeldingen meteen. Een melding die je deed, blijft
+          bestaan zonder je naam. Een gastenlijst die een organisatie al downloadde, kunnen wij niet
+          wissen. In back-ups kunnen gegevens nog een tijd blijven staan:{" "}
+          <mark>[IN TE VULLEN: hoelang back-ups bewaard worden]</mark>.
+        </p>
+      </Section>
+
+      <Section title="Jonger dan 18?">
+        <p>
+          Daarom staat elk profiel standaard op privé. In België kun je vanaf 13 jaar zelf toestemming
+          geven voor het gebruik van je gegevens op een site als deze. Ben je jonger, vraag dan eerst
+          een ouder of voogd om toestemming.
+        </p>
+      </Section>
+
+      <Section title="Jouw rechten">
+        <p>
+          Bij je instellingen kun je je gegevens aanpassen, downloaden en je account verwijderen. In de
+          download staan geen meldingen van anderen over jou en ook niet wie jou blokkeert, om hen te
+          beschermen. Heb je daar een vraag over, wil je bezwaar maken of lukt iets niet, gebruik dan
+          het contactadres hierboven. Je kunt ook een klacht indienen bij de{" "}
+          <a className="link" href="https://www.gegevensbeschermingsautoriteit.be">
+            Gegevensbeschermingsautoriteit
+          </a>
+          .
+        </p>
+      </Section>
+    </div>
+  );
+}

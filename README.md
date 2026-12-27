@@ -34,3 +34,16 @@ What the infrastructure has to provide:
 - A reverse proxy that terminates HTTPS, passes the `Host` header, **overwrites** `X-Forwarded-For`
   with the client address (login rate limiting relies on it) and accepts request bodies up to 10 MB
 - Optional health check: `GET /api/health`
+
+### Before going live
+
+- Back up the Postgres database and the `/data/uploads` volume together, and test a restore
+- Serve HTTPS only, set `BETTER_AUTH_URL` to the public `https://` address and send HSTS from the proxy
+- Check that the proxy overwrites `X-Forwarded-For` instead of appending to what the visitor sent
+- Run exactly one instance: the rate limits are counted in memory and restart with the container
+- Fill in the marked placeholders in `src/app/privacy/page.tsx`
+- Appoint the first moderator, who then finds the open reports on `/moderatie`:
+
+```sql
+update "user" set is_moderator = true where username = 'their-username';
+```
