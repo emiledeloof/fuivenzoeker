@@ -1,0 +1,29 @@
+---
+import Default from "@astrojs/starlight/components/Sidebar.astro";
+import { sectionOf } from "../sections.ts";
+
+const { id, locale } = Astro.locals.starlightRoute;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const english = locale === "en";
+const sections = [
+  { key: "guide", label: english ? "User guide" : "Gids voor gebruikers", href: english ? `${base}en/` : base },
+  { key: "run", label: english ? "Running the platform" : "Het platform draaien (Engels)", href: `${base}en/run/` },
+  { key: "develop", label: english ? "Developing" : "Ontwikkelen (Engels)", href: `${base}en/develop/` },
+];
+const current = sectionOf(id);
+---
+
+<nav class="sections" aria-label={english ? "Parts of the documentation" : "Delen van de documentatie"}>
+  <ul>
+    {
+      sections.map(({ key, label, href }) => (
+        <li>
+          <a href={href} aria-current={key === current ? "true" : undefined}>
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+<Default />

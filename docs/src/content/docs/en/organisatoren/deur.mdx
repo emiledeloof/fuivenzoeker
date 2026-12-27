@@ -1,0 +1,33 @@
+---
+title: Scanning at the door
+description: Scanning tickets with your phone, and practising it first.
+sidebar:
+  order: 5
+---
+
+import TicketSimulation from "../../../../components/TicketSimulation.astro";
+
+1. On the management page, choose **Scan tickets** and allow the camera.
+2. Hold the QR code in front of the camera. Green is good, red is not.
+3. No QR code? Use **Search by name** and choose **Check in**.
+
+![A green screen with VALID and the name of the guest, above the camera](../../../../assets/en/scan.webp)
+
+Every member can scan, with several phones at once. You do need internet.
+
+## Red, now what?
+
+| Screen | What do you do? |
+| --- | --- |
+| **ALREADY SCANNED** | Look at the time. If it is now, the camera read it twice. Otherwise the ticket has been used. |
+| **GIVEN BACK** | Ask for another ticket. |
+| **OTHER PARTY** | Ask for the ticket for this party. |
+| **UNKNOWN CODE** | Have the guest open **My tickets**. |
+| **NO ACCESS** | Ask an admin. |
+| **NO CONNECTION** | Scan again. |
+
+## Practising
+
+Scan a ticket twice. Give one back and scan it anyway.
+
+<TicketSimulation />
