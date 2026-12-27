@@ -42,10 +42,11 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
 
       <section className="space-y-4">
         <h2 className="text-2xl font-extrabold">{t("types")}</h2>
-        {types.map(({ type, taken }) => (
+        {types.map(({ type, taken, waiting }) => (
           <article key={type.id} className="rounded-lg border-2 border-ink bg-white p-4">
             <h3 className="text-lg font-bold break-words">{type.name}</h3>
             <p>{t("taken", { taken, capacity: type.capacity, most: type.maxPerUser })}</p>
+            {waiting > 0 && <p>{t("waiting", { count: waiting })}</p>}
             <details>
               <summary className="link min-h-11 cursor-pointer py-2.5">{t("edit")}</summary>
               <div className="space-y-2 pt-2">

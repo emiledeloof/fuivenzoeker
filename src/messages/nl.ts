@@ -112,10 +112,18 @@ const nl = {
     mine: "Je hebt er {count, number}.",
     view: "Bekijk je tickets",
     maximum: "Je hebt het maximum per persoon.",
-    signIn: "<link>Meld je aan</link> om tickets te nemen.",
+    signIn: "<link>Meld je aan</link> om tickets te nemen of op de wachtlijst te gaan.",
     amount: "Aantal {name}",
     submit: "Neem tickets",
     visible: "De organisatie ziet je naam en gebruikersnaam.",
+    joinHint:
+      "Zet je op de wachtlijst voor één ticket. Komt er een plaats vrij en ben jij aan de beurt, dan krijg je het ticket automatisch, ook kort voor de fuif. Je krijgt dan een mail en de organisatie ziet je naam en gebruikersnaam.",
+    join: "Zet me op de wachtlijst",
+    joinLabel: "Zet me op de wachtlijst voor {name}",
+    waiting: "Je staat op de wachtlijst, op plaats {place, number}.",
+    waitingHint: "Ben je aan de beurt, dan krijg je automatisch een ticket en een mail.",
+    leave: "Ga van de wachtlijst",
+    leaveLabel: "Ga van de wachtlijst voor {name}",
   },
   tickets: {
     upcoming: "Binnenkort",
@@ -193,6 +201,7 @@ const nl = {
     event_invite: "<b>{name}</b> nodigt je uit voor <b>{event}</b>",
     event_cancelled: "<b>{event}</b> is geannuleerd.",
     organisation_approved: "<b>{organisation}</b> is goedgekeurd. Jullie kunnen nu fuiven publiceren.",
+    waiting_list_ticket: "Er kwam een plaats vrij: je hebt een ticket voor <b>{event}</b>.",
     event_published: "<b>{organisation}</b> heeft een nieuwe fuif: <b>{event}</b>",
   },
   friends: {
@@ -267,7 +276,7 @@ const nl = {
     resolve: "Afgehandeld",
     cancelled: "Deze fuif is geannuleerd.",
     cancelEvent: "Fuif annuleren",
-    cancelEventConfirm: "{title} annuleren? Wie gaat of een ticket heeft, krijgt een melding.",
+    cancelEventConfirm: "{title} annuleren? Wie gaat, een ticket heeft of op de wachtlijst staat, krijgt een melding.",
     deleteOrganisation: "Organisatie verwijderen",
     deleteOrganisationConfirm: "{name} definitief verwijderen, met alle fuiven, tickets en foto's?",
     deleteUser: "Account verwijderen",
@@ -367,7 +376,7 @@ const nl = {
     cancelled: "Deze fuif is geannuleerd. Bezoekers zien dat op de pagina van de fuif.",
     cancel: "Fuif annuleren",
     cancelConfirm:
-      "Wil je deze fuif annuleren? Iedereen die komt of een ticket heeft, krijgt een melding. Je kan dit niet ongedaan maken.",
+      "Wil je deze fuif annuleren? Iedereen die komt, een ticket heeft of op de wachtlijst staat, krijgt een melding. Je kan dit niet ongedaan maken.",
     deleteDraft: "Concept verwijderen",
     deleteDraftConfirm: "Wil je dit concept verwijderen? Je kan dit niet ongedaan maken.",
     title: "Titel",
@@ -395,6 +404,7 @@ const nl = {
     title: "Tickets",
     types: "Tickettypes",
     taken: "{taken, number} van {capacity, number} genomen, maximaal {most, number} per persoon",
+    waiting: "{count, plural, one {# persoon} other {# personen}} op de wachtlijst",
     edit: "Bewerken",
     addType: "Tickettype toevoegen",
     guests: "Gastenlijst",
@@ -525,6 +535,7 @@ const nl = {
     claimSoldOut: "Deze tickets zijn net uitverkocht.",
     claimTooMany: "Zoveel tickets zijn er niet meer. Nog beschikbaar: {left, number}.",
     claimMaximum: "Je kan maximaal {most, number} van deze tickets nemen. Je hebt er al {mine, number}.",
+    notSoldOut: "Er zijn nu tickets beschikbaar, dus er is geen wachtlijst.",
     cannotGiveBack: "Dit ticket kan je niet meer teruggeven.",
     userNotFound: "We vinden niemand met deze gebruikersnaam.",
     tooManySearches: "Je hebt net al veel gezocht. Probeer het later opnieuw.",
@@ -558,6 +569,11 @@ const nl = {
     cancelledSubject: "Geannuleerd: {title}",
     cancelledBody:
       "Dag,\n\n{title} van {organisation} op {date} gaat niet door. Je ticket is niet meer geldig.\n\n{url}",
+    cancelledWaitingBody:
+      "Dag,\n\n{title} van {organisation} op {date} gaat niet door. Je stond op de wachtlijst. Die vervalt.\n\n{url}",
+    waitingListSubject: "Je hebt een ticket voor {title}",
+    waitingListBody:
+      "Dag {name},\n\nEr kwam een plaats vrij voor {title} en jij was aan de beurt op de wachtlijst. Je ticket staat klaar:\n{url}\n\nToon de QR-code aan de ingang. Kan je niet komen? Geef je ticket dan terug via dezelfde link, zodat iemand anders kan gaan.",
     invitationSubject: "Uitnodiging van {organisation}",
     invitationBody:
       "Dag,\n\n{organisation} nodigt je op Fuivenzoeker uit als {role}. Bekijk de uitnodiging via deze link:\n{url}\n\nDe link blijft 7 dagen geldig. Ken je deze organisatie niet? Dan hoef je niets te doen.",

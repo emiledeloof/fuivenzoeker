@@ -28,6 +28,7 @@ export function PrivacyEn() {
           <li>Which parties you like, where you are going and which invitations you send or receive.</li>
           <li>Which organisations you follow.</li>
           <li>Your tickets, including those you give back, and when and by whom they were scanned.</li>
+          <li>Which tickets you are on the waiting list for, and since when.</li>
           <li>
             Which organisations you belong to, with your role, and pending invitations to them that you received or
             sent.
@@ -62,6 +63,10 @@ export function PrivacyEn() {
             Editors and scanners do not get the list, but can search for a guest by name at the door.
           </li>
           <li>
+            If you are on a waiting list, only you see your place. The organisation only sees how many people are
+            waiting, until you get a ticket.
+          </li>
+          <li>
             If you are a member of an organisation, its admins see your username and your role. If they invite you, they
             see the email address they entered for that.
           </li>
@@ -85,12 +90,12 @@ export function PrivacyEn() {
       <Section title="For how long?">
         <p>
           We keep your data for as long as your account exists. If you delete your account, we delete your profile,
-          photo, friends, tickets and sign-ins straight away. A report you made remains, without your name. An
-          organisation you created that still has another admin remains too, without a link to you. If it is still
-          waiting for approval, the text for the moderator remains as well. We delete that text as soon as a moderator
-          approves the organisation. If a moderator refuses it, we delete the whole organisation straight away. We
-          cannot delete a guest list that an organisation has already downloaded. Data can remain in backups for some
-          time: <mark>[TO BE FILLED IN: how long backups are kept]</mark>.
+          photo, friends, tickets, places on waiting lists and sign-ins straight away. A report you made remains,
+          without your name. An organisation you created that still has another admin remains too, without a link to
+          you. If it is still waiting for approval, the text for the moderator remains as well. We delete that text as
+          soon as a moderator approves the organisation. If a moderator refuses it, we delete the whole organisation
+          straight away. We cannot delete a guest list that an organisation has already downloaded. Data can remain in
+          backups for some time: <mark>[TO BE FILLED IN: how long backups are kept]</mark>.
         </p>
       </Section>
 

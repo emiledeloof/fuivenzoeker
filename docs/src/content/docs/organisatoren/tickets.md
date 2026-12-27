@@ -13,6 +13,10 @@ sidebar:
 
 Er gaan nooit meer tickets weg dan het aantal dat je invult. Je kan het later aanpassen, maar niet lager dan wat al genomen is.
 
+## De wachtlijst
+
+Is een type uitverkocht, dan kunnen bezoekers op de wachtlijst. Je ziet hoeveel er wachten, niet wie. Geeft iemand een ticket terug of verhoog je het aantal, dan krijgen de eersten op de lijst meteen een ticket. Dat stopt op het tijdstip bij **Beschikbaar tot (optioneel)**, en anders als de fuif eindigt.
+
 ## De gastenlijst
 
 Beheerders vinden ze op dezelfde pagina, ook met **Downloaden als CSV**.

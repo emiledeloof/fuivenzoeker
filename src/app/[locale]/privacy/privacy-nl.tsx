@@ -27,6 +27,7 @@ export function PrivacyNl() {
           <li>Welke fuiven je leuk vindt, waar je naartoe gaat en welke uitnodigingen je stuurt of krijgt.</li>
           <li>Welke organisaties je volgt.</li>
           <li>Je tickets, ook die je teruggeeft, en wanneer en door wie ze gescand zijn.</li>
+          <li>Voor welke tickets je op de wachtlijst staat en sinds wanneer.</li>
           <li>
             Van welke organisaties je lid bent, met je rol, en openstaande uitnodigingen daarvoor die je kreeg of
             verstuurde.
@@ -61,6 +62,10 @@ export function PrivacyNl() {
             opzoeken.
           </li>
           <li>
+            Sta je op een wachtlijst, dan zie enkel jij je plaats. De organisatie ziet alleen hoeveel mensen er wachten,
+            tot je een ticket krijgt.
+          </li>
+          <li>
             Ben je lid van een organisatie, dan zien de beheerders je gebruikersnaam en je rol. Nodigen ze je uit, dan
             zien ze het e-mailadres dat ze daarvoor invulden.
           </li>
@@ -84,12 +89,12 @@ export function PrivacyNl() {
       <Section title="Hoelang?">
         <p>
           We bewaren je gegevens zolang je account bestaat. Verwijder je je account, dan wissen we je profiel, foto,
-          vrienden, tickets en aanmeldingen meteen. Een melding die je deed, blijft bestaan zonder je naam. Een
-          organisatie die je maakte en die nog een andere beheerder heeft, blijft ook bestaan, zonder link met jou.
-          Wacht ze nog op goedkeuring, dan blijft ook de tekst voor de moderator staan. Die tekst wissen we zodra een
-          moderator de organisatie goedkeurt. Weigert een moderator ze, dan wissen we de hele organisatie meteen. Een
-          gastenlijst die een organisatie al downloadde, kunnen wij niet wissen. In back-ups kunnen gegevens nog een
-          tijd blijven staan: <mark>[IN TE VULLEN: hoelang back-ups bewaard worden]</mark>.
+          vrienden, tickets, plaatsen op wachtlijsten en aanmeldingen meteen. Een melding die je deed, blijft bestaan
+          zonder je naam. Een organisatie die je maakte en die nog een andere beheerder heeft, blijft ook bestaan,
+          zonder link met jou. Wacht ze nog op goedkeuring, dan blijft ook de tekst voor de moderator staan. Die tekst
+          wissen we zodra een moderator de organisatie goedkeurt. Weigert een moderator ze, dan wissen we de hele
+          organisatie meteen. Een gastenlijst die een organisatie al downloadde, kunnen wij niet wissen. In back-ups
+          kunnen gegevens nog een tijd blijven staan: <mark>[IN TE VULLEN: hoelang back-ups bewaard worden]</mark>.
         </p>
       </Section>
 
