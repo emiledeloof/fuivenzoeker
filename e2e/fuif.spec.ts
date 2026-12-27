@@ -88,6 +88,14 @@ test("a party, from a new organisation to the cancellation", async ({ browser })
     await expect(anna.page.getByText("1 / 1 gescand")).toBeVisible();
     await expect(button(anna.page, `${cleo.name} inchecken`)).toBeHidden();
 
+    anna.page.once("dialog", (dialog) => dialog.accept());
+    await button(anna.page, `Check-in van ${cleo.name} ongedaan maken`).click();
+    await expect(anna.page.getByText("0 / 1 gescand")).toBeVisible();
+    await button(anna.page, `${cleo.name} inchecken`).click();
+    await expect(anna.page.getByText("1 / 1 gescand")).toBeVisible();
+    await button(anna.page, "zonder ticket erbij").click();
+    await expect(anna.page.getByText("Samen binnen: 2")).toBeVisible();
+
     await cleo.page.goto(ticket);
     await expect(cleo.page.getByText("Gescand op")).toBeVisible();
     await expect(button(cleo.page, "Ticket teruggeven")).toBeHidden();

@@ -21,9 +21,9 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
   {
     name: "Parties and tickets",
     tables: {
-      event: "A party. It goes from draft to published, and possibly to cancelled, never back.",
+      event: "A party. It goes from draft to published, and possibly to cancelled, never back. walk_ins counts who came in without a ticket.",
       ticket_type: "A kind of ticket for one party, with its capacity and the maximum per person.",
-      ticket: "One place for one person. Giving it back sets cancelled_at, checking in sets scanned_at; the row stays. Without a user: scanned, and the account was deleted.",
+      ticket: "One place for one person. Giving it back sets cancelled_at, checking in sets scanned_at and undoing that empties it; the row stays. Without a user: scanned, and the account was deleted.",
       waiting_list: "Someone waits for a place in a sold-out ticket type. The row goes when they get a ticket.",
       event_like: "Someone likes a party.",
       attendance: "Someone pressed that they are going. Separate from having a ticket.",

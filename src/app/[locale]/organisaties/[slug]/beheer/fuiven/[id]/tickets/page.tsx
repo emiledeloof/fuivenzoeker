@@ -78,6 +78,7 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
       <section className="space-y-4">
         <h2 className="text-2xl font-extrabold">{guests ? t("guests") : t("door")}</h2>
         <p>{t("scanned", counts)}</p>
+        <p>{t("walkIns", counts)}</p>
         <div className="flex flex-wrap gap-x-6">
           <Link href={`${base}/scan`} className="link flex min-h-11 items-center">
             {t("scan")}

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, exists, gt, inArray, isNull, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, exists, gt, inArray, isNotNull, isNull, lte, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
@@ -251,12 +251,26 @@ export function getGuests(eventId: string, search = "", limit?: number) {
   return limit ? query.limit(limit) : query;
 }
 
+/** `inside` is everyone who came in, with or without a ticket; nobody counts who leaves. */
 export async function getScanCount(eventId: string) {
   const [counts] = await db
-    .select({ total: count(), scanned: count(ticket.scannedAt) })
-    .from(ticket)
-    .where(and(eq(ticket.eventId, eventId), isNull(ticket.cancelledAt)));
-  return counts;
+    .select({ total: count(ticket.id), scanned: count(ticket.scannedAt), walkIns: event.walkIns })
+    .from(event)
+    .leftJoin(ticket, and(eq(ticket.eventId, event.id), isNull(ticket.cancelledAt)))
+    .where(eq(event.id, eventId))
+    .groupBy(event.id);
+  return { ...counts, inside: counts.scanned + counts.walkIns };
+}
+
+/** Counts someone without a ticket in, or takes one back. Added up in the database, so no tap is lost. */
+export async function countWalkIn(eventId: string, change: 1 | -1) {
+  await db
+    .update(event)
+    .set({
+      walkIns: sql`greatest(${event.walkIns} + ${change}, 0)`,
+      updatedAt: sql`${event.updatedAt}`, // calendars and search engines take this for a change of the party
+    })
+    .where(eq(event.id, eventId));
 }
 
 /**
@@ -265,9 +279,10 @@ export async function getScanCount(eventId: string) {
  */
 export async function checkIn(eventId: string, by: { code: string } | { ticketId: string }, scannerId: string) {
   const isTicket = "code" in by ? eq(ticket.code, by.code) : eq(ticket.id, by.ticketId);
+  const now = new Date();
   const { rowCount } = await db
     .update(ticket)
-    .set({ scannedAt: new Date(), scannedById: scannerId })
+    .set({ scannedAt: now, scannedById: scannerId })
     .where(and(isTicket, eq(ticket.eventId, eventId), isNull(ticket.cancelledAt), isNull(ticket.scannedAt)));
 
   const [found] = await db
@@ -280,10 +295,27 @@ export async function checkIn(eventId: string, by: { code: string } | { ticketId
   // No name: the guest of another organisation is none of this scanner's business.
   if (found.ticket.eventId !== eventId) return { status: "wrong_event" } as const;
   const { typeName } = found;
+  const ticketId = found.ticket.id;
   const name = found.name ?? undefined; // none when the account was deleted after the scan
-  if (rowCount === 1) return { status: "valid", name, typeName } as const;
-  if (found.ticket.scannedAt) return { status: "already", name, typeName, at: found.ticket.scannedAt } as const;
+  if (rowCount === 1) return { status: "valid", name, typeName, ticketId, scannedAt: now } as const;
+  const { scannedAt } = found.ticket;
+  if (scannedAt) return { status: "already", name, typeName, ticketId, scannedAt } as const;
   // No name: the organisation only sees who holds the ticket now.
   if (found.ticket.passedOn) return { status: "passed_on", typeName } as const;
-  return { status: "cancelled", name, typeName } as const;
+  if (found.ticket.cancelledAt) return { status: "cancelled", name, typeName } as const;
+  return checkIn(eventId, by, scannerId); // another phone undid its check-in between the two queries
+}
+
+/**
+ * Makes a ticket valid again, but only undoes the check-in of `scannedAt`: a newer one stays.
+ * Without an account behind it the ticket stays scanned, because nobody could use it or give it back.
+ * True when the ticket is not checked in, also when someone else undid it first.
+ */
+export async function undoCheckIn(eventId: string, ticketId: string, scannedAt: Date) {
+  const isTicket = and(eq(ticket.id, ticketId), eq(ticket.eventId, eventId));
+  await db
+    .update(ticket)
+    .set({ scannedAt: null, scannedById: null })
+    .where(and(isTicket, eq(ticket.scannedAt, scannedAt), isNotNull(ticket.userId)));
+  return (await db.$count(ticket, and(isTicket, isNull(ticket.scannedAt)))) === 1;
 }

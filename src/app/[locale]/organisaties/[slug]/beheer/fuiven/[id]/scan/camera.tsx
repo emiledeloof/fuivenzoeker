@@ -5,7 +5,10 @@ import { useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Message } from "@/components/form";
 
-const SAME_CODE_MS = 3000; // a code must be out of view for this long before it counts as a new scan
+const FRAME_MS = 150;
+// A code must be out of view for this long before it counts as a new scan. In frames and not on the clock, which goes
+// on while a question is on the screen: the code still in view would check in again what was just undone.
+const SAME_CODE_FRAMES = 20;
 
 type Problem = "insecure" | "NotAllowedError" | "NotFoundError" | "other";
 
@@ -22,12 +25,14 @@ export function Camera({ onCode }: { onCode: (code: string) => Promise<boolean> 
     let stream: MediaStream | undefined;
     let timer: ReturnType<typeof setInterval> | undefined;
     let stopped = false;
+    let frame = 0;
     const lastSeen = new Map<string, number>();
     const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
 
     async function readFrame() {
       const element = video.current;
       if (!element?.videoWidth) return;
+      frame++;
       const scale = Math.min(1, 640 / Math.max(element.videoWidth, element.videoHeight));
       const width = Math.round(element.videoWidth * scale);
       const height = Math.round(element.videoHeight * scale);
@@ -36,8 +41,8 @@ export function Camera({ onCode }: { onCode: (code: string) => Promise<boolean> 
       const pixels = context.getImageData(0, 0, width, height).data;
       const code = jsQR(pixels, width, height, { inversionAttempts: "dontInvert" })?.data;
       if (!code) return;
-      const isNew = Date.now() - (lastSeen.get(code) ?? 0) > SAME_CODE_MS;
-      lastSeen.set(code, Date.now());
+      const isNew = frame - (lastSeen.get(code) ?? -Infinity) > SAME_CODE_FRAMES;
+      lastSeen.set(code, frame);
       if (isNew && !(await handleCode(code))) lastSeen.delete(code);
     }
 
@@ -56,7 +61,7 @@ export function Camera({ onCode }: { onCode: (code: string) => Promise<boolean> 
       setProblem(undefined);
       stream.getVideoTracks()[0].onended = () => setProblem("other");
       video.current.srcObject = stream;
-      timer = setInterval(readFrame, 150);
+      timer = setInterval(readFrame, FRAME_MS);
     }
 
     start();

@@ -3,14 +3,16 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Message } from "@/components/form";
-import { findGuests, scan, type ScanResult } from "./actions";
+import { findGuests, scan, undo, walkIn, type ScanCount, type ScanResult } from "./actions";
 import { Camera } from "./camera";
 
 type Shown = ScanResult | { status: "busy" | "offline" };
 
+type CheckedIn = { ticketId: string; scannedAt: Date; name: string; typeName: string };
+
 const RESULT_MS = 10_000; // a green result must not still be there for the next guest
 
-type Props = { eventId: string; countUrl: string; initialCount: { scanned: number; total: number } };
+type Props = { eventId: string; countUrl: string; initialCount: ScanCount };
 
 export function Scanner({ eventId, countUrl, initialCount }: Props) {
   const t = useTranslations("scan");
@@ -22,15 +24,29 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
   const [guests, setGuests] = useState<Awaited<ReturnType<typeof findGuests>>>();
   const [term, setTerm] = useState("");
   const [searchFailed, setSearchFailed] = useState(false);
+  const [walkInFailed, setWalkInFailed] = useState(false);
+  const [tapped, setTapped] = useState(0); // walk-ins that the server has not answered yet
   const busy = useRef(false);
+  const changes = useRef({ running: 0, started: 0 });
 
-  /** False when the ticket was not checked. */
-  async function check(by: Parameters<typeof scan>[1]) {
+  /** Every action that changes the count goes through here, so that an older count never replaces its answer. */
+  async function change<T>(action: () => Promise<T>) {
+    changes.current.running++;
+    changes.current.started++;
+    try {
+      return await action();
+    } finally {
+      changes.current.running--;
+    }
+  }
+
+  /** Shows the answer; false when there was none. */
+  async function run(action: () => Promise<ScanResult>) {
     if (busy.current) return false;
     busy.current = true;
     setShown({ status: "busy" });
     try {
-      const result = await scan(eventId, by);
+      const result = await change(action);
       setShown(result);
       if (result.count) setCount(result.count);
       return true;
@@ -42,6 +58,24 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
     }
   }
 
+  const check = (by: Parameters<typeof scan>[1]) => run(() => scan(eventId, by));
+
+  async function undoCheckIn({ ticketId, scannedAt, name, typeName }: CheckedIn) {
+    if (!window.confirm(t("undoConfirm", { name, type: typeName }))) return;
+    const answered = await run(async () => ({ ...(await undo(eventId, ticketId, scannedAt)), name, typeName }));
+    if (answered && guests) await search();
+  }
+
+  async function tap(by: 1 | -1) {
+    setWalkInFailed(false);
+    setTapped((n) => n + by);
+    const result = await change(() => walkIn(eventId, by)).catch(() => undefined);
+    setTapped((n) => n - by);
+    if (result) setCount(result);
+    else if (result === null) setShown({ status: "no_access" });
+    else setWalkInFailed(true);
+  }
+
   useEffect(() => {
     if (!shown || shown.status === "busy") return;
     const timer = setTimeout(() => setShown(undefined), RESULT_MS);
@@ -51,8 +85,11 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
   useEffect(() => {
     // Other phones scan too. Not a server action: those run one by one, so a slow one would hold up a scan.
     const timer = setInterval(async () => {
+      const { running, started } = changes.current;
+      if (running) return;
       const response = await fetch(countUrl).catch(() => null);
-      if (response?.ok) setCount(await response.json());
+      const latest = response?.ok && (await response.json().catch(() => null));
+      if (latest && started === changes.current.started) setCount(latest);
     }, 5000);
     return () => clearInterval(timer);
   }, [countUrl]);
@@ -64,7 +101,11 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
   }
 
   const details = shown && "name" in shown ? shown : undefined;
-  const isNeutral = !shown || shown.status === "busy";
+  const { ticketId, scannedAt, name, typeName } = details ?? {};
+  // Without a name the account is gone, and then the ticket stays scanned.
+  const checkedIn = ticketId && scannedAt && name && typeName ? { ticketId, scannedAt, name, typeName } : undefined;
+  const isNeutral = !shown || shown.status === "busy" || shown.status === "undone";
+  const walkIns = Math.max(0, count.walkIns + tapped);
   const colour = isNeutral ? "bg-white" : shown.status === "valid" ? "bg-green-800 text-white" : "bg-stamp text-white";
 
   return (
@@ -82,10 +123,39 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
             <p>{explanations(shown.status)}</p>
           )}
         </div>
-        <p className="text-center text-lg font-bold">{t("count", count)}</p>
+        {checkedIn && (
+          <button className="button w-full" onClick={() => undoCheckIn(checkedIn)}>
+            {t("undo")}
+          </button>
+        )}
+        <div className="flex flex-wrap justify-center gap-x-6 text-lg font-bold">
+          <p>{t("count", count)}</p>
+          <p>{t("inside", { count: count.scanned + walkIns })}</p>
+        </div>
       </div>
 
       <Camera onCode={(code) => check({ code })} />
+
+      <section className="space-y-2">
+        <div className="flex items-center gap-3">
+          <button
+            className="button size-16 text-3xl"
+            aria-label={t("walkInLess")}
+            disabled={walkIns === 0}
+            onClick={() => tap(-1)}
+          >
+            −1
+          </button>
+          <p role="status" className="grow text-center">
+            <span className="block text-3xl leading-none font-extrabold">{t("number", { count: walkIns })}</span>{" "}
+            {t("walkIns")}
+          </p>
+          <button className="button h-16 w-32 text-3xl" aria-label={t("walkInMore")} onClick={() => tap(1)}>
+            +1
+          </button>
+        </div>
+        {walkInFailed && <Message error>{t("walkInFailed")}</Message>}
+      </section>
 
       <section className="space-y-4">
         <h2 className="text-2xl font-extrabold">{t("search")}</h2>
@@ -120,11 +190,20 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
                 </p>
               </div>
               {guest.scannedAt ? (
-                <p className="shrink-0 text-right text-sm">
-                  {t("scanned")}
-                  <br />
-                  {guest.scannedAt}
-                </p>
+                <div className="shrink-0 text-right text-sm">
+                  <p>
+                    {t("scanned")}
+                    <br />
+                    {guest.at}
+                  </p>
+                  <button
+                    className="link min-h-11 cursor-pointer"
+                    aria-label={t("undoLabel", { name: guest.name, type: guest.typeName })}
+                    onClick={() => undoCheckIn({ ...guest, scannedAt: guest.scannedAt! })}
+                  >
+                    {t("undo")}
+                  </button>
+                </div>
               ) : (
                 <button
                   className="button shrink-0"
