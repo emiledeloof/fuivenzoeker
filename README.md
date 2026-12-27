@@ -12,7 +12,7 @@ Needs Node 26 and Docker.
 ```sh
 npm install
 cp .env.example .env.local   # then fill in BETTER_AUTH_SECRET: openssl rand -base64 32
-docker compose -f compose.dev.yaml up -d
+docker compose -f compose.dev.yaml up -d --wait
 npm run dev
 ```
 

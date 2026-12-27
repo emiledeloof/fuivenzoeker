@@ -8,6 +8,10 @@ services:
       POSTGRES_DB: fuivenzoeker
     ports: ["127.0.0.1:5432:5432"]
     volumes: ["postgres:/var/lib/postgresql"]
+    healthcheck: # for up --wait; over TCP, because Postgres first starts on its socket only
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fuivenzoeker"]
+      interval: 1s
+      retries: 60
   mailpit:
     image: axllent/mailpit
     ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]

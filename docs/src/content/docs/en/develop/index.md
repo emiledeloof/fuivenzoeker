@@ -12,7 +12,7 @@ git clone https://github.com/fuivenzoeker/fuivenzoeker.git
 cd fuivenzoeker
 npm install
 cp .env.example .env.local   # fill in BETTER_AUTH_SECRET: openssl rand -base64 32
-docker compose -f compose.dev.yaml up -d
+docker compose -f compose.dev.yaml up -d --wait
 npm run dev
 ```
 
