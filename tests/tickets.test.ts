@@ -101,15 +101,16 @@ test("free places go to the first in line, before anyone else can claim them", a
   await claimTickets(type.id, owner.id, 2);
   for (const { id } of [first, second, third]) assert.equal(await joinWaitingList(type.id, id), undefined);
 
-  const mine = await getMyTickets(owner.id);
-  await Promise.all([
-    ...mine.map(({ ticket: { id } }) => giveBackTicket(id, owner.id)),
-    ...others.map(({ id }) => claimTickets(type.id, id, 1)),
-  ]);
   const holders = async () => {
     const rows = await db.select().from(ticket).where(taken(type.id));
     return new Set(rows.map(({ userId }) => userId));
   };
+  const [a, b] = await getMyTickets(owner.id);
+  await giveBackTicket(a.ticket.id, owner.id);
+  assert.deepEqual(await holders(), new Set([owner.id, first.id]));
+  // A place that came free without anyone serving the line, like when an event was over for a while.
+  await db.update(ticket).set({ cancelledAt: new Date() }).where(eq(ticket.id, b.ticket.id));
+  await Promise.all(others.map(({ id }) => claimTickets(type.id, id, 1)));
   assert.deepEqual(await holders(), new Set([first.id, second.id]));
   assert.equal(
     await db.$count(notification, and(eq(notification.userId, first.id), eq(notification.eventId, fuif.id))),
