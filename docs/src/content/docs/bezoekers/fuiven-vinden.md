@@ -11,6 +11,8 @@ sidebar:
 
 ![De lijst met fuiven, met bovenaan het zoekveld](../../../assets/nl/find.webp)
 
+Met **Zet in je agenda** bewaar je de fuif in de agenda van je telefoon of computer.
+
 :::note
 **Ik ga** is geen ticket. Zijn er tickets, [neem er dan ook een](../tickets/).
 :::

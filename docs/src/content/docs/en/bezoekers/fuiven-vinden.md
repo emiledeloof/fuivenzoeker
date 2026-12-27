@@ -11,6 +11,8 @@ sidebar:
 
 ![The list of parties, with the search field at the top](../../../../assets/en/find.webp)
 
+With **Add to calendar** you save the party in the calendar of your phone or computer.
+
 :::note
 **I'm going** is not a ticket. If there are tickets, [get one too](../tickets/).
 :::
