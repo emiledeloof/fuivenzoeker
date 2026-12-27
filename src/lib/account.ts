@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import {
@@ -68,15 +68,15 @@ export async function deleteUser(userId: string) {
   return orphaned;
 }
 
-/** Deletes the organisation with its events, tickets and uploaded files. */
-export async function deleteOrganisation(organisationId: string) {
+/** Deletes the organisation with its events, tickets and uploaded files; false when there was nothing to delete. */
+export async function deleteOrganisation(organisationId: string, onlyWaiting = false) {
   const files = await db.transaction(async (tx) => {
     const [found] = await tx
       .select({ logo: organisation.logo })
       .from(organisation)
-      .where(eq(organisation.id, organisationId))
+      .where(and(eq(organisation.id, organisationId), onlyWaiting ? isNull(organisation.approvedAt) : undefined))
       .for("update"); // no new events while we collect the posters
-    if (!found) return [];
+    if (!found) return null;
     const events = await tx
       .select({ id: event.id, poster: event.poster })
       .from(event)
@@ -86,7 +86,9 @@ export async function deleteOrganisation(organisationId: string) {
     await tx.delete(organisation).where(eq(organisation.id, organisationId));
     return [found.logo, ...events.map(({ poster }) => poster)];
   });
+  if (!files) return false;
   await deleteFiles(files);
+  return true;
 }
 
 /** Everything stored about the user, without secrets and without private data of others. */
@@ -131,6 +133,15 @@ export async function exportUser(userId: string) {
       .from(member)
       .innerJoin(organisation, eq(organisation.id, member.organisationId))
       .where(eq(member.userId, userId)),
+    organisationsCreated: await db
+      .select({
+        organisation: organisation.name,
+        textForModerators: organisation.proof,
+        createdAt: organisation.createdAt,
+        approvedAt: organisation.approvedAt,
+      })
+      .from(organisation)
+      .where(eq(organisation.createdById, userId)),
     organisationInvitations: await db
       .select({
         organisation: organisation.name,
@@ -195,12 +206,14 @@ export async function exportUser(userId: string) {
         type: notification.type,
         from: other.username,
         event: event.title,
+        organisation: organisation.name,
         readAt: notification.readAt,
         createdAt: notification.createdAt,
       })
       .from(notification)
       .leftJoin(other, eq(other.id, notification.actorId))
       .leftJoin(event, eq(event.id, notification.eventId))
+      .leftJoin(organisation, eq(organisation.id, notification.organisationId))
       .where(eq(notification.userId, userId)),
     // Reports by others about this user are left out too: the text can give away who wrote it.
     reportsMade: await db

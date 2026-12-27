@@ -30,6 +30,7 @@ export async function updateOrganisation(slug: string, form: FormData): Promise<
   const { image: logo, error: imageError } = await saveImage(form.get("logo"), saveAvatar, user.id);
   if (imageError) return { error: imageError };
 
+  // shortcut: a new name after approval is not checked again, ask for a new approval when groups abuse that
   await db
     .update(organisation)
     .set({ ...values, logo }) // undefined keeps the current logo

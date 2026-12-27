@@ -62,7 +62,8 @@ The image runs as uid 1000 and works with a read-only root filesystem: it only w
 - Serve HTTPS only, set `BETTER_AUTH_URL` to the public `https://` address and send HSTS from the proxy
 - Check that the proxy overwrites `X-Forwarded-For` instead of appending to what the visitor sent
 - Fill in the marked placeholders in `src/app/privacy/page.tsx`
-- Appoint the first moderator, who then finds the open reports on `/moderatie`:
+- Appoint the first moderator. A new organisation cannot publish parties before a moderator approves it.
+  Moderators get a mail for each new organisation and find those and the open reports under "Moderatie" in the menu:
 
 ```sql
 update "user" set is_moderator = true where username = 'their-username';
