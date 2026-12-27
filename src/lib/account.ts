@@ -1,0 +1,229 @@
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { db } from "@/db";
+import {
+  account,
+  attendance,
+  block,
+  event,
+  eventInvite,
+  eventLike,
+  friendship,
+  member,
+  memberInvitation,
+  notification,
+  organisation,
+  report,
+  session,
+  ticket,
+  ticketType,
+  user,
+  verification,
+} from "@/db/schema";
+import { deleteUpload } from "./uploads";
+
+// The rows are gone by now, so a file that will not go must not turn the deletion into an error.
+async function deleteFiles(names: (string | null)[]) {
+  for (const name of names) {
+    if (name) await deleteUpload(name).catch((error) => console.error("Deleting upload failed", name, error));
+  }
+}
+
+/**
+ * Deletes the account with everything attached to it, unless organisations would be left without
+ * an admin: then nothing happens and their names are returned.
+ */
+export async function deleteUser(userId: string) {
+  const { image, orphaned } = await db.transaction(async (tx) => {
+    // Locking the user stops new memberships, locking the organisations stops a second admin leaving meanwhile.
+    const [found] = await tx.select().from(user).where(eq(user.id, userId)).for("update");
+    if (!found) return { image: null, orphaned: [] };
+    const managed = await tx
+      .select({ id: organisation.id, name: organisation.name })
+      .from(organisation)
+      .innerJoin(member, eq(member.organisationId, organisation.id))
+      .where(and(eq(member.userId, userId), eq(member.role, "admin")))
+      .orderBy(organisation.id)
+      .for("update", { of: organisation });
+    const others = await tx
+      .select({ id: member.organisationId })
+      .from(member)
+      .where(
+        and(
+          inArray(member.organisationId, managed.map(({ id }) => id)),
+          eq(member.role, "admin"),
+          ne(member.userId, userId),
+        ),
+      );
+    const orphaned = managed.filter(({ id }) => !others.some((other) => other.id === id));
+    if (orphaned.length) return { image: null, orphaned: orphaned.map(({ name }) => name) };
+
+    // These two hold personal data without a foreign key to the user.
+    await tx.delete(memberInvitation).where(eq(memberInvitation.email, found.email));
+    await tx.delete(verification).where(eq(verification.value, userId));
+    await tx.delete(user).where(eq(user.id, userId));
+    return { image: found.image, orphaned: [] };
+  });
+  await deleteFiles([image]);
+  return orphaned;
+}
+
+/** Deletes the organisation with its events, tickets and uploaded files. */
+export async function deleteOrganisation(organisationId: string) {
+  const files = await db.transaction(async (tx) => {
+    const [found] = await tx
+      .select({ logo: organisation.logo })
+      .from(organisation)
+      .where(eq(organisation.id, organisationId))
+      .for("update"); // no new events while we collect the posters
+    if (!found) return [];
+    const events = await tx
+      .select({ id: event.id, poster: event.poster })
+      .from(event)
+      .where(eq(event.organisationId, organisationId));
+    // ticket_type refuses to go while it has tickets, and Postgres does not promise which cascade runs first.
+    await tx.delete(ticket).where(inArray(ticket.eventId, events.map(({ id }) => id)));
+    await tx.delete(organisation).where(eq(organisation.id, organisationId));
+    return [found.logo, ...events.map(({ poster }) => poster)];
+  });
+  await deleteFiles(files);
+}
+
+/** Everything stored about the user, without secrets and without private data of others. */
+export async function exportUser(userId: string) {
+  const other = alias(user, "other");
+  const eventColumns = { event: event.title, eventSlug: event.slug };
+  const [found] = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      image: user.image,
+      username: user.username,
+      displayUsername: user.displayUsername,
+      isPublic: user.isPublic,
+      isModerator: user.isModerator,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    })
+    .from(user)
+    .where(eq(user.id, userId));
+
+  return {
+    profile: { ...found, image: found.image && `${process.env.BETTER_AUTH_URL}/uploads/${found.image}` },
+    logins: await db
+      .select({ provider: account.providerId, createdAt: account.createdAt, updatedAt: account.updatedAt })
+      .from(account)
+      .where(eq(account.userId, userId)),
+    sessions: await db
+      .select({
+        ipAddress: session.ipAddress,
+        userAgent: session.userAgent,
+        createdAt: session.createdAt,
+        updatedAt: session.updatedAt,
+        expiresAt: session.expiresAt,
+      })
+      .from(session)
+      .where(eq(session.userId, userId)),
+    organisations: await db
+      .select({ organisation: organisation.name, role: member.role, createdAt: member.createdAt })
+      .from(member)
+      .innerJoin(organisation, eq(organisation.id, member.organisationId))
+      .where(eq(member.userId, userId)),
+    organisationInvitations: await db
+      .select({
+        organisation: organisation.name,
+        role: memberInvitation.role,
+        createdAt: memberInvitation.createdAt,
+        expiresAt: memberInvitation.expiresAt,
+      })
+      .from(memberInvitation)
+      .innerJoin(organisation, eq(organisation.id, memberInvitation.organisationId))
+      .where(eq(memberInvitation.email, found.email)),
+    likes: await db
+      .select({ ...eventColumns, createdAt: eventLike.createdAt })
+      .from(eventLike)
+      .innerJoin(event, eq(event.id, eventLike.eventId))
+      .where(eq(eventLike.userId, userId)),
+    attendances: await db
+      .select({ ...eventColumns, createdAt: attendance.createdAt })
+      .from(attendance)
+      .innerJoin(event, eq(event.id, attendance.eventId))
+      .where(eq(attendance.userId, userId)),
+    invitesSent: await db
+      .select({ ...eventColumns, to: other.username, createdAt: eventInvite.createdAt })
+      .from(eventInvite)
+      .innerJoin(event, eq(event.id, eventInvite.eventId))
+      .innerJoin(other, eq(other.id, eventInvite.recipientId))
+      .where(eq(eventInvite.senderId, userId)),
+    invitesReceived: await db
+      .select({ ...eventColumns, from: other.username, createdAt: eventInvite.createdAt })
+      .from(eventInvite)
+      .innerJoin(event, eq(event.id, eventInvite.eventId))
+      .innerJoin(other, eq(other.id, eventInvite.senderId))
+      .where(eq(eventInvite.recipientId, userId)),
+    friendRequestsSent: await db
+      .select({ to: other.username, createdAt: friendship.createdAt, acceptedAt: friendship.acceptedAt })
+      .from(friendship)
+      .innerJoin(other, eq(other.id, friendship.addresseeId))
+      .where(eq(friendship.requesterId, userId)),
+    friendRequestsReceived: await db
+      .select({ from: other.username, createdAt: friendship.createdAt, acceptedAt: friendship.acceptedAt })
+      .from(friendship)
+      .innerJoin(other, eq(other.id, friendship.requesterId))
+      .where(eq(friendship.addresseeId, userId)),
+    // Being blocked by someone is that person's private choice, so it is left out.
+    blocked: await db
+      .select({ username: other.username, createdAt: block.createdAt })
+      .from(block)
+      .innerJoin(other, eq(other.id, block.blockedId))
+      .where(eq(block.blockerId, userId)),
+    notifications: await db
+      .select({
+        type: notification.type,
+        from: other.username,
+        event: event.title,
+        readAt: notification.readAt,
+        createdAt: notification.createdAt,
+      })
+      .from(notification)
+      .leftJoin(other, eq(other.id, notification.actorId))
+      .leftJoin(event, eq(event.id, notification.eventId))
+      .where(eq(notification.userId, userId)),
+    // Reports by others about this user are left out too: the text can give away who wrote it.
+    reportsMade: await db
+      .select({
+        user: other.username,
+        event: event.title,
+        organisation: organisation.name,
+        reason: report.reason,
+        createdAt: report.createdAt,
+        resolvedAt: report.resolvedAt,
+      })
+      .from(report)
+      .leftJoin(other, eq(other.id, report.userId))
+      .leftJoin(event, eq(event.id, report.eventId))
+      .leftJoin(organisation, eq(organisation.id, report.organisationId))
+      .where(eq(report.reporterId, userId)),
+    tickets: await db
+      .select({
+        ...eventColumns,
+        type: ticketType.name,
+        code: ticket.code,
+        createdAt: ticket.createdAt,
+        cancelledAt: ticket.cancelledAt,
+        scannedAt: ticket.scannedAt,
+      })
+      .from(ticket)
+      .innerJoin(ticketType, eq(ticketType.id, ticket.ticketTypeId))
+      .innerJoin(event, eq(event.id, ticket.eventId))
+      .where(eq(ticket.userId, userId))
+      .orderBy(desc(ticket.createdAt)),
+    ticketsScanned: await db
+      .select({ event: event.title, scannedAt: ticket.scannedAt })
+      .from(ticket)
+      .innerJoin(event, eq(event.id, ticket.eventId))
+      .where(eq(ticket.scannedById, userId)),
+  };
+}
