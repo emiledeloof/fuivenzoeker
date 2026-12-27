@@ -14,6 +14,8 @@ Everything is at the top, at **Moderation**. You get an email for a new organisa
 
 Refusing deletes the organisation. Whoever created it gets your reason in an email.
 
+When an approved organisation changes its name, you get an email with the old and the new name. It stays approved.
+
 ## A report
 
 | Button | Result |

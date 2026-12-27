@@ -158,6 +158,21 @@ export const memberInvitation = pgTable(
   (t) => [uniqueIndex().on(t.organisationId, t.email)],
 );
 
+// Who follows is shown to nobody, only how many.
+export const follower = pgTable(
+  "follower",
+  {
+    organisationId: uuid()
+      .notNull()
+      .references(() => organisation.id, cascade),
+    userId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.organisationId, t.userId] }), index().on(t.userId)],
+);
+
 export const eventStatus = pgEnum("event_status", ["draft", "published", "cancelled"]);
 
 export const province = pgEnum("province", [
@@ -291,6 +306,7 @@ export const notificationType = pgEnum("notification_type", [
   "event_cancelled",
   "organisation_approved",
   "waiting_list_ticket",
+  "event_published",
 ]);
 
 export const notification = pgTable(

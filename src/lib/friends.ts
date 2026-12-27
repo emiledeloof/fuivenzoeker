@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { block, friendship, user } from "@/db/schema";
 
@@ -54,4 +54,12 @@ export function changePair<T>(a: string, b: string, change: (tx: Transaction) =>
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${[a, b].sort().join()}, 0))`);
     return change(tx);
   });
+}
+
+/**
+ * Stops these accounts from being deleted meanwhile. Call it before changing friendships, blocks, invitations or
+ * notifications: deleting an account also locks the user first, so the two never wait for each other.
+ */
+export function lockUsers(tx: Transaction, ids: string[]) {
+  return tx.select().from(user).where(inArray(user.id, ids)).orderBy(user.id).for("key share");
 }

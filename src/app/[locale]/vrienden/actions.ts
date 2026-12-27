@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { block, eventInvite, friendship, notification, user } from "@/db/schema";
 import { localeRedirect } from "@/i18n/redirect";
 import { requireUser } from "@/lib/auth";
-import { betweenFriends, changePair, getRelation, type Transaction } from "@/lib/friends";
+import { betweenFriends, changePair, getRelation, lockUsers, type Transaction } from "@/lib/friends";
 import { withinLimit } from "@/lib/rate-limit";
 import { parseText } from "@/lib/validation";
 
@@ -51,7 +51,7 @@ export async function requestFriend(otherId: string) {
     return t("tooManyRequests");
   }
   const error = await changePair(id, otherId, async (tx) => {
-    const other = await tx.query.user.findFirst({ where: eq(user.id, otherId) });
+    const other = (await lockUsers(tx, [id, otherId])).find((found) => found.id === otherId);
     const relation = await getRelation(id, otherId, tx);
     if (!other?.emailVerified || ["self", "blocked", "blocked_by"].includes(relation)) {
       return t("cannotRequest");
@@ -72,6 +72,7 @@ export async function acceptFriend(otherId: string) {
   const t = await getTranslations("errors");
   if (typeof otherId !== "string") return t("userNotFound");
   const error = await changePair(id, otherId, async (tx) => {
+    await lockUsers(tx, [id, otherId]);
     const relation = await getRelation(id, otherId, tx);
     if (relation === "received") await acceptIn(tx, id, otherId);
     else if (relation !== "friends") return t("requestGone");
@@ -86,6 +87,7 @@ export async function removeFriend(otherId: string) {
   const t = await getTranslations("errors");
   if (typeof otherId !== "string") return t("userNotFound");
   await changePair(id, otherId, async (tx) => {
+    await lockUsers(tx, [id, otherId]);
     await tx.delete(friendship).where(betweenFriends(id, otherId));
     await tx
       .delete(notification)
@@ -99,7 +101,7 @@ export async function blockUser(otherId: string) {
   const t = await getTranslations("errors");
   if (typeof otherId !== "string" || otherId === id) return t("userNotFound");
   const error = await changePair(id, otherId, async (tx) => {
-    const other = await tx.query.user.findFirst({ where: eq(user.id, otherId) });
+    const other = (await lockUsers(tx, [id, otherId])).find((found) => found.id === otherId);
     if (!other) return t("userNotFound");
     // First the friendship: inviting locks that row, so no invitation can slip in after the deletes below.
     await tx.delete(friendship).where(betweenFriends(id, otherId));

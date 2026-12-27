@@ -1,11 +1,13 @@
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import { ActionButton } from "@/components/action-button";
 import { Avatar } from "@/components/avatar";
 import { Link } from "@/components/link";
 import { db } from "@/db";
-import { member, memberInvitation, organisation } from "@/db/schema";
+import { follower, member, memberInvitation, organisation } from "@/db/schema";
 import { pageTitle } from "@/i18n/page-title";
 import { requireUser } from "@/lib/auth";
+import { setFollow } from "./actions";
 
 export const generateMetadata = pageTitle("organisations");
 
@@ -17,7 +19,7 @@ export default async function OrganisationsPage() {
     getTranslations("roles"),
   ]);
   const { slug, name, logo } = organisation;
-  const [organisations, invitations] = await Promise.all([
+  const [organisations, invitations, followed] = await Promise.all([
     db
       .select({ slug, name, logo, role: member.role })
       .from(member)
@@ -29,6 +31,12 @@ export default async function OrganisationsPage() {
       .from(memberInvitation)
       .innerJoin(organisation, eq(organisation.id, memberInvitation.organisationId))
       .where(and(eq(memberInvitation.email, user.email), gt(memberInvitation.expiresAt, sql`now()`)))
+      .orderBy(asc(name)),
+    db
+      .select({ id: organisation.id, slug, name, logo })
+      .from(follower)
+      .innerJoin(organisation, eq(organisation.id, follower.organisationId))
+      .where(eq(follower.userId, user.id))
       .orderBy(asc(name)),
   ]);
 
@@ -75,6 +83,28 @@ export default async function OrganisationsPage() {
       <Link href="/organisaties/nieuw" className="button">
         {title("newOrganisation")}
       </Link>
+      {followed.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-2xl font-extrabold">{t("followed")}</h2>
+          <ul className="divide-y-2 divide-ink border-y-2 border-ink">
+            {followed.map(({ id, slug, name, logo }) => (
+              <li key={id} className="flex flex-wrap items-center justify-between gap-x-4">
+                <Link href={`/organisaties/${slug}`} className="flex min-w-0 items-center gap-4 py-3">
+                  <Avatar name={name} image={logo} className="size-12 text-xl" />
+                  <span className="link min-w-0 break-words">{name}</span>
+                </Link>
+                <ActionButton
+                  action={setFollow.bind(null, id, false)}
+                  className="link min-h-11 cursor-pointer"
+                  aria-label={t("unfollowLabel", { name })}
+                >
+                  {t("unfollow")}
+                </ActionButton>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

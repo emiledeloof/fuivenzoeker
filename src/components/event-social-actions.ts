@@ -6,7 +6,7 @@ import { refresh } from "next/cache";
 import { db } from "@/db";
 import { attendance, event, eventInvite, eventLike, friendship, notification, user } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { otherPerson } from "@/lib/friends";
+import { lockUsers, otherPerson } from "@/lib/friends";
 import { withinLimit } from "@/lib/rate-limit";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -66,6 +66,7 @@ export async function inviteFriends(eventId: string, form: FormData): Promise<In
   }
 
   await db.transaction(async (tx) => {
+    await lockUsers(tx, [userId, ...chosen]);
     const going = tx.select({ id: attendance.userId }).from(attendance).where(eq(attendance.eventId, eventId));
     // The lock makes blocking wait for this transaction, after which it also removes these invitations.
     const friends = await tx
