@@ -1,79 +1,247 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Message } from "@/components/form";
-import { findGuests, scan, undo, walkIn, type ScanCount, type ScanResult } from "./actions";
+import { formatShortDateTime } from "@/lib/dates";
+import { readEntries, readRaw, subscribe, toSend, unsent, writeEntries, type Entry } from "@/lib/unsent-scans";
 import { Camera } from "./camera";
+import { LostScans } from "./lost-scans";
+import {
+  applyBuckets,
+  decide,
+  emptyList,
+  mark,
+  nextToSend,
+  settle,
+  toAction,
+  type Received,
+  type Result,
+} from "./phone";
+import type { Action, Refusal } from "./stand/route";
 
-type Shown = ScanResult | { status: "busy" | "offline" };
+/** `id` is the check-in on the phone, if it was made without a connection. */
+type Shown = {
+  status: Exclude<Result["status"], "counted"> | "busy" | "offline" | "not_listed" | Refusal["refused"];
+  offline?: boolean;
+  id?: string;
+  ticketId?: string;
+  scannedAt?: string;
+  name?: string;
+  typeName?: string;
+};
 
-type CheckedIn = { ticketId: string; scannedAt: Date; name: string; typeName: string };
+class Refused extends Error {
+  constructor(readonly reason: Refusal["refused"]) {
+    super(reason);
+  }
+}
 
 const RESULT_MS = 10_000; // a green result must not still be there for the next guest
+const SCAN_TIMEOUT_MS = 3000; // people are queueing
+const SYNC_MS = 5000;
+const SYNC_TIMEOUT_MS = 8000;
 
-type Props = { eventId: string; countUrl: string; initialCount: ScanCount };
+const withoutState = ({ ticketId, hash, typeName }: { ticketId: string; hash: string; typeName: string }) => ({
+  ticketId,
+  hash,
+  typeName,
+});
 
-export function Scanner({ eventId, countUrl, initialCount }: Props) {
+/** crypto.randomUUID and crypto.subtle only work over https; without it there is no camera, but there is the search. */
+const newId = () =>
+  [8, 4, 4, 4, 12]
+    .map((length) => Array.from(crypto.getRandomValues(new Uint8Array(length)), (n) => (n % 16).toString(16)).join(""))
+    .join("-");
+
+async function sha256(text: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+type Props = { eventId: string; url: string; initialCount: Received["count"] };
+
+export function Scanner({ eventId, url, initialCount }: Props) {
   const t = useTranslations("scan");
   const titles = useTranslations("scanResults");
   const explanations = useTranslations("scanExplanations");
-  const offline = useTranslations("site")("offline");
+  const conflictTexts = useTranslations("scanConflicts");
+  const locale = useLocale();
   const [shown, setShown] = useState<Shown>();
-  const [count, setCount] = useState(initialCount);
-  const [guests, setGuests] = useState<Awaited<ReturnType<typeof findGuests>>>();
+  const [{ count }, setLatest] = useState({ time: 0, count: initialCount });
+  const [connection, setConnection] = useState<"online" | "offline" | Refusal["refused"]>("online");
+  const [guests, setGuests] = useState<Received["guests"]>();
   const [term, setTerm] = useState("");
-  const [searchFailed, setSearchFailed] = useState(false);
-  const [walkInFailed, setWalkInFailed] = useState(false);
-  const [tapped, setTapped] = useState(0); // walk-ins that the server has not answered yet
+  const [names, setNames] = useState<Record<string, string>>({}); // of wrong check-ins, never stored on the phone
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => readRaw(eventId),
+    () => "[]",
+  );
+  const entries = useMemo<Entry[]>(() => JSON.parse(raw), [raw]);
+  const list = useRef(emptyList());
+  const changed = useRef(new Map<string, boolean>()); // by this phone, while a sync was on its way
   const busy = useRef(false);
-  const changes = useRef({ running: 0, started: 0 });
+  const syncing = useRef(false);
+  const again = useRef(false);
 
-  /** Every action that changes the count goes through here, so that an older count never replaces its answer. */
-  async function change<T>(action: () => Promise<T>) {
-    changes.current.running++;
-    changes.current.started++;
+  const formatAt = (at: string) => formatShortDateTime(new Date(at), locale);
+  const save = (change: (entries: Entry[]) => Entry[]) => writeEntries(eventId, change(readEntries(eventId)));
+
+  /** Throws when there is no answer in time, or not from us. */
+  async function ask(body: { actions?: Action[]; known?: object; search?: string }, timeout: number) {
     try {
-      return await action();
-    } finally {
-      changes.current.running--;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeout),
+      });
+      const answer: Received | Refusal = await response.json();
+      if ("refused" in answer) throw new Refused(answer.refused);
+      if (answer.results.length !== (body.actions?.length ?? 0)) throw new Error("not our answer");
+      setConnection("online");
+      setLatest((latest) => (answer.time >= latest.time ? answer : latest));
+      return answer;
+    } catch (error) {
+      if (error instanceof Refused) list.current = emptyList();
+      setConnection(error instanceof Refused ? error.reason : "offline");
+      throw error;
     }
   }
 
-  /** Shows the answer; false when there was none. */
-  async function run(action: () => Promise<ScanResult>) {
+  function change(ticketId: string, scanned: boolean) {
+    changed.current.set(ticketId, scanned);
+    mark(list.current, ticketId, scanned);
+  }
+
+  /** Sends what waits and fetches which tickets changed. */
+  async function sync() {
+    if (syncing.current) {
+      again.current = true;
+      return;
+    }
+    syncing.current = true;
+    const known = { ...names };
+    try {
+      let more = true;
+      while (more) {
+        again.current = false;
+        changed.current.clear();
+        const sent = nextToSend(readEntries(eventId), known);
+        const now = Date.now();
+        const actions = sent.map((entry) => toAction(entry, now));
+        const answer = await ask({ actions, known: list.current.versions }, SYNC_TIMEOUT_MS);
+        sent.forEach((entry, i) => {
+          const result = answer.results[i];
+          if (entry.kind !== "scan" || result.status === "counted") return;
+          known[entry.id] = ("name" in result && result.name) || "";
+          if (result.status !== "undone") mark(list.current, entry.ticketId, true);
+          // What was red stays red: that was someone else with the same ticket.
+          setShown((current) =>
+            current?.id === entry.id
+              ? { ...current, ...result, status: current.status === "valid" ? result.status : current.status }
+              : current,
+          );
+        });
+        setNames({ ...known });
+        save((current) => settle(current, sent, answer.results));
+        if (answer.list) {
+          applyBuckets(list.current, answer.list.buckets);
+          if (!answer.list.more) list.current.complete = true;
+          changed.current.forEach((scanned, ticketId) => mark(list.current, ticketId, scanned));
+        } else {
+          list.current = emptyList(); // the party is over
+        }
+        more = again.current || !!answer.list?.more || toSend(readEntries(eventId)).length > 0;
+      }
+    } catch {
+      // ask() already showed it; the next round tries again.
+    } finally {
+      syncing.current = false;
+    }
+  }
+
+  /** Runs one at a time, and shows the result; false when it did not run. */
+  async function run(action: () => Promise<Shown>) {
     if (busy.current) return false;
     busy.current = true;
     setShown({ status: "busy" });
-    try {
-      const result = await change(action);
-      setShown(result);
-      if (result.count) setCount(result.count);
-      return true;
-    } catch {
-      setShown({ status: "offline" });
-      return false;
-    } finally {
-      busy.current = false;
-    }
+    // Also when the phone cannot store a check-in: then nobody may come in on it.
+    const result = await action().catch((error): Shown => ({
+      status: error instanceof Refused ? error.reason : "offline",
+    }));
+    setShown(result);
+    busy.current = false;
+    return true;
   }
 
-  const check = (by: Parameters<typeof scan>[1]) => run(() => scan(eventId, by));
+  const check = (by: { code: string } | { ticketId: string }) =>
+    run(async () => {
+      const at = Date.now();
+      const id = newId();
+      const wanted = "code" in by ? { hash: await sha256(by.code) } : by;
+      const look = () => decide(list.current, readEntries(eventId), wanted);
 
-  async function undoCheckIn({ ticketId, scannedAt, name, typeName }: CheckedIn) {
-    if (!window.confirm(t("undoConfirm", { name, type: typeName }))) return;
-    const answered = await run(async () => ({ ...(await undo(eventId, ticketId, scannedAt)), name, typeName }));
+      const first = look();
+      const asks = !first.entry && (connection !== "offline" || !first.ticket);
+      if (asks) {
+        try {
+          // Earlier attempts that nobody came in with go first: one of them may have checked this ticket in.
+          const cancels = readEntries(eventId).filter((entry) => entry.kind === "cancel");
+          const actions = [...cancels.slice(-50), { kind: "scan", id, age: Date.now() - at, ...by } as const];
+          const result = (await ask({ actions }, SCAN_TIMEOUT_MS)).results.at(-1) as Shown;
+          const ticketId = result.ticketId ?? first.ticket?.ticketId;
+          if (ticketId) change(ticketId, true); // whatever the answer was, nobody comes in with it any more
+          return result;
+        } catch (error) {
+          if (error instanceof Refused) throw error;
+        }
+      }
+
+      // Someone who was welcome still is: that the list says otherwise by now may well be this very attempt.
+      const { status, ticket, entry } = first.status === "valid" ? first : look();
+      if (status === "valid") {
+        save((current) => [...current, { kind: "scan", id, at, ...withoutState(ticket) }]);
+        return { status, id, typeName: ticket.typeName, offline: true };
+      }
+      if (asks) save((current) => [...current, { kind: "cancel", id }]);
+      if (!entry) return { status, typeName: ticket?.typeName, offline: true };
+      return {
+        status,
+        id: entry.id,
+        typeName: entry.typeName,
+        scannedAt: new Date(entry.at).toISOString(),
+        offline: true,
+      };
+    });
+
+  async function undo({ id, ticketId, scannedAt, name, typeName = "" }: Omit<Shown, "status">) {
+    const question = name ? t("undoConfirm", { name, type: typeName }) : t("undoConfirmType", { type: typeName });
+    if (!window.confirm(question)) return;
+    const answered = await run(async () => {
+      const isWaiting = (entry: Entry) => entry.id === id && entry.kind === "scan" && !entry.conflict;
+      if (readEntries(eventId).some(isWaiting)) {
+        save((current) => current.map((entry) => (isWaiting(entry) ? { kind: "cancel", id: entry.id } : entry)));
+        sync();
+        return { status: "undone", typeName };
+      }
+      if (!ticketId || !scannedAt) return { status: "not_undone" };
+      const { results } = await ask({ actions: [{ kind: "undo", ticketId, scannedAt }] }, SCAN_TIMEOUT_MS);
+      const { status } = results[0] as Shown;
+      if (status === "undone") change(ticketId, false);
+      return { status, name, typeName };
+    });
     if (answered && guests) await search();
   }
 
-  async function tap(by: 1 | -1) {
-    setWalkInFailed(false);
-    setTapped((n) => n + by);
-    const result = await change(() => walkIn(eventId, by)).catch(() => undefined);
-    setTapped((n) => n - by);
-    if (result) setCount(result);
-    else if (result === null) setShown({ status: "no_access" });
-    else setWalkInFailed(true);
+  function tap(by: 1 | -1) {
+    try {
+      save((current) => [...current, { kind: "walkIn", id: newId(), change: by }]);
+      sync();
+    } catch {
+      setShown({ status: "offline" }); // the phone cannot store it
+    }
   }
 
   useEffect(() => {
@@ -82,30 +250,44 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
     return () => clearTimeout(timer);
   }, [shown]);
 
+  const beat = useEffectEvent(() => {
+    if (!syncing.current) sync();
+  });
+  const goOffline = useEffectEvent(() => setConnection("offline"));
   useEffect(() => {
-    // Other phones scan too. Not a server action: those run one by one, so a slow one would hold up a scan.
-    const timer = setInterval(async () => {
-      const { running, started } = changes.current;
-      if (running) return;
-      const response = await fetch(countUrl).catch(() => null);
-      const latest = response?.ok && (await response.json().catch(() => null));
-      if (latest && started === changes.current.started) setCount(latest);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [countUrl]);
+    const [onBeat, onOffline] = [() => beat(), () => goOffline()];
+    onBeat();
+    const timer = setInterval(onBeat, SYNC_MS);
+    window.addEventListener("online", onBeat);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("online", onBeat);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
 
   async function search() {
-    const found = await findGuests(eventId, term).catch(() => undefined);
-    setGuests(found);
-    setSearchFailed(!found);
+    const answer = await ask({ search: term }, SYNC_TIMEOUT_MS).catch(() => undefined);
+    if (answer) setGuests(answer.guests);
   }
 
-  const details = shown && "name" in shown ? shown : undefined;
-  const { ticketId, scannedAt, name, typeName } = details ?? {};
+  const waiting = unsent(entries);
+  const conflicts = entries.flatMap((entry) =>
+    entry.kind === "scan" && entry.conflict ? [{ ...entry, conflict: entry.conflict }] : [],
+  );
+  const waitingScans = waiting.filter(({ kind }) => kind === "scan").length;
+  const scanned = count.scanned + waitingScans;
+  const walkIns = Math.max(
+    0,
+    waiting.reduce((sum, entry) => sum + (entry.kind === "walkIn" ? entry.change : 0), count.walkIns),
+  );
   // Without a name the account is gone, and then the ticket stays scanned.
-  const checkedIn = ticketId && scannedAt && name && typeName ? { ticketId, scannedAt, name, typeName } : undefined;
+  const canUndo =
+    shown &&
+    (shown.status === "valid" || shown.status === "already") &&
+    ((shown.ticketId && shown.scannedAt && shown.name) || waiting.some(({ id }) => id === shown.id));
   const isNeutral = !shown || shown.status === "busy" || shown.status === "undone";
-  const walkIns = Math.max(0, count.walkIns + tapped);
   const colour = isNeutral ? "bg-white" : shown.status === "valid" ? "bg-green-800 text-white" : "bg-stamp text-white";
 
   return (
@@ -116,23 +298,55 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
           className={`flex min-h-40 flex-col justify-center rounded-lg border-2 border-ink p-4 text-center ${colour}`}
         >
           <p className="text-4xl font-extrabold">{shown ? titles(shown.status) : t("ready")}</p>
-          {details?.at && <p className="text-xl font-bold">{details.at}</p>}
-          {details?.name && <p className="text-xl font-bold break-words">{details.name}</p>}
-          {details?.typeName && <p className="text-lg break-words">{details.typeName}</p>}
+          {shown?.status === "already" && shown.scannedAt && (
+            <p className="text-xl font-bold">{formatAt(shown.scannedAt)}</p>
+          )}
+          {shown?.name && <p className="text-xl font-bold break-words">{shown.name}</p>}
+          {shown?.typeName && <p className="text-lg break-words">{shown.typeName}</p>}
+          {shown?.offline && <p className="font-bold">{t("checkedOffline")}</p>}
           {shown && shown.status !== "valid" && shown.status !== "already" && shown.status !== "busy" && (
             <p>{explanations(shown.status)}</p>
           )}
         </div>
-        {checkedIn && (
-          <button className="button w-full" onClick={() => undoCheckIn(checkedIn)}>
+        {canUndo && (
+          <button className="button w-full" onClick={() => undo(shown)}>
             {t("undo")}
           </button>
         )}
         <div className="flex flex-wrap justify-center gap-x-6 text-lg font-bold">
-          <p>{t("count", count)}</p>
-          <p>{t("inside", { count: count.scanned + walkIns })}</p>
+          <p>{t("count", { scanned, total: count.total })}</p>
+          <p>{t("inside", { count: scanned + walkIns })}</p>
         </div>
+        <p role="status" className="text-center text-sm font-semibold">
+          {t(connection)}
+          {waiting.length > 0 && ` · ${t("waiting", { count: waiting.length })}`}
+        </p>
       </div>
+
+      {connection === "no_access" && <LostScans eventId={eventId} />}
+
+      {conflicts.length > 0 && (
+        <section className="space-y-3 rounded-lg border-2 border-stamp p-4">
+          <h2 className="text-2xl font-extrabold">{t("conflicts")}</h2>
+          <p role="alert">{t("conflictsHint", { count: conflicts.length })}</p>
+          <ul className="divide-y">
+            {conflicts.map(({ id, typeName, at, conflict }) => (
+              <li key={id} className="py-2 break-words">
+                <p className="font-semibold">{[names[id], typeName].filter(Boolean).join(", ")}</p>
+                <p className="text-sm">
+                  {conflictTexts(conflict.status as "already", {
+                    at: formatAt(conflict.at ?? new Date(at).toISOString()),
+                    other: conflict.otherAt ? formatAt(conflict.otherAt) : "",
+                  })}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <button className="button" onClick={() => save(toSend)}>
+            {t("dismiss")}
+          </button>
+        </section>
+      )}
 
       <Camera onCode={(code) => check({ code })} />
 
@@ -154,7 +368,6 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
             +1
           </button>
         </div>
-        {walkInFailed && <Message error>{t("walkInFailed")}</Message>}
       </section>
 
       <section className="space-y-4">
@@ -176,9 +389,11 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
             required
             className="input"
           />
-          <button className="button">{t("find")}</button>
+          <button className="button" disabled={connection === "offline"}>
+            {t("find")}
+          </button>
         </form>
-        {searchFailed && <Message error>{offline}</Message>}
+        {connection === "offline" && <Message>{t("searchOffline")}</Message>}
         {guests?.length === 0 && <Message>{t("noneFound")}</Message>}
         <ul className="divide-y">
           {guests?.map((guest) => (
@@ -194,12 +409,12 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
                   <p>
                     {t("scanned")}
                     <br />
-                    {guest.at}
+                    {formatAt(guest.scannedAt)}
                   </p>
                   <button
                     className="link min-h-11 cursor-pointer"
                     aria-label={t("undoLabel", { name: guest.name, type: guest.typeName })}
-                    onClick={() => undoCheckIn({ ...guest, scannedAt: guest.scannedAt! })}
+                    onClick={() => undo({ ...guest, scannedAt: guest.scannedAt! })}
                   >
                     {t("undo")}
                   </button>

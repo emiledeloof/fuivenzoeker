@@ -128,7 +128,8 @@ export async function deleteOrganisation(
     const events = await tx
       .select({ id: event.id, poster: event.poster })
       .from(event)
-      .where(eq(event.organisationId, organisationId));
+      .where(eq(event.organisationId, organisationId))
+      .for("update"); // before the tickets, so that a scan right now waits
     // ticket_type refuses to go while it has tickets, and Postgres does not promise which cascade runs first.
     await tx.delete(ticket).where(
       inArray(

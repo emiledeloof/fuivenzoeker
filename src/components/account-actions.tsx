@@ -5,6 +5,7 @@ import { startTransition, useActionState } from "react";
 import { deleteAccount, type DeleteState } from "@/app/[locale]/instellingen/gegevens/actions";
 import { localePath } from "@/i18n/locales";
 import { authClient } from "@/lib/auth-client";
+import { countUnsent, forgetScans } from "@/lib/unsent-scans";
 import { Field, Message } from "./form";
 
 export function AccountActions() {
@@ -14,6 +15,7 @@ export function AccountActions() {
     async (previous: DeleteState, form: FormData): Promise<DeleteState> => {
       const result = await deleteAccount(previous, form);
       if (result.deleted) {
+        forgetScans();
         await authClient.signOut().catch(() => {}); // only clears the cookie, the session is already gone
         // A full page load drops everything the router cached for this user.
         window.location.assign(localePath(locale, "/"));
@@ -42,6 +44,8 @@ export function AccountActions() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
+            const count = countUnsent();
+            if (count && !window.confirm(t("unsentScans", { count }))) return;
             const form = new FormData(event.currentTarget);
             startTransition(() => remove(form));
           }}

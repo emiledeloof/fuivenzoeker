@@ -11,6 +11,10 @@ class Redirect extends Error {}
 export async function requireUser() {
   return currentUser.getStore()!;
 }
+export async function getSession() {
+  const user = currentUser.getStore();
+  return user ? { user } : null;
+}
 export function notFound() {
   throw new NotFound();
 }

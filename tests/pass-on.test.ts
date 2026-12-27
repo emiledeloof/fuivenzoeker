@@ -45,7 +45,8 @@ test("a friend gets a new ticket in a sold-out party and the old code no longer 
   assert.equal(await told(friend.id, "ticket_received"), 1);
 
   // No name of the giver at the door.
-  assert.deepEqual(await checkIn(fuif.id, { code: old.code }, admin.id), { status: "passed_on", typeName: type.name });
+  const refused = await checkIn(fuif.id, { code: old.code }, admin.id);
+  assert.deepEqual([refused.status, "name" in refused], ["passed_on", false]);
   const [{ ticket: received }] = await getMyTickets(friend.id);
   assert.notEqual(received.code, old.code);
   assert.equal((await checkIn(fuif.id, { code: received.code }, admin.id)).status, "valid");

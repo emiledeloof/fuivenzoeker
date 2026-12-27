@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { after } from "node:test";
 import { db, pool } from "@/db";
 import { event, member, organisation, ticketType, user } from "@/db/schema";
+import { POST, type Action } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/scan/stand/route";
 import type { Role } from "@/lib/roles";
 
 after(() => pool.end()); // an open connection keeps the test process alive
@@ -90,6 +91,14 @@ export function form(values: Record<string, string>) {
   const data = new FormData();
   for (const [key, value] of Object.entries(values)) data.set(key, value);
   return data;
+}
+
+/** What the scan page sends, as the user of `as`; { error } when that user is refused. */
+export async function askDoor(eventId: string, ...actions: Action[]) {
+  const request = new Request("http://test", { method: "POST", body: JSON.stringify({ actions, known: {} }) });
+  const response = await POST(request, { params: Promise.resolve({ locale: "nl", slug: "", id: eventId }) });
+  const answer = await response.json();
+  return response.ok ? answer : { error: answer.refused as string };
 }
 
 export const times = <T>(count: number, run: (index: number) => Promise<T>) =>

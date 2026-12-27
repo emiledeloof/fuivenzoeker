@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { and, asc, count, eq, exists, gt, inArray, isNotNull, isNull, lte, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { event, organisation, ticket, ticketType, user, waitingList } from "@/db/schema";
 import { translator } from "@/i18n/messages";
+import { actOnce } from "./door";
 import { queueMail, siteUrl } from "./mail";
 import { getRole } from "./organisations";
 import { saleState } from "./ticket-rules";
@@ -263,47 +265,66 @@ export async function getScanCount(eventId: string) {
 }
 
 /** Counts someone without a ticket in, or takes one back. Added up in the database, so no tap is lost. */
-export async function countWalkIn(eventId: string, change: 1 | -1) {
-  await db
-    .update(event)
-    .set({
-      walkIns: sql`greatest(${event.walkIns} + ${change}, 0)`,
-      updatedAt: sql`${event.updatedAt}`, // calendars and search engines take this for a change of the party
-    })
-    .where(eq(event.id, eventId));
+export async function countWalkIn(eventId: string, change: 1 | -1, id: string = randomUUID()) {
+  await db.transaction(async (tx) => {
+    if (!(await actOnce(tx, eventId, id))) return;
+    await tx
+      .update(event)
+      .set({
+        walkIns: sql`greatest(${event.walkIns} + ${change}, 0)`,
+        updatedAt: sql`${event.updatedAt}`, // calendars and search engines take this for a change of the party
+      })
+      .where(eq(event.id, eventId));
+  });
 }
+
+const DAY = 24 * 3_600_000;
 
 /**
  * Checks a ticket in, by its secret code or by id (picked from the guest list).
- * One conditional update: when two phones scan the same ticket, only one of them gets the row.
+ * The row is locked: when two phones scan the same ticket, only one of them finds it free.
+ * `scan.id` makes it safe to repeat: the same scan is valid again, not scanned twice.
+ * `scan.at` is when it was scanned at the door, as far as we believe the phone.
  */
-export async function checkIn(eventId: string, by: { code: string } | { ticketId: string }, scannerId: string) {
-  const isTicket = "code" in by ? eq(ticket.code, by.code) : eq(ticket.id, by.ticketId);
-  const now = new Date();
-  const { rowCount } = await db
-    .update(ticket)
-    .set({ scannedAt: now, scannedById: scannerId })
-    .where(and(isTicket, eq(ticket.eventId, eventId), isNull(ticket.cancelledAt), isNull(ticket.scannedAt)));
+export function checkIn(
+  eventId: string,
+  by: { code: string } | { ticketId: string },
+  scannerId: string,
+  scan = { id: randomUUID() as string, at: new Date() },
+) {
+  return db.transaction(async (tx) => {
+    const isNew = await actOnce(tx, eventId, scan.id);
+    const [found] = await tx
+      .select({ ticket, typeName: ticketType.name, name: user.name, startsAt: event.startsAt })
+      .from(ticket)
+      .innerJoin(ticketType, eq(ticketType.id, ticket.ticketTypeId))
+      .innerJoin(event, eq(event.id, ticket.eventId))
+      .leftJoin(user, eq(user.id, ticket.userId))
+      .where("code" in by ? eq(ticket.code, by.code) : eq(ticket.id, by.ticketId))
+      .for("update", { of: ticket });
+    if (!found) return { status: "unknown" } as const;
+    // No name: the guest of another organisation is none of this scanner's business.
+    if (found.ticket.eventId !== eventId) return { status: "wrong_event" } as const;
+    const { typeName } = found;
+    const { id: ticketId, scannedAt, cancelledAt, passedOn, createdAt, scanId } = found.ticket;
+    const name = found.name ?? undefined; // none when the account was deleted after the scan
+    if (scannedAt) {
+      return { status: scanId === scan.id ? "valid" : "already", name, typeName, ticketId, scannedAt } as const;
+    }
+    // No name: the organisation only sees who holds the ticket now.
+    if (cancelledAt && passedOn) return { status: "passed_on", typeName, cancelledAt } as const;
+    if (cancelledAt) return { status: "cancelled", name, typeName, cancelledAt } as const;
+    if (!isNew) return { status: "undone" } as const; // someone undid this scan before it was repeated
 
-  const [found] = await db
-    .select({ ticket, typeName: ticketType.name, name: user.name })
-    .from(ticket)
-    .innerJoin(ticketType, eq(ticketType.id, ticket.ticketTypeId))
-    .leftJoin(user, eq(user.id, ticket.userId))
-    .where(isTicket);
-  if (!found) return { status: "unknown" } as const;
-  // No name: the guest of another organisation is none of this scanner's business.
-  if (found.ticket.eventId !== eventId) return { status: "wrong_event" } as const;
-  const { typeName } = found;
-  const ticketId = found.ticket.id;
-  const name = found.name ?? undefined; // none when the account was deleted after the scan
-  if (rowCount === 1) return { status: "valid", name, typeName, ticketId, scannedAt: now } as const;
-  const { scannedAt } = found.ticket;
-  if (scannedAt) return { status: "already", name, typeName, ticketId, scannedAt } as const;
-  // No name: the organisation only sees who holds the ticket now.
-  if (found.ticket.passedOn) return { status: "passed_on", typeName } as const;
-  if (found.ticket.cancelledAt) return { status: "cancelled", name, typeName } as const;
-  return checkIn(eventId, by, scannerId); // another phone undid its check-in between the two queries
+    // Nobody comes in before there is a ticket or a day before the party, nor in the future.
+    const earliest = Math.max(createdAt.getTime(), found.startsAt.getTime() - DAY);
+    const at = new Date(Math.min(Date.now(), Math.max(scan.at.getTime(), earliest)));
+    await tx
+      .update(ticket)
+      .set({ scannedAt: at, scannedById: scannerId, scanId: scan.id })
+      .where(eq(ticket.id, ticketId));
+    return { status: "valid", name, typeName, ticketId, scannedAt: at } as const;
+  });
 }
 
 /**
@@ -315,7 +336,7 @@ export async function undoCheckIn(eventId: string, ticketId: string, scannedAt: 
   const isTicket = and(eq(ticket.id, ticketId), eq(ticket.eventId, eventId));
   await db
     .update(ticket)
-    .set({ scannedAt: null, scannedById: null })
+    .set({ scannedAt: null, scannedById: null, scanId: null })
     .where(and(isTicket, eq(ticket.scannedAt, scannedAt), isNotNull(ticket.userId)));
   return (await db.$count(ticket, and(isTicket, isNull(ticket.scannedAt)))) === 1;
 }

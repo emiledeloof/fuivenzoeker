@@ -82,7 +82,7 @@ test("deleting an account leaves nothing of it behind", async () => {
     .filter((table) => is(table, PgTable))
     .map((table) => getTableName(table));
   // action_limit keeps the id in its keys until the next clean-up: by then it is a random id without a person behind it.
-  const without = ["action_limit", "event", "rate_limit", "ticket_type"];
+  const without = ["action_limit", "door_action", "event", "rate_limit", "ticket_type"];
   assert.deepEqual(await tablesWith(id, email), all.filter((name) => !without.includes(name)).sort());
 
   assert.deepEqual(await deleteUser(id), []);

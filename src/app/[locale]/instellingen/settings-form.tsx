@@ -6,6 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { Field, Message, RemoveImage } from "@/components/form";
 import { localePath } from "@/i18n/locales";
 import { authClient } from "@/lib/auth-client";
+import { countUnsent, forgetScans } from "@/lib/unsent-scans";
 import { saveProfile, type SaveState } from "./actions";
 
 const MAX_PHOTO_BYTES = 9 * 1024 * 1024; // just under the server action limit in next.config.ts
@@ -69,7 +70,10 @@ export function SettingsForm({ name, image, isPublic }: Props) {
       <button
         className="link min-h-11 cursor-pointer"
         onClick={async () => {
-          await authClient.signOut();
+          const count = countUnsent();
+          if (count && !window.confirm(t("unsentScans", { count }))) return;
+          const { error } = await authClient.signOut();
+          if (!error) forgetScans();
           // A full page load drops everything the router cached for this user.
           window.location.assign(home);
         }}

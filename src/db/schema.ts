@@ -441,10 +441,16 @@ export const ticket = pgTable(
     passedOn: boolean().notNull().default(false), // a friend got a new ticket in its place
     scannedAt: timestamp({ withTimezone: true }),
     scannedById: text().references(() => user.id, { onDelete: "set null" }),
+    scanId: uuid(), // the door_action that checked it in, null when it is not checked in
     createdAt,
   },
   (t) => [index().on(t.ticketTypeId), index().on(t.eventId), index().on(t.userId)],
 );
+
+// What phones at the door already asked for, so that sending it again does nothing. The phone chooses the id.
+export const doorAction = pgTable("door_action", { eventId, id: uuid().notNull() }, (t) => [
+  primaryKey({ columns: [t.eventId, t.id] }),
+]);
 
 // Everyone here gets one ticket as soon as a place is free. Rows only change while the ticket type or the event is locked.
 export const waitingList = pgTable(
