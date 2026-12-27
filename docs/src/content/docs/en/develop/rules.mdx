@@ -1,0 +1,46 @@
+---
+title: Rules and pitfalls
+description: What the code does not tell you by itself.
+sidebar:
+  order: 3
+---
+
+import LimitTable from "../../../../components/LimitTable.astro";
+
+## Permissions
+
+- **A server action is a public endpoint.** Check the session, the role and every value in it, whatever the page hides.
+- **Forbidden looks like missing.** Both are a 404, so nobody learns that a draft exists.
+- **The order of the roles counts.** An invitation compares them in the enum, and may raise a role but never lower it.
+- **Show people only through `visibleProfile`** in `src/lib/profile.ts`. Many users are minors.
+
+## Tickets
+
+- **Free places are counted, never stored.** Lock the ticket type first, as `claimTickets` in `src/lib/tickets.ts` does. Otherwise two people both count the last place as free.
+- **Scanning is one conditional update.** So of two phones with the same ticket, only one gets VALID. That is also why there is no offline mode.
+- **Tickets that were given back stay in the table.** A type that was ever used can therefore not be deleted.
+
+## Mail and notifications
+
+- **Mail goes out after the answer, once.** A failure is only logged.
+- **Write a notification in the transaction it is about.** Its text is made when someone reads it, in their language.
+- **Blocking removes notifications between two people.** Think of that when you add a type.
+
+## Limits
+
+Use `withinLimit` from `src/lib/rate-limit.ts` for what sends mail or bothers others, and always `await` it: a promise counts as true.
+
+<LimitTable />
+
+Better Auth limits signing in by itself, per address and in production only.
+
+## Images
+
+`src/lib/uploads.ts` makes a new image of every upload, which drops the place where a photo was taken. Anyone who knows the address of an image can open it.
+
+## Pages, dates and texts
+
+- Every page that reads the session, the address or the database needs its own `loading.tsx`.
+- The server runs in UTC. Use `src/lib/dates.ts` for Belgian time.
+- Link with `src/components/link.tsx` and redirect with `src/i18n/redirect.ts`, to stay in the same language.
+- A comment with `shortcut:` marks a limit that was chosen on purpose.

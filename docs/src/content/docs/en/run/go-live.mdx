@@ -1,54 +1,36 @@
 ---
 title: Go-live checklist
-description: Everything to check before the first visitors arrive.
+description: The last checks, including the first moderator.
 sidebar:
-  order: 9
+  order: 5
 ---
 
-import Checklists from "../../../../components/Checklists.astro";
+import Checklist from "../../../../components/Checklist.astro";
 
-Your ticks are kept in this browser, on this device only.
-
-## Configuration
-
-- [ ] BETTER_AUTH_URL is the public address, with https://
-- [ ] BETTER_AUTH_SECRET is random and stored in a safe place
-- [ ] The placeholders on the privacy page are filled in, in both languages
-- [ ] No file with passwords is in version control
-
-## The proxy
-
-- [ ] The site opens over HTTPS, and HTTP redirects to it
-- [ ] The answer has a Strict-Transport-Security header
-- [ ] The app sees the address of the visitor, tested as described below
-- [ ] A photo of 9 MB as a poster arrives without an error
-- [ ] Port 3000 and the database are not reachable from the internet
-
-## Data
-
-- [ ] A backup of the database and the uploads runs every day and lands in another place
-- [ ] You restored one and saw a party with its poster
-- [ ] Images are still there after restarting the app
-
-## People and mail
-
-- [ ] The confirmation mail arrives at an address outside your own domain, and not as spam
-- [ ] At least one moderator is appointed, preferably two
-- [ ] You created a test organisation, approved it, published a party, took a ticket and scanned it with a phone
-- [ ] The test organisation is deleted again
+- [ ] The placeholders on the privacy page are filled in
+- [ ] HTTP redirects to HTTPS, and port 3000 and the database are closed to the internet
+- [ ] A confirmation mail arrives at another provider, and not as spam
+- [ ] Two moderators are appointed (see below)
+- [ ] The app sees the address of the visitor (see below)
+- [ ] A backup runs every day, and you restored one
+- [ ] You published a party with a poster and scanned a ticket with a phone
 - [ ] Something warns you when /api/health does not answer 200
 
-<Checklists />
+<Checklist />
 
-## Testing the address of the visitor
+## Appoint a moderator
 
-This matters because the limits on signing in count per address. Sign in on the site and look at the newest sessions:
+Without one, no organisation can publish. The person first creates an account, then you run:
 
-```sql
-select ip_address, created_at from session order by created_at desc limit 5;
+```sh
+docker compose exec postgres psql -U fuivenzoeker -c "update \"user\" set is_moderator = true where username = 'their-username'"
 ```
 
-You should see your own public address, not that of the proxy. Then see whether a visitor can choose the address. Sign in once with a made-up one, using your own account:
+`UPDATE 0` means that the username is wrong. Use `false` to undo it.
+
+## Check the visitor address
+
+Sign in with a made-up address:
 
 ```sh
 curl -i https://parties.example.org/api/auth/sign-in/email \
@@ -57,4 +39,10 @@ curl -i https://parties.example.org/api/auth/sign-in/email \
   -d '{"email":"you@example.org","password":"YOUR_PASSWORD"}'
 ```
 
-Look at the sessions again. If the newest one says `203.0.113.9`, the proxy passes on what the visitor sent, and has to overwrite it instead. Change your password if it ended up in your shell history.
+Then look at the newest session:
+
+```sh
+docker compose exec postgres psql -U fuivenzoeker -c "select ip_address from session order by created_at desc limit 1"
+```
+
+It must be your own public address. If it is `203.0.113.9` or the address of the proxy, fix [the proxy](../#the-proxy).

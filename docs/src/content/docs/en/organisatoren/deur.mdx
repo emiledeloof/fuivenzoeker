@@ -1,49 +1,31 @@
 ---
 title: Scanning at the door
-description: Scanning tickets with your phone, with as many people as you like.
+description: Scanning tickets with your phone, and practising it first.
 sidebar:
   order: 5
 ---
 
-import Checklists from "../../../../components/Checklists.astro";
+import TicketSimulation from "../../../../components/TicketSimulation.astro";
 
-Every member of the organisation can scan, with the browser of an ordinary phone. There is nothing to install. You can scan with several phones at once: a ticket works only once, wherever it is scanned.
+1. On the management page, choose **Scan tickets** and allow the camera.
+2. Hold the QR code in front of the camera. Green is good, red is not.
+3. No QR code? Use **Search by name** and choose **Check in**.
 
-## How it works
+Every member can scan, with several phones at once. You do need internet.
 
-1. Go to the management page of your organisation and choose **Scan tickets** at the party.
-2. Allow the browser to use the camera.
-3. Hold the guest's QR code in front of the camera. Green is good, red is not.
+## Red, now what?
 
-The result disappears after 10 seconds. When you hold up the next code, you see the new result straight away.
+| Screen | What do you do? |
+| --- | --- |
+| **ALREADY SCANNED** | Look at the time. If it is now, the camera read it twice. Otherwise the ticket has been used. |
+| **GIVEN BACK** | Ask for another ticket. |
+| **OTHER PARTY** | Ask for the ticket for this party. |
+| **UNKNOWN CODE** | Have the guest open **My tickets**. |
+| **NO ACCESS** | Ask an admin. |
+| **NO CONNECTION** | Scan again. |
 
-## What does the screen mean?
+## Practising
 
-| On the screen | What is going on? | What do you do? |
-| --- | --- | --- |
-| **VALID** | The ticket is now checked in. | Let the guest in. |
-| **ALREADY SCANNED** | The ticket has been used, at the time shown. | If that was just now, the camera may have read the code twice. Otherwise someone else already came in with this ticket. |
-| **GIVEN BACK** | The guest gave this ticket back. | Ask whether there is another ticket. |
-| **OTHER PARTY** | The ticket is for another party. | Ask for the right ticket. |
-| **UNKNOWN CODE** | The QR code is not a ticket. | Have the guest open the ticket at My tickets. |
-| **NO ACCESS** | You are no longer a member, or the party has been cancelled. | Ask an admin. |
-| **NO CONNECTION** | The ticket may not have been checked. | Try again. If you then see ALREADY SCANNED with the current time, the guest has just been checked in. |
+Scan a ticket twice. Give one back and scan it anyway.
 
-[Try it yourself](../oefenen/) before the day comes.
-
-## A guest without a QR code
-
-Look the guest up under **Search by name** and choose **Check in**. This also works when the camera does not. Ask for proof of who it is, because anyone can say a name.
-
-## On the day itself
-
-Your ticks are kept on this device.
-
-- [ ] All scanners accepted their invitation and see the party on the management page
-- [ ] Everyone opened the scan page and allowed the camera
-- [ ] There is internet at the door, because you cannot scan without a connection
-- [ ] The phones are charged and there is a power bank
-- [ ] There is enough light to scan a screen
-- [ ] Everyone knows what to do when it is red, and who decides in case of doubt
-
-<Checklists />
+<TicketSimulation />

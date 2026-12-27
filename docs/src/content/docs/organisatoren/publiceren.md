@@ -1,35 +1,23 @@
 ---
 title: Een fuif publiceren
-description: Een fuif aanmaken, als concept bewaren en online zetten.
+description: Een fuif online zetten, aanpassen of annuleren.
 sidebar:
   order: 3
 ---
 
-Beheerders en redacteurs kunnen dit.
+1. Kies op de beheerpagina **Nieuwe fuif** en vul alles in.
+2. Kies **Opslaan als concept**. Enkel leden zien een concept.
+3. Werk je met tickets? [Voeg ze nu toe](../tickets/).
+4. Kies **Opslaan en publiceren**.
 
-1. Ga naar de beheerpagina van je organisatie en kies **Nieuwe fuif**.
-2. Vul de titel, het begin en einde, de zaal, het adres, de gemeente en de provincie in. De uren zijn in Belgische tijd.
-3. Voeg een affiche toe als je er een hebt: JPG, PNG of WebP, maximaal 9 MB.
-4. Is er een minimumleeftijd, vul ze dan in. Anders laat je het veld leeg.
-5. Kies **Opslaan als concept** om later verder te werken, of **Opslaan en publiceren** om de fuif meteen te tonen.
+Publiceren kan pas als een moderator je organisatie heeft goedgekeurd.
 
-Een concept zien enkel de leden van je organisatie. Met **Bekijken** zie je hoe de pagina eruit zal zien.
+## Aanpassen
 
-:::tip
-Werk je met tickets? Bewaar de fuif eerst als concept, [stel de tickets in](../tickets/) en publiceer dan pas. Zo zijn ze er vanaf het eerste moment.
-:::
+Open de fuif op de beheerpagina, pas ze aan en kies **Opslaan**. Bezoekers krijgen geen melding, ook niet bij een nieuwe datum of plaats.
 
-## Lukt publiceren niet?
+## Annuleren
 
-- De organisatie wacht nog op [goedkeuring](../starten/).
-- De fuif is al voorbij. Kijk de datum na.
+Een beheerder kiest **Fuif annuleren** onderaan de fuif. Dat kan je niet ongedaan maken.
 
-## Iets aanpassen
-
-Open de fuif op de beheerpagina, pas ze aan en kies **Opslaan**. Dat kan ook na het publiceren en is dan meteen zichtbaar.
-
-:::caution
-Bezoekers krijgen geen melding als je de datum of de plaats verandert. Laat het hun zelf weten.
-:::
-
-Terug naar concept kan niet. Gaat de fuif niet door, dan kan een beheerder ze [annuleren](../annuleren/).
+Wie gaat of een ticket heeft, krijgt een melding. Wie een ticket heeft, krijgt ook een mail.

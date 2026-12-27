@@ -1,31 +1,26 @@
 ---
-title: Backups and restore
-description: Backing up the database and the images together, and putting them back.
+title: Backups and updates
+description: Backing up, restoring and moving to a new version.
 sidebar:
-  order: 6
+  order: 4
 ---
 
-Two things need a backup, and they belong together: the database and the uploads directory. The database holds the names of the image files.
+The commands are for the [Compose example](../containers/).
 
-The commands are for the [Compose example](../containers/). Elsewhere the idea is the same: `pg_dump` for the database, a copy of the volume for the images.
+## Back up
 
-## Make a backup
-
-The database first, then the images. An image too many does no harm, a missing one does.
+Database first: an image too many does no harm, a missing one does.
 
 ```sh
 docker compose exec -T postgres pg_dump -U fuivenzoeker -Fc fuivenzoeker > fuivenzoeker.dump
 docker compose exec -T app tar -C /data/uploads -cf - . > uploads.tar
 ```
 
-- Do this every day, automatically, and copy the result to another place.
-- Keep `fuivenzoeker.env` somewhere safe too. It is in neither of the two files.
-- The backup holds personal data, also of minors. Encrypt it and limit who can reach it.
-- Delete old backups after the period you promised on the privacy page.
+Copy both files and `fuivenzoeker.env` to another place, every day, encrypted.
 
 ## Restore
 
-This replaces everything in the database and the uploads. Try it on another machine first.
+This replaces everything. Use the image from the time of the backup, or a newer one.
 
 ```sh
 docker compose up -d --wait postgres
@@ -37,12 +32,12 @@ docker compose run --rm -T --no-deps app sh -c 'rm -rf /data/uploads/* && tar -C
 docker compose up -d
 ```
 
-Use the image that was running when the backup was made, or a newer one. A newer one updates the tables when it starts.
+Accounts that were deleted after the backup are back too. Delete them again.
 
-:::caution[Deleted accounts come back]
-Whoever deleted their account after the backup is in the database again after a restore. Keep a note of the user ids that were deleted if you can, and delete them again.
-:::
+## Update
 
-## Test it
+1. Make a backup.
+2. Pull the new code and build it with a new tag.
+3. Put that tag in `compose.yaml` and run `docker compose up -d`.
 
-A backup you never restored is a hope. Restore one before you go live, and look at a party with a poster: then you have seen both halves.
+The app migrates the database when it starts. There is no way back except the old image with the backup.

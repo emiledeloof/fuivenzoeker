@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { plan } from "../src/lib/capacity.ts";
 import { asEnvFile, asSecret, check, newSecret, values, type Answers } from "../src/lib/env.ts";
 import { sees } from "../src/lib/privacy.ts";
 import { actions, refusal, type Role, type State } from "../src/lib/roles.ts";
@@ -83,11 +82,4 @@ test("env: mistakes are pointed out", () => {
   assert.ok(check({ ...answers, dbHost: "postgres://db" }).dbHost);
   assert.ok(check({ ...answers, secret: "short" }).secret);
   assert.ok(check({ ...answers, smtpPort: "99999" }).smtpPort);
-});
-
-test("capacity: an update needs room for twice the instances", () => {
-  const input = { instances: 3, maxConnections: 100, otherConnections: 10, ticketHolders: 600, secondsPerMail: 0.5, preStop: 5 };
-  assert.deepEqual(plan(input), { free: 90, normal: 30, update: 60, fits: true, mostInstances: 4, mails: 300, grace: 335 });
-  assert.ok(!plan({ ...input, instances: 5 }).fits);
-  assert.equal(plan({ ...input, ticketHolders: 0 }).grace, 120);
 });

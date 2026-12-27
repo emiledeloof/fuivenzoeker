@@ -1,27 +1,23 @@
 ---
 title: Finding a party
-description: Searching by name, town, date or province, and saying that you are going.
+description: Searching, adding friends and inviting them.
 sidebar:
-  order: 3
+  order: 1
 ---
 
-The home page shows all upcoming parties, the first one at the top.
-
-## Searching
-
-- Type (part of) the name of the party, the youth group or the town. You can combine them: `ksa leuven` finds parties by a KSA in Leuven.
-- Open **Date and province** for **This weekend**, **This month**, a start date or a province. The weekend starts on Friday.
-
-Nothing there? Choose **Show all parties** and try fewer words.
-
-## On the page of a party
-
-You see when and where it is, who organises it, whether there is a minimum age and which tickets there are. The page of a cancelled party stays online, with a clear message.
-
-- **Like** adds to the number of likes.
-- **I'm going** shows your friends that you are going. Others only see the number.
-- **Share this party** opens the share menu of your device, or copies the link.
+1. Search by party, youth group or town. You can combine them: `ksa leuven`.
+2. Open **Date and province** to filter further.
+3. On the page of the party, choose **I'm going**. Your friends see that, others only see the number.
 
 :::note
 **I'm going** is not a ticket. If there are tickets, [get one too](../tickets/).
 :::
+
+## Adding friends
+
+1. Click your name or photo at the top and choose **Friends**.
+2. Enter the full username and choose **Add friend**.
+
+## Inviting friends
+
+Open the party and choose **Invite friends**. They get a notification at the bell at the top.
