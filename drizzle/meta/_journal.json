@@ -15,6 +15,13 @@
       "when": 1798366124372,
       "tag": "0001_platform",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798368592779,
+      "tag": "0002_talented_pretty_boy",
+      "breakpoints": true
     }
   ]
 }
