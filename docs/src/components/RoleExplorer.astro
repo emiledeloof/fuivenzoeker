@@ -1,0 +1,101 @@
+---
+import { actions, roles, states } from "../lib/roles.ts";
+
+const lang = Astro.locals.starlightRoute.locale === "en" ? "en" : "nl";
+const t = {
+  nl: {
+    who: "Wie ben je in de organisatie?",
+    state: "Hoe staat het met de fuif?",
+    table: "Alle rollen in één tabel (ja hangt soms nog af van de fuif)",
+    action: "Wat",
+    yes: "Ja",
+    no: "Nee",
+  },
+  en: {
+    who: "Who are you in the organisation?",
+    state: "What is the state of the party?",
+    table: "All roles in one table (yes sometimes still depends on the party)",
+    action: "What",
+    yes: "Yes",
+    no: "No",
+  },
+}[lang];
+const members = (["admin", "editor", "scanner"] as const).map((role) => ({ role, label: roles[role][lang] }));
+---
+
+<role-explorer class="play not-content" hidden>
+  <fieldset>
+    <legend>{t.who}</legend>
+    <div class="options">
+      {
+        Object.entries(roles).map(([value, label], index) => (
+          <label>
+            <input type="radio" name="role" value={value} checked={index === 0} />
+            {label[lang]}
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <label class="field">
+    <span>{t.state}</span>
+    <select>
+      {
+        Object.entries(states).map(([value, label]) => (
+          <option value={value} selected={value === "published"}>
+            {label[lang]}
+          </option>
+        ))
+      }
+    </select>
+  </label>
+  <ul class="answers" aria-live="polite"></ul>
+</role-explorer>
+
+<details>
+<summary>{t.table}</summary>
+<table>
+  <thead>
+    <tr><th scope="col">{t.action}</th>{members.map(({ label }) => <th scope="col">{label}</th>)}</tr>
+  </thead>
+  <tbody>
+    {
+      actions.map((action) => (
+        <tr>
+          <th scope="row">{action.what[lang]}</th>
+          {members.map(({ role }) => (
+            <td>{action.role(role) ? t.yes : t.no}</td>
+          ))}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+</details>
+
+<script>
+  import { pageLang, answer } from "../lib/dom.ts";
+  import { actions, refusal, type Role, type State } from "../lib/roles.ts";
+
+  customElements.define(
+    "role-explorer",
+    class extends HTMLElement {
+      connectedCallback() {
+        const lang = pageLang();
+        const show = () => {
+          const role = this.querySelector<HTMLInputElement>("input:checked")!.value as Role;
+          const state = this.querySelector("select")!.value as State;
+          this.querySelector("ul")!.replaceChildren(
+            ...actions.map((action) => {
+              const reason = refusal(action, role, state);
+              return answer(lang, !reason, action.what[lang], reason?.[lang]);
+            }),
+          );
+        };
+        this.addEventListener("change", show);
+        show();
+        this.hidden = false;
+      }
+    },
+  );
+</script>

@@ -1,0 +1,9 @@
+---
+import Default from "@astrojs/starlight/components/LanguageSelect.astro";
+import { sectionOf } from "../sections.ts";
+
+// The technical parts exist in English only, so there is nothing to switch to.
+const isTranslated = sectionOf(Astro.locals.starlightRoute.id) === "guide";
+---
+
+{isTranslated && <Default />}
