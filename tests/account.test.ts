@@ -60,6 +60,7 @@ test("deleting an account leaves nothing of it behind", async () => {
   ]);
   const other = await newType(event.id, 5);
   await db.insert(schema.waitingList).values({ ticketTypeId: other.id, userId: id });
+  await db.insert(schema.follower).values({ organisationId: organisation.id, userId: id });
   await db.insert(schema.eventLike).values({ eventId: event.id, userId: id });
   await db.insert(schema.attendance).values({ eventId: event.id, userId: id });
   await db.insert(schema.eventInvite).values({ eventId: event.id, senderId: id, recipientId: friend.id });
