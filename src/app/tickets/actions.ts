@@ -7,7 +7,8 @@ import { requireUser } from "@/lib/auth";
 import { sendMail } from "@/lib/mail";
 import { withinLimit } from "@/lib/rate-limit";
 import { parseCount } from "@/lib/ticket-rules";
-import { claimTickets, giveBackTicket, isUuid } from "@/lib/tickets";
+import { claimTickets, giveBackTicket } from "@/lib/tickets";
+import { isUuid } from "@/lib/validation";
 
 export type ClaimState = { error?: string };
 

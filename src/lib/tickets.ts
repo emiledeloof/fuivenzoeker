@@ -3,11 +3,7 @@ import { db } from "@/db";
 import { event, organisation, ticket, ticketType, user } from "@/db/schema";
 import { getRole } from "./organisations";
 import { saleState } from "./ticket-rules";
-
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
-/** Postgres throws on a malformed uuid, so check every id that comes from outside. */
-export const isUuid = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
+import { isUuid } from "./validation";
 
 /** The event, for a member of its organisation; null for everyone else. */
 export async function getManagedEvent(eventId: unknown, userId: string) {
@@ -53,9 +49,12 @@ export function claimTickets(typeId: string, userId: string, amount: number) {
     if (!type) return { error: "Dit ticket bestaat niet meer." };
 
     const now = new Date();
-    const fuif = await tx.query.event.findFirst({
-      where: and(eq(event.id, type.eventId), eq(event.status, "published"), gt(event.endsAt, now)),
-    });
+    // Locked, so that cancelEvent waits for this claim and tells its owner too, or this claim sees the cancellation.
+    const [fuif] = await tx
+      .select({ title: event.title })
+      .from(event)
+      .where(and(eq(event.id, type.eventId), eq(event.status, "published"), gt(event.endsAt, now)))
+      .for("share");
     if (!fuif) return { error: "Voor deze fuif kan je geen tickets meer nemen." };
 
     const all = await tx.$count(ticket, taken(typeId));

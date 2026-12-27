@@ -6,7 +6,8 @@ import { ticketType } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { fromLocalInput } from "@/lib/dates";
 import { parseCount } from "@/lib/ticket-rules";
-import { deleteTicketType, getManagedEvent, isUuid, updateTicketType } from "@/lib/tickets";
+import { deleteTicketType, getManagedEvent, updateTicketType } from "@/lib/tickets";
+import { isUuid, parseText } from "@/lib/validation";
 
 export type TypeState = { error?: string; saved?: boolean };
 
@@ -27,8 +28,8 @@ export async function saveType(
   if (!(await isAdmin(eventId))) return { error: NO_ACCESS };
   if (typeId !== null && !isUuid(typeId)) return { error: "Dit tickettype bestaat niet meer." };
 
-  const name = String(form.get("name") ?? "").trim();
-  if (!name || name.length > 80) return { error: "Vul een naam in van maximaal 80 tekens." };
+  const name = parseText(form.get("name"), 80);
+  if (!name) return { error: "Vul een naam in van maximaal 80 tekens." };
   const capacity = parseCount(form.get("capacity"), 100_000);
   if (!capacity) return { error: "Vul een aantal tickets in tussen 1 en 100.000." };
   const maxPerUser = parseCount(form.get("maxPerUser"), 100);

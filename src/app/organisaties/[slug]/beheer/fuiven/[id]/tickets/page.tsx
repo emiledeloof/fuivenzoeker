@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { formatShortDate, formatTime, toLocalInput } from "@/lib/dates";
 import { getGuests, getManagedEvent, getScanCount, getTicketTypes } from "@/lib/tickets";
+import { parseText } from "@/lib/validation";
 import { RemoveType, TypeForm } from "./type-form";
 
 export const metadata: Metadata = { title: "Tickets beheren" };
@@ -19,7 +20,7 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
   const managed = await getManagedEvent(id, user.id);
   if (managed?.role !== "admin" || managed.organisationSlug !== slug) notFound();
 
-  const search = typeof zoek === "string" ? zoek.trim().slice(0, 80) : "";
+  const search = parseText(zoek, 80) ?? "";
   const [types, guests, counts] = await Promise.all([
     getTicketTypes(id),
     getGuests(id, search, MOST_GUESTS + 1),

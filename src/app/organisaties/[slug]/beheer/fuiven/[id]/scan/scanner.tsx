@@ -23,7 +23,7 @@ const explanations: Partial<typeof titles> = {
   cancelled: "Dit ticket is niet meer geldig.",
   unknown: "Dit is geen ticket van Fuivenzoeker.",
   no_access: "Je mag voor deze fuif geen tickets scannen, of de fuif is geannuleerd.",
-  offline: "Dit ticket is niet gecontroleerd. Probeer het opnieuw.",
+  offline: "Probeer het opnieuw. Zie je dan AL GESCAND met de tijd van nu, dan is deze gast net ingecheckt.",
 };
 
 const RESULT_MS = 10_000; // a green result must not still be there for the next guest

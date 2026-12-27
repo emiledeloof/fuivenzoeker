@@ -2,7 +2,8 @@
 
 import { requireUser } from "@/lib/auth";
 import { formatShortDate, formatTime } from "@/lib/dates";
-import { checkIn, getGuests, getManagedEvent, getScanCount, isUuid } from "@/lib/tickets";
+import { checkIn, getGuests, getManagedEvent, getScanCount } from "@/lib/tickets";
+import { isUuid, parseText } from "@/lib/validation";
 
 const time = (date: Date) => `${formatShortDate(date)} om ${formatTime(date)}`;
 
@@ -37,9 +38,9 @@ export async function scan(eventId: string, by: { code: string } | { ticketId: s
 }
 
 export async function findGuests(eventId: string, search: string) {
-  if (!(await scannerFor(eventId)) || typeof search !== "string") return [];
-  const term = search.trim().slice(0, 80);
-  if (term.length < 2) return [];
+  if (!(await scannerFor(eventId))) return [];
+  const term = parseText(search, 80);
+  if (!term || term.length < 2) return [];
   const guests = await getGuests(eventId, term, 20);
   return guests.map(({ ticketId, name, username, typeName, scannedAt }) => ({
     ticketId,
