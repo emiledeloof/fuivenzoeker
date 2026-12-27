@@ -25,6 +25,8 @@ Verandert een goedgekeurde organisatie haar naam, dan krijg je een mail met de o
 | **Organisatie verwijderen** | Alle fuiven en tickets verdwijnen. Wie een ticket heeft voor een komende fuif of op de wachtlijst staat, krijgt een mail. |
 | **Account blokkeren** | Aanmelden kan niet meer en het profiel is weg voor anderen. Er wordt niets verwijderd, ook geen organisatie. |
 
+Bij een gemelde fuif staan ook de berichten die de organisatie stuurde naar wie komt, met wie ze schreef.
+
 Een blokkade opheffen kan enkel wie de server beheert. Van elke beslissing wordt bewaard wie ze nam.
 
 Vertel nooit wie iets meldde.

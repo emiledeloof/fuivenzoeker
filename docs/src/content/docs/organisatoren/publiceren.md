@@ -20,6 +20,12 @@ Open de fuif op de beheerpagina, pas ze aan en kies **Opslaan**.
 
 Verander je bij een gepubliceerde fuif het begin, het einde of de plaats? Dan hoort wie gaat, een ticket heeft of op de wachtlijst staat na ongeveer vijf minuten wat er verandert. Pas je in die tijd nog iets aan, dan blijft het bij één bericht. Dat kan tien keer per dag.
 
+## Iedereen die komt een bericht sturen
+
+Open de fuif, kies **Berichten** en schrijf bijvoorbeeld dat de ingang achteraan is. Iedereen die komt of een ticket heeft, krijgt het als melding en als mail. De wachtlijst krijgt niets.
+
+Je ziet eerst hoeveel mensen het krijgen, niet wie. Een bericht kan je niet terugnemen. Je kan er per fuif drie versturen in 24 uur.
+
 ## Annuleren
 
 Een beheerder kiest **Fuif annuleren** onderaan de fuif. Dat kan je niet ongedaan maken.
