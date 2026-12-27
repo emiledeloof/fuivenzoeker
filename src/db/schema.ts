@@ -161,6 +161,21 @@ export const memberInvitation = pgTable(
   (t) => [uniqueIndex().on(t.organisationId, t.email)],
 );
 
+// Who follows is shown to nobody, only how many.
+export const follower = pgTable(
+  "follower",
+  {
+    organisationId: uuid()
+      .notNull()
+      .references(() => organisation.id, cascade),
+    userId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.organisationId, t.userId] }), index().on(t.userId)],
+);
+
 export const eventStatus = pgEnum("event_status", ["draft", "published", "cancelled"]);
 
 export const province = pgEnum("province", [
@@ -295,9 +310,11 @@ export const notificationType = pgEnum("notification_type", [
   "friend_accepted",
   "event_invite",
   "event_cancelled",
+  "organisation_approved",
+  "waiting_list_ticket",
+  "event_published",
   "event_changed",
   "event_reminder",
-  "organisation_approved",
 ]);
 
 export const notification = pgTable(
@@ -370,4 +387,20 @@ export const ticket = pgTable(
     createdAt,
   },
   (t) => [index().on(t.ticketTypeId), index().on(t.eventId), index().on(t.userId)],
+);
+
+// Everyone here gets one ticket as soon as a place is free. Rows only change while the ticket type or the event is locked.
+export const waitingList = pgTable(
+  "waiting_list",
+  {
+    ticketTypeId: uuid()
+      .notNull()
+      .references(() => ticketType.id, cascade),
+    userId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    position: bigint({ mode: "number" }).notNull().unique().generatedAlwaysAsIdentity(), // not createdAt: that is when the transaction started
+    createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.ticketTypeId, t.userId] }), index().on(t.userId)],
 );

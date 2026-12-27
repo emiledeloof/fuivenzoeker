@@ -1,5 +1,5 @@
 {
-  "id": "7e2d97f5-d72a-4e66-b089-76999f8ddad3",
+  "id": "76bf190d-1222-4219-9119-e4433e55a95d",
   "prevId": "25dcb019-9427-4327-a9c6-bf42f6a325bd",
   "version": "7",
   "dialect": "postgresql",
@@ -430,24 +430,6 @@
         "minimum_age": {
           "name": "minimum_age",
           "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "known_details": {
-          "name": "known_details",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "announce_at": {
-          "name": "announce_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reminded_for": {
-          "name": "reminded_for",
-          "type": "date",
           "primaryKey": false,
           "notNull": false
         },
@@ -1075,12 +1057,6 @@
         "organisation_id": {
           "name": "organisation_id",
           "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "changes": {
-          "name": "changes",
-          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
@@ -2018,6 +1994,114 @@
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
+    },
+    "public.waiting_list": {
+      "name": "waiting_list",
+      "schema": "",
+      "columns": {
+        "ticket_type_id": {
+          "name": "ticket_type_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "waiting_list_position_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "waiting_list_user_id_index": {
+          "name": "waiting_list_user_id_index",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "waiting_list_ticket_type_id_ticket_type_id_fk": {
+          "name": "waiting_list_ticket_type_id_ticket_type_id_fk",
+          "tableFrom": "waiting_list",
+          "tableTo": "ticket_type",
+          "columnsFrom": [
+            "ticket_type_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "waiting_list_user_id_user_id_fk": {
+          "name": "waiting_list_user_id_user_id_fk",
+          "tableFrom": "waiting_list",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "waiting_list_ticket_type_id_user_id_pk": {
+          "name": "waiting_list_ticket_type_id_user_id_pk",
+          "columns": [
+            "ticket_type_id",
+            "user_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "waiting_list_position_unique": {
+          "name": "waiting_list_position_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "position"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
     }
   },
   "enums": {
@@ -2047,9 +2131,8 @@
         "friend_accepted",
         "event_invite",
         "event_cancelled",
-        "event_changed",
-        "event_reminder",
-        "organisation_approved"
+        "organisation_approved",
+        "waiting_list_ticket"
       ]
     },
     "public.province": {

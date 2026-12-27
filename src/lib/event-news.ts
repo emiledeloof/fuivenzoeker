@@ -6,7 +6,7 @@ import { localePath, type Locale } from "@/i18n/locales";
 import { messages } from "@/i18n/messages";
 import { formatDateTime, toLocalInput } from "./dates";
 import { changeValues, findChanges } from "./event-changes";
-import { mailHolders, notifyVisitors } from "./visitors";
+import { mailVisitors, notifyVisitors } from "./visitors";
 
 // Any number of copies of the app run these two. The row lock makes them claim an event one after the other,
 // and the claim is stored together with the notifications, so nobody hears the same news twice.
@@ -15,7 +15,7 @@ import { mailHolders, notifyVisitors } from "./visitors";
 // getTranslations only works inside the App Router, and these run from instrumentation.ts.
 const translator = <Namespace extends "mail" | "eventChange">(locale: Locale, namespace: Namespace) =>
   createTranslator({ locale, messages: messages[locale], namespace });
-const ticketsUrl = (locale: Locale) => process.env.BETTER_AUTH_URL + localePath(locale, "/tickets");
+const siteUrl = (locale: Locale, path: string) => process.env.BETTER_AUTH_URL + localePath(locale, path);
 
 /** Tells the visitors of one event what changed, once pendingNews said it is time; false when there is none. */
 export async function announceNextChange(now = new Date()) {
@@ -30,18 +30,23 @@ export async function announceNextChange(now = new Date()) {
     if (!due?.knownDetails) return null;
     await tx.update(event).set({ knownDetails: null, announceAt: null }).where(eq(event.id, due.id));
     const changes = findChanges(due.knownDetails, due);
-    return { title: due.title, changes, holders: await notifyVisitors(tx, due.id, { type: "event_changed", changes }) };
+    const people = await notifyVisitors(tx, due.id, { type: "event_changed", changes });
+    return { title: due.title, slug: due.slug, changes, people };
   });
   if (!claimed) return false;
 
-  const { title, changes, holders } = claimed;
-  await mailHolders(holders, async (locale) => {
+  const { title, slug, changes, people } = claimed;
+  await mailVisitors(people, async ({ locale, hasTicket }) => {
     const t = translator(locale, "mail");
     const change = translator(locale, "eventChange");
     const lines = changes.map((changed) => change(changed.field, changeValues(changed, locale)));
     return {
       subject: t("changedSubject", { title }),
-      text: t("changedBody", { title, changes: lines.join("\n"), url: ticketsUrl(locale) }),
+      text: t(hasTicket ? "changedBody" : "changedWaitingBody", {
+        title,
+        changes: lines.join("\n"),
+        url: siteUrl(locale, hasTicket ? "/tickets" : `/fuiven/${slug}`),
+      }),
     };
   });
   return true;
@@ -74,12 +79,12 @@ export async function remindNextEvent(now = new Date()) {
       .for("no key update");
     if (!due) return null;
     await tx.update(event).set({ remindedFor: day }).where(eq(event.id, due.id));
-    return { ...due, holders: await notifyVisitors(tx, due.id, { type: "event_reminder" }) };
+    return { ...due, people: await notifyVisitors(tx, due.id, { type: "event_reminder" }) };
   });
   if (!claimed) return false;
 
-  const { title, startsAt, venue, address, city, holders } = claimed;
-  await mailHolders(holders, async (locale) => {
+  const { title, startsAt, venue, address, city, people } = claimed;
+  await mailVisitors(people, async ({ locale }) => {
     const t = translator(locale, "mail");
     return {
       subject: t("reminderSubject", { title }),
@@ -89,7 +94,7 @@ export async function remindNextEvent(now = new Date()) {
         venue,
         address,
         city,
-        url: ticketsUrl(locale),
+        url: siteUrl(locale, "/tickets"),
       }),
     };
   });

@@ -1,17 +1,18 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import { refresh } from "next/cache";
+import { notFound } from "next/navigation";
 import { after } from "next/server";
 import type { ActionState } from "@/components/action-form";
 import { db } from "@/db";
-import { member, organisation, user as userTable } from "@/db/schema";
-import { localePath } from "@/i18n/locales";
+import { follower, member, organisation } from "@/db/schema";
 import { localeRedirect } from "@/i18n/redirect";
 import { requireUser } from "@/lib/auth";
-import { sendMail } from "@/lib/mail";
-import { parseText, slugify } from "@/lib/validation";
+import { mailModerators } from "@/lib/moderators";
+import { isUuid, parseText, slugify } from "@/lib/validation";
 import { withinLimit } from "@/lib/rate-limit";
 import { saveAvatar } from "@/lib/uploads";
 import { parseOrganisation, saveImage } from "./form-values";
@@ -43,22 +44,21 @@ export async function createOrganisation(form: FormData): Promise<ActionState> {
     await tx.insert(member).values({ organisationId: created.id, userId: user.id, role: "admin" });
     return created.slug;
   });
-  after(async () => {
-    const moderators = await db
-      .select({ email: userTable.email, locale: userTable.locale })
-      .from(userTable)
-      .where(eq(userTable.isModerator, true));
-    for (const { email, locale } of moderators) {
-      const mail = await getTranslations({ locale, namespace: "mail" });
-      await sendMail(
-        email,
-        mail("waitingSubject", { organisation: values.name }),
-        mail("waitingBody", {
-          organisation: values.name,
-          url: process.env.BETTER_AUTH_URL + localePath(locale, "/moderatie"),
-        }),
-      ).catch((error) => console.error("Sending mail failed", error));
-    }
-  });
+  after(() => mailModerators("waiting", { organisation: values.name, path: "/moderatie" }));
   return localeRedirect(`/organisaties/${slug}/beheer`);
+}
+
+/** Sets a state instead of flipping it, so a double click ends where the first one did. */
+export async function setFollow(organisationId: string, on: boolean): Promise<undefined> {
+  const { id: userId } = await requireUser();
+  if (!isUuid(organisationId)) notFound();
+  if (on) {
+    // Outsiders must not learn that an organisation waits for approval.
+    const approved = and(eq(organisation.id, organisationId), isNotNull(organisation.approvedAt));
+    if (!(await db.$count(organisation, approved))) notFound();
+    await db.insert(follower).values({ organisationId, userId }).onConflictDoNothing();
+  } else {
+    await db.delete(follower).where(and(eq(follower.organisationId, organisationId), eq(follower.userId, userId)));
+  }
+  refresh();
 }
