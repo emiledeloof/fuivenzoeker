@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/fuiven/[slug]">):
   const found = await findEvent((await params).slug);
   if (!found) return { title: "Deze pagina bestaat niet" };
   const { title, status, startsAt, venue, city, poster, slug } = found.event;
-  const cancelled = status === "cancelled" ? "Afgelast: " : "";
+  const cancelled = status === "cancelled" ? "Geannuleerd: " : "";
   const description = `${cancelled}${formatDate(startsAt)} om ${formatTime(startsAt)}, ${venue}, ${city}. Georganiseerd door ${found.organisation.name}.`;
   return {
     title,
@@ -65,7 +65,7 @@ export default async function EventPage({ params }: PageProps<"/fuiven/[slug]">)
     status === "draft"
       ? "Concept: enkel leden van je vereniging zien deze pagina."
       : status === "cancelled"
-        ? "Deze fuif is afgelast."
+        ? "Deze fuif is geannuleerd."
         : endsAt <= new Date()
           ? "Deze fuif is voorbij."
           : null;

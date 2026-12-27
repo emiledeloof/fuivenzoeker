@@ -18,16 +18,6 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <Suspense fallback={<Loading />}>
         <Feed searchParams={searchParams} />
       </Suspense>
-      {/*
-        React streams the feed into a hidden element that only its script reveals.
-        An !important rule in the first layer is what beats Tailwind's own rule for [hidden].
-      */}
-      <noscript>
-        <style>{`@layer theme {
-          [hidden][id^="S:"] { display: block !important; max-width: 56rem; margin: auto !important; padding: 0 1rem 2.5rem !important }
-          main [role="status"] { display: none !important }
-        }`}</style>
-      </noscript>
     </div>
   );
 }

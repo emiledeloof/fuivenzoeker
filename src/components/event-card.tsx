@@ -46,7 +46,7 @@ export function EventCard({ event, organisationName }: Props) {
         </p>
         {event.status !== "published" && (
           <p className="absolute inset-x-0 top-1/3 -rotate-6 border-y-2 border-ink bg-paper py-1 text-center font-extrabold text-stamp uppercase">
-            {cancelled ? "Afgelast" : "Concept"}
+            {cancelled ? "Geannuleerd" : "Concept"}
           </p>
         )}
       </div>
