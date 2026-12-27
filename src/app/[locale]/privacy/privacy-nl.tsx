@@ -25,7 +25,7 @@ export function PrivacyNl() {
           <li>Per keer dat je je aanmeldt: het tijdstip, je IP-adres en welke browser je gebruikt.</li>
           <li>Je vrienden, vriendschapsverzoeken en wie je blokkeert.</li>
           <li>Welke fuiven je leuk vindt, waar je naartoe gaat en welke uitnodigingen je stuurt of krijgt.</li>
-          <li>Je tickets, ook die je teruggeeft, en wanneer en door wie ze gescand zijn.</li>
+          <li>Je tickets, ook die je teruggeeft of doorgeeft, en wanneer en door wie ze gescand zijn.</li>
           <li>
             Van welke organisaties je lid bent, met je rol, en openstaande uitnodigingen daarvoor die je kreeg of
             verstuurde.
@@ -55,6 +55,10 @@ export function PrivacyNl() {
             soort ticket en wanneer je het nam en gescand werd, ook als je profiel privé is. Ze kunnen die lijst
             downloaden. Redacteurs en scanners krijgen de lijst niet, maar kunnen aan de deur wel een gast op naam
             opzoeken.
+          </li>
+          <li>
+            Geef je een ticket door aan een vriend, dan krijgt die een melding en een mail met je naam. Op de
+            gastenlijst staat vanaf dan enkel je vriend.
           </li>
           <li>
             Ben je lid van een organisatie, dan zien de beheerders je gebruikersnaam en je rol. Nodigen ze je uit, dan

@@ -14,7 +14,7 @@ async function scannerFor(eventId: string) {
 }
 
 export type ScanResult = {
-  status: "valid" | "already" | "wrong_event" | "cancelled" | "unknown" | "no_access";
+  status: "valid" | "already" | "wrong_event" | "cancelled" | "passed_on" | "unknown" | "no_access";
   name?: string;
   typeName?: string;
   at?: string;

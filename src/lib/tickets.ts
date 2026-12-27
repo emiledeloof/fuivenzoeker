@@ -36,12 +36,12 @@ export function getTicketTypes(eventId: string, userId = "") {
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** Every change to the number of places locks this row first, so they happen one after the other. */
-async function lockType(tx: Transaction, where: SQL | undefined) {
+export async function lockType(tx: Transaction, where: SQL | undefined) {
   const [type] = await tx.select().from(ticketType).where(where).for("update");
   return type;
 }
 
-const taken = (typeId: string) => and(eq(ticket.ticketTypeId, typeId), isNull(ticket.cancelledAt));
+export const taken = (typeId: string) => and(eq(ticket.ticketTypeId, typeId), isNull(ticket.cancelledAt));
 
 /** Returns the title of the event, or the reason why it failed. */
 export async function claimTickets(typeId: string, userId: string, amount: number) {
@@ -202,5 +202,7 @@ export async function checkIn(eventId: string, by: { code: string } | { ticketId
   const { name, typeName } = found;
   if (rowCount === 1) return { status: "valid", name, typeName } as const;
   if (found.ticket.scannedAt) return { status: "already", name, typeName, at: found.ticket.scannedAt } as const;
+  // No name: the organisation only sees who holds the ticket now.
+  if (found.ticket.passedOn) return { status: "passed_on", typeName } as const;
   return { status: "cancelled", name, typeName } as const;
 }

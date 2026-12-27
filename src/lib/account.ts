@@ -84,6 +84,18 @@ export async function deleteOrganisation(organisationId: string, onlyWaiting = f
       .select({ id: event.id, poster: event.poster })
       .from(event)
       .where(eq(event.organisationId, organisationId));
+    // Types before tickets, the order in which claiming and passing on lock them.
+    await tx
+      .select({ id: ticketType.id })
+      .from(ticketType)
+      .where(
+        inArray(
+          ticketType.eventId,
+          events.map(({ id }) => id),
+        ),
+      )
+      .orderBy(ticketType.id)
+      .for("update");
     // ticket_type refuses to go while it has tickets, and Postgres does not promise which cascade runs first.
     await tx.delete(ticket).where(
       inArray(
@@ -246,6 +258,7 @@ export async function exportUser(userId: string) {
         code: ticket.code,
         createdAt: ticket.createdAt,
         cancelledAt: ticket.cancelledAt,
+        passedOn: ticket.passedOn,
         scannedAt: ticket.scannedAt,
       })
       .from(ticket)

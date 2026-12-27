@@ -7,10 +7,11 @@ import { localePath } from "@/i18n/locales";
 import { localeRedirect } from "@/i18n/redirect";
 import { requireUser } from "@/lib/auth";
 import { sendMail } from "@/lib/mail";
+import { passOnTicket } from "@/lib/pass-on";
 import { withinLimit } from "@/lib/rate-limit";
 import { parseCount } from "@/lib/ticket-rules";
 import { claimTickets, giveBackTicket } from "@/lib/tickets";
-import { isUuid } from "@/lib/validation";
+import { isUuid, parseText } from "@/lib/validation";
 
 export type ClaimState = { error?: string };
 
@@ -39,6 +40,17 @@ export async function claim(_previous: ClaimState, form: FormData): Promise<Clai
     ),
   );
   return localeRedirect("/tickets");
+}
+
+export async function passOn(ticketId: string, form: FormData): Promise<ClaimState> {
+  const user = await requireUser();
+  const t = await getTranslations("errors");
+  if (!isUuid(ticketId)) return { error: t("cannotPassOn") };
+  const friendId = parseText(form.get("friend"), 100);
+  if (!friendId) return { error: t("chooseFriend") };
+  if (!(await withinLimit(`pass-on:${user.id}`, 20, 3600))) return { error: t("tooManyPassedOn") };
+  const error = await passOnTicket(ticketId, user.id, friendId);
+  return error ? { error: t(error) } : localeRedirect("/tickets");
 }
 
 export async function giveBack(ticketId: string): Promise<ClaimState> {

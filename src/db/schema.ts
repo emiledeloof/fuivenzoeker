@@ -290,6 +290,7 @@ export const notificationType = pgEnum("notification_type", [
   "event_invite",
   "event_cancelled",
   "organisation_approved",
+  "ticket_received",
 ]);
 
 export const notification = pgTable(
@@ -355,7 +356,8 @@ export const ticket = pgTable(
     userId: text()
       .notNull()
       .references(() => user.id, cascade),
-    cancelledAt: timestamp({ withTimezone: true }),
+    cancelledAt: timestamp({ withTimezone: true }), // given back or passed on
+    passedOn: boolean().notNull().default(false), // a friend got a new ticket in its place
     scannedAt: timestamp({ withTimezone: true }),
     scannedById: text().references(() => user.id, { onDelete: "set null" }),
     createdAt,
