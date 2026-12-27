@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.ts\"",
+    "test:all": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/hooks.mts --test --test-global-setup=./tests/database.mts \"{src,tests}/**/*.test.ts\"",
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate"
   },
@@ -35,10 +36,16 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "knip": "^6.59.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "knip": {
+    "entry": [
+      "tests/database.mts"
+    ]
   },
   "engines": {
     "node": ">=26"
