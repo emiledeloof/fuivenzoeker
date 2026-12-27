@@ -14,13 +14,6 @@ import { lockType, taken } from "./tickets";
  */
 export async function passOnTicket(ticketId: string, giverId: string, friendId: string) {
   const result = await changePair(giverId, friendId, async (tx) => {
-    // Before the ticket: deleting an account also locks the user first and the tickets after that.
-    const people = await tx
-      .select()
-      .from(user)
-      .where(inArray(user.id, [giverId, friendId]))
-      .orderBy(user.id)
-      .for("key share");
     const typeId = tx.select({ id: ticket.ticketTypeId }).from(ticket).where(eq(ticket.id, ticketId));
     const type = await lockType(tx, inArray(ticketType.id, typeId));
     if (!type) return "cannotPassOn";
@@ -31,6 +24,13 @@ export async function passOnTicket(ticketId: string, giverId: string, friendId: 
       .where(and(eq(event.id, type.eventId), eq(event.status, "published"), gt(event.endsAt, new Date())))
       .for("share");
     if (!fuif) return "cannotPassOn";
+    // Before the ticket: deleting an account locks the user and then their tickets.
+    const people = await tx
+      .select()
+      .from(user)
+      .where(inArray(user.id, [giverId, friendId]))
+      .orderBy(user.id)
+      .for("key share");
     const [valid] = await tx
       .select()
       .from(ticket)
