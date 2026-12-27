@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gt, isNull, or } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import type { ActionState } from "@/components/action-form";
@@ -117,12 +117,7 @@ function setRole(organisationId: string, actorId: string, userId: string, role: 
       // Whoever is no longer an admin must not bring in anyone either.
       await tx
         .delete(memberInvitation)
-        .where(
-          and(
-            eq(memberInvitation.organisationId, organisationId),
-            or(eq(memberInvitation.invitedById, userId), isNull(memberInvitation.invitedById)),
-          ),
-        );
+        .where(and(eq(memberInvitation.organisationId, organisationId), eq(memberInvitation.invitedById, userId)));
     }
     return {};
   });

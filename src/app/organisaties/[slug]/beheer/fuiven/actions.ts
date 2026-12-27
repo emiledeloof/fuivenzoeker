@@ -44,6 +44,12 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
   if (!values) return { error };
   const publish = form.has("publish");
   if (publish && values.endsAt <= new Date()) return { error: PAST };
+  // Its visitors would hear nothing, unlike when it is cancelled.
+  if (current.status === "published" && current.endsAt > new Date() && values.endsAt <= new Date()) {
+    return {
+      error: "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
+    };
+  }
   const poster = await saveImage(form.get("poster"), savePoster);
   if (poster === null) return { error: BAD_IMAGE };
 
