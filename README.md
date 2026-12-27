@@ -54,8 +54,7 @@ Any number of instances can run side by side; the rate limits are counted in Pos
 
 An instance that cannot reach the database while starting exits with code 1, so it needs a restart policy.
 
-The image runs as uid 1000 and works with a read-only root filesystem. Mount a writable temporary directory on
-`/app/.next/cache` then: without it, every poster is resized again on each request and an error is logged.
+The image runs as uid 1000 and works with a read-only root filesystem: it only writes to `/data/uploads`.
 
 ### Before going live
 
