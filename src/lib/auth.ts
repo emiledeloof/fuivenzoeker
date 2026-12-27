@@ -5,18 +5,12 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { username } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { after } from "next/server";
 import { cache } from "react";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
-import { sendMail } from "./mail";
+import { mailInBackground } from "./mail";
 import { parseName } from "./profile";
 import { parseText } from "./validation";
-
-// Not awaited by the caller: response time would reveal whether an address has an account.
-function mailInBackground(...args: Parameters<typeof sendMail>) {
-  after(() => sendMail(...args).catch((error) => console.error("Sending mail failed", error)));
-}
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
@@ -36,6 +30,7 @@ export const auth = betterAuth({
     // No name in these two mails: whoever filled in the address may not be its owner.
     sendResetPassword: async ({ user, url }) =>
       mailInBackground(
+        "password-reset",
         user.email,
         "Kies een nieuw wachtwoord",
         `Dag,\n\nKies een nieuw wachtwoord via deze link:\n${url}\n\nHeb je dit niet gevraagd? Dan hoef je niets te doen.`,
@@ -50,6 +45,7 @@ export const auth = betterAuth({
       const link = new URL(url);
       link.searchParams.set("callbackURL", "/aanmelden?bevestigd=1");
       mailInBackground(
+        "confirmation",
         user.email,
         "Bevestig je e-mailadres",
         `Dag,\n\nBevestig je e-mailadres via deze link:\n${link}\n\nHeb je geen account gemaakt op Fuivenzoeker? Dan hoef je niets te doen.`,

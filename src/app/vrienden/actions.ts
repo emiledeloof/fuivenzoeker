@@ -23,6 +23,9 @@ export async function findUser(_previous: string | undefined, form: FormData) {
   const currentUser = await requireUser();
   const input = parseText(form.get("username"), 40);
   if (!input) return NOT_FOUND;
+  if (!(await withinLimit(`find-user:${currentUser.id}`, 60, 3600))) {
+    return "Je hebt net al veel gezocht. Probeer het later opnieuw.";
+  }
   const username = input.replace(/^@/, "").toLowerCase();
   const found = await db.query.user.findFirst({ where: eq(user.username, username) });
   if (!found?.emailVerified || (await getRelation(currentUser.id, found.id)) === "blocked_by") {

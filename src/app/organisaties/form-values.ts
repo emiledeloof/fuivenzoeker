@@ -1,7 +1,6 @@
 import { BAD_NAME, parseName } from "@/lib/profile";
+import { withinLimit } from "@/lib/rate-limit";
 import { parseText } from "@/lib/validation";
-
-export const BAD_IMAGE = "Deze afbeelding kunnen we niet lezen. Kies een JPG, PNG of WebP.";
 
 export function parseOrganisation(form: FormData) {
   const name = parseName(form.get("name"));
@@ -11,8 +10,18 @@ export function parseOrganisation(form: FormData) {
   return { values: { name, description } };
 }
 
-/** The new file name, undefined when no image was chosen, null when it is not a usable image. */
-export async function saveImage(value: unknown, save: (input: Buffer) => Promise<string | null>) {
-  if (!(value instanceof File) || value.size === 0) return undefined;
-  return save(Buffer.from(await value.arrayBuffer()));
+type SavedImage = { image?: string; error?: string };
+
+/** The file name of the new image, or the error to show; neither when no image was chosen. */
+export async function saveImage(
+  value: unknown,
+  save: (input: Buffer) => Promise<string | null>,
+  userId: string,
+): Promise<SavedImage> {
+  if (!(value instanceof File) || value.size === 0) return {};
+  if (!(await withinLimit(`image:${userId}`, 20, 3600))) {
+    return { error: "Je hebt net al veel afbeeldingen opgeladen. Probeer het later opnieuw." };
+  }
+  const image = await save(Buffer.from(await value.arrayBuffer()));
+  return image ? { image } : { error: "Deze afbeelding kunnen we niet lezen. Kies een JPG, PNG of WebP." };
 }

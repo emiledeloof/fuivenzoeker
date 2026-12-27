@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { refresh } from "next/cache";
+import { saveImage } from "@/app/organisaties/form-values";
 import { db } from "@/db";
 import { user } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
@@ -16,13 +17,8 @@ export async function saveProfile(_previous: SaveState, form: FormData): Promise
   const name = parseName(form.get("name"));
   if (!name) return { error: BAD_NAME };
 
-  const photo = form.get("photo");
-  let image: string | undefined;
-  if (photo instanceof File && photo.size > 0) {
-    const saved = await saveAvatar(Buffer.from(await photo.arrayBuffer()));
-    if (!saved) return { error: "Deze foto kunnen we niet lezen. Kies een JPG, PNG of WebP." };
-    image = saved;
-  }
+  const { image, error } = await saveImage(form.get("photo"), saveAvatar, currentUser.id);
+  if (error) return { error };
 
   await db
     .update(user)
