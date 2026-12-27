@@ -27,6 +27,7 @@ export async function scan(eventId: string, by: { code: string } | { ticketId: s
   const scannerId = await scannerFor(eventId);
   if (!scannerId) return { status: "no_access" };
 
+  if (typeof by !== "object" || !by) return { status: "unknown" };
   const value = "code" in by ? by.code : by.ticketId;
   if (!isUuid(value)) return { status: "unknown" };
   const result = await checkIn(eventId, by, scannerId);

@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { db } from "@/db";
 import { user } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { parseName } from "@/lib/profile";
+import { BAD_NAME, parseName } from "@/lib/profile";
 import { deleteUpload, saveAvatar } from "@/lib/uploads";
 
 export type SaveState = { error?: string; saved?: boolean };
@@ -14,7 +14,7 @@ export async function saveProfile(_previous: SaveState, form: FormData): Promise
   const currentUser = await requireUser();
 
   const name = parseName(form.get("name"));
-  if (!name) return { error: "Vul een naam in van maximaal 80 tekens." };
+  if (!name) return { error: BAD_NAME };
 
   const photo = form.get("photo");
   let image: string | undefined;

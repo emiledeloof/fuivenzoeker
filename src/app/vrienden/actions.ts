@@ -8,6 +8,7 @@ import { block, eventInvite, friendship, notification, user } from "@/db/schema"
 import { requireUser } from "@/lib/auth";
 import { betweenFriends, changePair, getRelation, type Transaction } from "@/lib/friends";
 import { withinLimit } from "@/lib/rate-limit";
+import { parseText } from "@/lib/validation";
 
 const NOT_FOUND = "We vinden niemand met deze gebruikersnaam.";
 
@@ -20,9 +21,9 @@ const betweenNotifications = (a: string, b: string) =>
 /** Only an exact username works: a partial search would let strangers browse through minors. */
 export async function findUser(_previous: string | undefined, form: FormData) {
   const currentUser = await requireUser();
-  const input = form.get("username");
-  if (typeof input !== "string" || input.length > 40) return NOT_FOUND;
-  const username = input.trim().replace(/^@/, "").toLowerCase();
+  const input = parseText(form.get("username"), 40);
+  if (!input) return NOT_FOUND;
+  const username = input.replace(/^@/, "").toLowerCase();
   const found = await db.query.user.findFirst({ where: eq(user.username, username) });
   if (!found?.emailVerified || (await getRelation(currentUser.id, found.id)) === "blocked_by") {
     return NOT_FOUND;
