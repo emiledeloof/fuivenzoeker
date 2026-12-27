@@ -5,21 +5,21 @@ import { refresh } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import type { ActionState } from "@/components/action-form";
 import { db } from "@/db";
-import { event, member, memberInvitation, organisation } from "@/db/schema";
+import { event, member, memberInvitation, memberRole, organisation } from "@/db/schema";
 import { deleteOrganisation } from "@/lib/account";
 import { isUuid, parseText } from "@/lib/validation";
 import { sendMail } from "@/lib/mail";
+import { getRole } from "@/lib/organisations";
 import { withinLimit } from "@/lib/rate-limit";
+import type { Role } from "@/lib/roles";
 import { deleteUpload, saveAvatar } from "@/lib/uploads";
 import { BAD_IMAGE, parseOrganisation, saveImage } from "../../form-values";
 import { roles } from "../../labels";
 import { requireAdmin, requireMember } from "./access";
 
-type Role = keyof typeof roles;
-
 function parseRole(form: FormData): Role {
-  const role = form.get("role");
-  if (role !== "admin" && role !== "scanner") notFound();
+  const role = memberRole.enumValues.find((value) => value === form.get("role"));
+  if (!role) notFound();
   return role;
 }
 
@@ -52,14 +52,19 @@ export async function inviteMember(slug: string, form: FormData): Promise<Action
   }
 
   const expiresAt = new Date(Date.now() + 7 * 24 * 3_600_000);
-  const [invitation] = await db
-    .insert(memberInvitation)
-    .values({ organisationId: current.id, email, role, expiresAt })
-    .onConflictDoUpdate({
-      target: [memberInvitation.organisationId, memberInvitation.email],
-      set: { role, expiresAt },
-    })
-    .returning();
+  const [invitation] = await db.transaction(async (tx) => {
+    // The same lock as setRole: an admin who is removed right now must not leave an invitation behind.
+    await tx.select().from(organisation).where(eq(organisation.id, current.id)).for("update");
+    if ((await getRole(current.id, user.id, tx)) !== "admin") notFound();
+    return tx
+      .insert(memberInvitation)
+      .values({ organisationId: current.id, email, role, expiresAt, invitedById: user.id })
+      .onConflictDoUpdate({
+        target: [memberInvitation.organisationId, memberInvitation.email],
+        set: { role, expiresAt, invitedById: user.id },
+      })
+      .returning();
+  });
   refresh();
   try {
     await sendMail(
@@ -108,6 +113,12 @@ function setRole(organisationId: string, actorId: string, userId: string, role: 
     const target = and(eq(member.organisationId, organisationId), eq(member.userId, userId));
     if (role) await tx.update(member).set({ role }).where(target);
     else await tx.delete(member).where(target);
+    if (role !== "admin" && isAdmin(userId)) {
+      // Whoever is no longer an admin must not bring in anyone either.
+      await tx
+        .delete(memberInvitation)
+        .where(and(eq(memberInvitation.organisationId, organisationId), eq(memberInvitation.invitedById, userId)));
+    }
     return {};
   });
 }

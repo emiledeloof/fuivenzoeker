@@ -19,8 +19,22 @@
     {
       "idx": 2,
       "version": "7",
-      "when": 1798368370782,
-      "tag": "0002_blue_scourge",
+      "when": 1798368370231,
+      "tag": "0002_smooth_charles_xavier",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798368781675,
+      "tag": "0003_invitation_sender",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798369457194,
+      "tag": "0004_ancient_zarda",
       "breakpoints": true
     }
   ]
