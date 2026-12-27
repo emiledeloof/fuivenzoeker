@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { and, eq, isNull, like, notLike } from "drizzle-orm";
+import { and, eq, isNull, like, ne, notLike } from "drizzle-orm";
 import { saveProfile } from "@/app/[locale]/instellingen/actions";
 import { createReport, decideHeldMessage, resolveReport } from "@/app/[locale]/moderatie/actions";
 import { createOrganisation } from "@/app/[locale]/organisaties/actions";
@@ -75,6 +75,15 @@ test("a party is flagged once it is published, and again only when a listed text
   assert.equal(await as(admin, () => createEvent(slug, form({ ...eventForm, title: bad, publish: "1" }))), "ok");
   const [created] = await db.select().from(event).where(eq(event.title, bad));
   assert.equal((await flags("eventId", created.id)).length, 1);
+  // A copy is a new party, also when a moderator found the first one fine.
+  await db.update(report).set({ resolvedAt: new Date() }).where(eq(report.eventId, created.id));
+  const copy = form({ ...eventForm, title: bad, publish: "1", copyOf: created.id });
+  assert.equal(await as(admin, () => createEvent(slug, copy)), "ok");
+  const [copied] = await db
+    .select()
+    .from(event)
+    .where(and(eq(event.title, bad), ne(event.id, created.id)));
+  assert.equal((await flags("eventId", copied.id)).length, 1);
 });
 
 test("names of people and organisations are flagged when they are saved, and go with the account", async () => {
