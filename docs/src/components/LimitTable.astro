@@ -1,0 +1,20 @@
+---
+import { readLimits } from "../lib/app.ts";
+import { limitNames } from "../lib/tables.ts";
+
+const period = (seconds: number) => (seconds === 3600 ? "hour" : `${seconds / 60} minutes`);
+---
+
+<table>
+  <thead><tr><th scope="col">Action, per user</th><th scope="col">Limit</th></tr></thead>
+  <tbody>
+    {
+      readLimits().map(({ key, limit, seconds }) => (
+        <tr>
+          <th scope="row">{limitNames[key] ?? key}</th>
+          <td>{limit} per {period(seconds)}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

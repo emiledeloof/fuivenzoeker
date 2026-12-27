@@ -1,0 +1,28 @@
+---
+title: Data model
+description: All tables, how they point at each other and what happens when a row is deleted.
+sidebar:
+  order: 3
+---
+
+import DataModel from "../../../../components/DataModel.astro";
+
+Choose a table, and follow the links to the tables around it. This page is generated from the newest migration.
+
+<DataModel />
+
+## Rules the database keeps itself
+
+- A party ends after it starts.
+- A pair of users has one friendship row, whoever asked first, and nobody befriends themselves.
+- A report is about exactly one thing.
+- A ticket type has a positive capacity and maximum per person, and cannot be deleted while it has tickets.
+
+## Changing it
+
+1. Change `src/db/schema.ts`.
+2. Run `npm run db:generate` and look at the SQL it writes in `drizzle/`.
+3. Commit both. CI fails when they do not match.
+4. For a new table, add one line about it to `docs/src/lib/tables.ts`. The check of the documentation asks for it.
+
+Migrations run when the app starts. During a rolling update the old version still runs for a while with the new tables, so add first and remove in a later version.

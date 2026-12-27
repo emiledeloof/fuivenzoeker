@@ -1,0 +1,58 @@
+---
+// Put this once on a page: it makes the task lists (`- [ ] ...`) of that page clickable and remembers the ticks.
+---
+
+<script>
+  const isEnglish = document.documentElement.lang.startsWith("en");
+  const lists = document.querySelectorAll<HTMLElement>(".sl-markdown-content .contains-task-list");
+
+  lists.forEach((list, index) => {
+    const boxes = [...list.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+    const key = `checklist:${location.pathname}:${index}`;
+    let ticked: string[] = [];
+    try {
+      ticked = JSON.parse(localStorage.getItem(key) ?? "[]");
+    } catch {
+      // Storage is blocked or damaged: the list still works, for as long as the page is open.
+    }
+
+    const tools = document.createElement("div");
+    tools.className = "checklist-tools not-content";
+    const progress = document.createElement("p");
+    progress.setAttribute("role", "status");
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.textContent = isEnglish ? "Clear the ticks" : "Wis de vinkjes";
+    tools.append(progress, clear);
+    list.before(tools);
+
+    const textOf = (box: HTMLInputElement) => box.closest("li")!.textContent!.trim();
+    const update = () => {
+      const done = boxes.filter((box) => box.checked);
+      progress.textContent = isEnglish ? `${done.length} of ${boxes.length} done` : `${done.length} van ${boxes.length} klaar`;
+      try {
+        localStorage.setItem(key, JSON.stringify(done.map(textOf)));
+      } catch {
+        // See above.
+      }
+    };
+
+    for (const box of boxes) {
+      const item = box.closest("li")!;
+      box.disabled = false;
+      // By text: a tick does not move to another line when the list changes.
+      box.checked = ticked.includes(textOf(box));
+      const label = document.createElement("label");
+      const text = document.createElement("span");
+      text.append(...[...item.childNodes].filter((node) => node !== box));
+      label.append(box, text);
+      item.append(label);
+    }
+    list.addEventListener("change", update);
+    clear.addEventListener("click", () => {
+      for (const box of boxes) box.checked = false;
+      update();
+    });
+    update();
+  });
+</script>

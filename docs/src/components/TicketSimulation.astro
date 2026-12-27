@@ -1,0 +1,270 @@
+---
+const lang = Astro.locals.starlightRoute.locale === "en" ? "en" : "nl";
+const t = {
+  nl: {
+    note: "Dit is een simulatie. Er wordt niets verstuurd of bewaard, en deze tickets bestaan niet. De regels zijn die van het platform.",
+    guest: "Jij, de gast",
+    party: "Zomerfuif, 3 tickets, maximaal 2 per persoon",
+    take: "Neem een ticket",
+    other: "Iemand anders neemt een ticket",
+    mine: "Tickets",
+    door: "Jij, de scanner aan de deur",
+    choose: "Wat houdt de gast voor je camera?",
+    wrong: "Een ticket voor een andere fuif",
+    unknown: "Een QR-code van iets anders",
+    scan: "Scan",
+    organiser: "Jij, de beheerder",
+    cancel: "Annuleer de fuif",
+    reset: "Begin opnieuw",
+  },
+  en: {
+    note: "This is a simulation. Nothing is sent or stored, and these tickets do not exist. The rules are those of the platform.",
+    guest: "You, the guest",
+    party: "Summer party, 3 tickets, at most 2 per person",
+    take: "Get a ticket",
+    other: "Someone else gets a ticket",
+    mine: "Tickets",
+    door: "You, the scanner at the door",
+    choose: "What does the guest hold in front of your camera?",
+    wrong: "A ticket for another party",
+    unknown: "A QR code of something else",
+    scan: "Scan",
+    organiser: "You, the admin",
+    cancel: "Cancel the party",
+    reset: "Start again",
+  },
+}[lang];
+---
+
+<ticket-simulation class="play not-content" hidden>
+  <p><small>{t.note}</small></p>
+  <section>
+    <h3>{t.guest}</h3>
+    <p>{t.party}. <strong data-left></strong></p>
+    <div class="buttons">
+      <button type="button" data-do="claim">{t.take}</button>
+      <button type="button" data-do="other" class="quiet">{t.other}</button>
+    </div>
+    <p role="status" data-guest></p>
+    <ul class="tickets" aria-label={t.mine}></ul>
+  </section>
+  <section>
+    <h3>{t.door}</h3>
+    <label class="field">
+      <span>{t.choose}</span>
+      <select>
+        <option value="wrong_event">{t.wrong}</option>
+        <option value="unknown">{t.unknown}</option>
+      </select>
+    </label>
+    <div class="buttons"><button type="button" data-do="scan">{t.scan}</button></div>
+    <div role="status" class="result"></div>
+    <p data-count></p>
+  </section>
+  <section>
+    <h3>{t.organiser}</h3>
+    <div class="buttons">
+      <button type="button" data-do="cancel" class="quiet">{t.cancel}</button>
+      <button type="button" data-do="reset" class="quiet">{t.reset}</button>
+    </div>
+  </section>
+</ticket-simulation>
+
+<style is:global>
+  ticket-simulation section + section {
+    border-top: 2px dashed var(--line);
+    padding-top: 1rem;
+  }
+  ticket-simulation section > * + * {
+    margin-top: 0.75rem !important;
+  }
+  ticket-simulation .tickets {
+    list-style: none;
+    padding: 0;
+  }
+  ticket-simulation .tickets li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    min-height: 3.25rem;
+    border-top: 1px solid var(--sl-color-gray-5);
+  }
+  ticket-simulation .result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 8rem;
+    padding: 1rem;
+    border: 2px solid var(--line);
+    border-radius: 0.5rem;
+    text-align: center;
+  }
+  ticket-simulation .result strong {
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  ticket-simulation .result.good {
+    background: var(--go);
+    color: #fff;
+  }
+  ticket-simulation .result.bad {
+    background: var(--stamp);
+    color: #fff;
+  }
+</style>
+
+<script>
+  import { pageLang } from "../lib/dom.ts";
+  import { claim, giveBack, left, scan, scanned, start, total, type ScanResult } from "../lib/ticket-sim.ts";
+
+  const texts = {
+    nl: {
+      left: (n: number) => (n ? `Nog ${n} beschikbaar` : "Uitverkocht"),
+      count: (a: number, b: number) => `${a} / ${b} gescand`,
+      claimed: "Het ticket is genomen.",
+      sold_out: "Deze tickets zijn uitverkocht.",
+      maximum: "Deze persoon heeft het maximum per persoon.",
+      closed: "Voor deze fuif kan je geen tickets meer nemen.",
+      gaveBack: "Teruggegeven. De plaats is weer vrij voor iemand anders.",
+      cancelledEvent: "De fuif is geannuleerd. In het echt krijgt iedereen met een ticket een melding en een mail.",
+      you: "van jou",
+      other: "van iemand anders",
+      isScanned: "gescand om",
+      isGivenBack: "teruggegeven",
+      give: "Geef terug",
+      ready: "Klaar om te scannen",
+      results: {
+        valid: ["GELDIG", "Laat deze gast binnen."],
+        already: ["AL GESCAND", "Dit ticket is al gebruikt, om"],
+        cancelled: ["TERUGGEGEVEN", "Dit ticket is niet meer geldig."],
+        wrong_event: ["ANDERE FUIF", "Dit ticket is voor een andere fuif."],
+        unknown: ["ONBEKENDE CODE", "Dit is geen ticket van Fuivenzoeker."],
+        no_access: ["GEEN TOEGANG", "Je mag voor deze fuif geen tickets scannen, of de fuif is geannuleerd."],
+      },
+    },
+    en: {
+      left: (n: number) => (n ? `${n} left` : "Sold out"),
+      count: (a: number, b: number) => `${a} / ${b} scanned`,
+      claimed: "The ticket has been taken.",
+      sold_out: "These tickets are sold out.",
+      maximum: "This person has the maximum per person.",
+      closed: "You can no longer get tickets for this party.",
+      gaveBack: "Given back. The place is free again for someone else.",
+      cancelledEvent: "The party has been cancelled. In reality everyone with a ticket gets a notification and an email.",
+      you: "yours",
+      other: "someone else's",
+      isScanned: "scanned at",
+      isGivenBack: "given back",
+      give: "Give back",
+      ready: "Ready to scan",
+      results: {
+        valid: ["VALID", "Let this guest in."],
+        already: ["ALREADY SCANNED", "This ticket has been used, at"],
+        cancelled: ["GIVEN BACK", "This ticket is no longer valid."],
+        wrong_event: ["OTHER PARTY", "This ticket is for another party."],
+        unknown: ["UNKNOWN CODE", "This is not a Fuivenzoeker ticket."],
+        no_access: ["NO ACCESS", "You may not scan tickets for this party, or the party has been cancelled."],
+      },
+    },
+  };
+
+  customElements.define(
+    "ticket-simulation",
+    class extends HTMLElement {
+      connectedCallback() {
+        const t = texts[pageLang()];
+        const find = <T extends HTMLElement>(selector: string) => this.querySelector<T>(selector)!;
+        const select = find<HTMLSelectElement>("select");
+        const others = [...select.options];
+        let sim = start();
+        let message = "";
+        let result: { status: ScanResult; at?: string } | undefined;
+
+        const show = () => {
+          find("[data-left]").textContent = t.left(left(sim));
+          find("[data-guest]").textContent = message;
+          find("[data-count]").textContent = t.count(scanned(sim), total(sim));
+
+          find(".tickets").replaceChildren(
+            ...sim.tickets.map((ticket) => {
+              const item = document.createElement("li");
+              const state = ticket.scannedAt
+                ? `, ${t.isScanned} ${ticket.scannedAt}`
+                : ticket.givenBack
+                  ? `, ${t.isGivenBack}`
+                  : "";
+              item.append(`Ticket ${ticket.number}, ${t[ticket.holder]}${state}`);
+              if (!state && !sim.cancelled) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "quiet";
+                button.dataset.do = "give";
+                button.dataset.number = String(ticket.number);
+                button.textContent = t.give;
+                button.setAttribute("aria-label", `${t.give}: ticket ${ticket.number}`);
+                item.append(button);
+              }
+              return item;
+            }),
+          );
+
+          const chosen = select.value;
+          select.replaceChildren(
+            ...sim.tickets.map(({ number, holder, givenBack }) => {
+              const label = `Ticket ${number}, ${t[holder]}${givenBack ? `, ${t.isGivenBack}` : ""}`;
+              return new Option(label, String(number));
+            }),
+            ...others,
+          );
+          if ([...select.options].some(({ value }) => value === chosen)) select.value = chosen;
+
+          const box = find(".result");
+          box.className = `result ${result ? (result.status === "valid" ? "good" : "bad") : ""}`;
+          const [title, text] = result ? t.results[result.status] : [t.ready, ""];
+          const strong = document.createElement("strong");
+          strong.textContent = title;
+          box.replaceChildren(strong, result?.at ? `${text} ${result.at}.` : text);
+          find<HTMLButtonElement>('[data-do="cancel"]').disabled = sim.cancelled;
+        };
+
+        this.addEventListener("click", ({ target }) => {
+          const button = (target as Element).closest<HTMLElement>("[data-do]");
+          if (!button) return;
+          const action = button.dataset.do;
+          if (action === "claim" || action === "other") {
+            const outcome = claim(sim, action === "claim" ? "you" : "other");
+            message = t[outcome];
+          } else if (action === "give") {
+            giveBack(sim, Number(button.dataset.number));
+            message = t.gaveBack;
+          } else if (action === "scan") {
+            const code = Number(select.value) || (select.value as "wrong_event" | "unknown");
+            const now = new Date().toTimeString().slice(0, 8);
+            const status = scan(sim, code, now);
+            const at = sim.tickets.find(({ number }) => number === code)?.scannedAt;
+            result = { status, at: status === "already" ? at! : undefined };
+          } else if (action === "cancel") {
+            sim.cancelled = true;
+            message = t.cancelledEvent;
+          } else {
+            sim = start();
+            message = "";
+            result = undefined;
+          }
+          const count = select.options.length;
+          show();
+          if (select.options.length > count) select.value = String(sim.tickets.length); // the new ticket
+          // The button of a ticket disappears with it: keep the keyboard in the same place.
+          if (action === "give") find('[data-do="claim"]').focus();
+          if (action === "cancel") find('[data-do="reset"]').focus();
+        });
+        show();
+        this.hidden = false;
+      }
+    },
+  );
+</script>

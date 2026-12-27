@@ -2,6 +2,9 @@
 
 Eén platform voor fuiven van jeugdverenigingen. Next.js, Postgres (Drizzle) and Better Auth.
 
+The manual for users, operators and developers is an interactive site in [`docs/`](docs/README.md):
+`cd docs && npm install && npm run dev`, then open http://localhost:3114.
+
 ## Development
 
 Needs Node 26 and Docker.

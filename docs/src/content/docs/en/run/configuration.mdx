@@ -1,0 +1,38 @@
+---
+title: Configuration
+description: The environment variables, and a form that makes them for you.
+sidebar:
+  order: 2
+---
+
+import EnvBuilder from "../../../../components/EnvBuilder.astro";
+import EnvTable from "../../../../components/EnvTable.astro";
+
+All settings are environment variables. When one is missing the app answers nobody, and the log says which one.
+
+<EnvTable />
+
+## Build your configuration
+
+<EnvBuilder />
+
+Without JavaScript, or by hand, it looks like this:
+
+```ini title="fuivenzoeker.env (example)"
+DATABASE_URL=postgres://fuivenzoeker:PASSWORD@postgres:5432/fuivenzoeker
+BETTER_AUTH_URL=https://parties.example.org
+BETTER_AUTH_SECRET=OUTPUT_OF_openssl_rand_-base64_32
+SMTP_URL=smtp://USER:PASSWORD@smtp.example.org:587
+MAIL_FROM=Fuivenzoeker <noreply@example.org>
+UPLOAD_DIR=/data/uploads
+```
+
+:::caution[No quotes]
+`docker run --env-file` makes quotes part of the value. Leave them out.
+:::
+
+## Good to know
+
+- **The secret** signs sessions. Every instance needs the same one. Changing it signs everyone out and breaks the account links that are still in people's mail. Store it as carefully as the database password.
+- **The public address** is used in every link in a mail and in the site map. After changing it, old links in mails no longer work, unless you redirect the old address.
+- **The mail server** should be allowed to send for your domain (SPF and DKIM). Otherwise confirmation mails end up in spam, and nobody can sign in.
