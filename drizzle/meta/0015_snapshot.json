@@ -1,5 +1,5 @@
 {
-  "id": "5b18e7ad-d917-4da8-b437-2895c41436ad",
+  "id": "cfc384e4-cacd-4275-9fe2-f1809c1c6240",
   "prevId": "3404873b-6e3d-4d86-99c3-f27b8c8bd7ff",
   "version": "7",
   "dialect": "postgresql",
@@ -332,53 +332,6 @@
           "columns": [
             "blocker_id",
             "blocked_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.door_action": {
-      "name": "door_action",
-      "schema": "",
-      "columns": {
-        "event_id": {
-          "name": "event_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "door_action_event_id_event_id_fk": {
-          "name": "door_action_event_id_event_id_fk",
-          "tableFrom": "door_action",
-          "tableTo": "event",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "door_action_event_id_id_pk": {
-          "name": "door_action_event_id_id_pk",
-          "columns": [
-            "event_id",
-            "id"
           ]
         }
       },
@@ -836,6 +789,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'sent'"
         },
         "created_at": {
           "name": "created_at",
@@ -1775,6 +1735,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "automatic": {
+          "name": "automatic",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "reason": {
           "name": "reason",
           "type": "text",
@@ -2042,12 +2009,6 @@
         "scanned_by_id": {
           "name": "scanned_by_id",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "scan_id": {
-          "name": "scan_id",
-          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },

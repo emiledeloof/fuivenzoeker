@@ -36,7 +36,7 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
       friendship: "A friend request, or a friendship once accepted_at is set. One row per pair, whoever asked first.",
       block: "Someone blocked someone. Blocking removes the friendship and their invitations to each other.",
       event_invite: "Someone invited a friend to a party.",
-      event_message: "What an organisation told everyone who was going to a party. The sender is only shown to moderators.",
+      event_message: "What an organisation told everyone who was going to a party. Its state says whether it was sent, waits for a moderator or was refused. The sender is only shown to moderators.",
       notification: "A message in the app. Its type says which of actor, event and organisation it is about.",
       mail_outbox: "Mails that still have to go out. The row goes when the mail has been sent.",
     },
@@ -44,7 +44,7 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
   {
     name: "Safety",
     tables: {
-      report: "A report about exactly one user, party or organisation.",
+      report: "A report about exactly one user, party or organisation, by someone or automatic: a text with a word of the word list.",
       moderator_decision: "Which moderator decided what. It stays when its target is deleted.",
       action_limit: "Counters of withinLimit, the limits on actions of the app itself.",
       rate_limit: "Counters of Better Auth for its own endpoints, such as signing in.",
@@ -62,6 +62,7 @@ export const limitNames: Record<string, string> = {
   "delete-account": "Attempts to delete the account, because it asks for the password",
   "find-user": "Looking up a username",
   friend: "Friend requests",
+  "held-mail": "Mails to moderators about messages that wait for a check, all together. Above it the message still waits",
   image: "Uploading images",
   invite: "Inviting friends to a party (one submit, whatever the number of friends)",
   "invite-member": "Inviting members to an organisation",
@@ -71,6 +72,7 @@ export const limitNames: Record<string, string> = {
   "publish-event": "Publishing drafts",
   "rename-organisation": "Changing the name of an approved organisation, per organisation",
   report: "Reports",
+  "report-mail": "Mails to moderators about new reports, all together. Above it the report is still stored",
   "sign-in": "Signing in with one email address, from wherever",
   "waiting-list": "Joining a waiting list",
 };

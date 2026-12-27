@@ -36,10 +36,20 @@ async function save(input: Buffer, size: ResizeOptions) {
   } catch {
     return null;
   }
+  return store(output);
+}
+
+async function store(output: Buffer) {
   const name = `${randomUUID()}.webp`;
   await mkdir(process.env.UPLOAD_DIR!, { recursive: true });
   await writeFile(filePath(name), output);
   return name;
+}
+
+/** The same image as a file of its own. Null when the file is gone. */
+export async function copyUpload(name: string) {
+  const content = await readUpload(name);
+  return content && store(content);
 }
 
 export async function readUpload(name: string) {

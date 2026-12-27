@@ -26,7 +26,7 @@ import LimitTable from "../../../../components/LimitTable.astro";
 - **A scanned place stays taken.** Deleting the account keeps that ticket without a user, so `user_id` can be empty. That check-in cannot be undone.
 - **Walk-ins are only a number,** `walk_ins` of the party. Add to it in the database with `countWalkIn`, never from a value you read before.
 - **Tickets that were given back stay in the table.** A type that was ever used can therefore not be deleted.
-- **Passing on makes a new ticket.** `passOnTicket` in `src/lib/pass-on.ts` cancels the old row, marks it `passed_on` and adds one for the friend in the same transaction, so no place becomes free.
+- **Passing on makes a new ticket.** `passOnTicket` in `src/lib/pass-on.ts` cancels the old row, marks it `passed_on` and adds one for the friend in the same transaction, so no place becomes free. When you count tickets, leave out the old row: `src/lib/statistics.ts` does.
 - **Lock in one order:** the friendship (`changePair`), ticket types by id, events, users, tickets. Another order lets two changes wait for each other.
 
 ## Mail and notifications
@@ -36,6 +36,11 @@ import LimitTable from "../../../../components/LimitTable.astro";
 - **Write a notification in the transaction it is about.** Its text is made when someone reads it, in their language.
 - **No cron job.** `src/lib/jobs.ts` announces changes, sends reminders and mail, and deletes old data. Each instance does that, so claim the work in the transaction that writes the notifications.
 - **Blocking removes notifications between two people.** Think of that when you add a type.
+
+## Moderation
+
+- **The word list only flags.** `flagTexts` in `src/lib/flags.ts` shows a moderator a text, and nothing is hidden or refused. Call it where a new public text is saved, in the same transaction. The words are in `src/lib/word-list.ts`.
+- **Only a message to visitors waits.** `sendMessage` in `src/lib/event-messages.ts` holds it and `decideMessage` sends or refuses it.
 
 ## Limits
 
@@ -53,7 +58,7 @@ Better Auth also limits signing in by itself, per visitor and in production only
 
 ## Images
 
-`src/lib/uploads.ts` makes a new image of every upload, which drops the place where a photo was taken. Anyone who knows the address of an image can open it. Store a new one inside `storeImage`, so the file goes when the change fails.
+`src/lib/uploads.ts` makes a new image of every upload, which drops the place where a photo was taken. Anyone who knows the address of an image can open it. Store a new one inside `storeImage`, so the file goes when the change fails. Two rows never share a file, because each deletes its own: `copyUpload` makes a second one.
 
 ## Pages, dates and texts
 

@@ -55,9 +55,10 @@ export default async function EventMessagesPage({ params }: Props) {
         <h2 className="text-2xl font-extrabold">{t("sent")}</h2>
         {messages.length === 0 && <p>{t("none")}</p>}
         <ul className="divide-y-2 divide-ink/10">
-          {messages.map(({ id, text, createdAt }) => (
+          {messages.map(({ id, text, state, createdAt }) => (
             <li key={id} className="py-3">
               <p className="text-sm">{formatDateTime(createdAt, locale)}</p>
+              {state !== "sent" && <p className="font-semibold">{t(state)}</p>}
               <p className="break-words whitespace-pre-wrap">{text}</p>
             </li>
           ))}

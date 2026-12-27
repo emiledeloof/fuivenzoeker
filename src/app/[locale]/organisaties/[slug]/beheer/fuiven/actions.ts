@@ -7,15 +7,17 @@ import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
 import type { ActionState } from "@/components/action-form";
 import { db } from "@/db";
-import { event, ticket } from "@/db/schema";
+import { event, ticket, ticketType } from "@/db/schema";
 import { localeRedirect } from "@/i18n/redirect";
 import { findChanges, pendingNews, storeDetails } from "@/lib/event-changes";
+import { findSource } from "@/lib/event-copy";
 import { cancelEvent } from "@/lib/events";
+import { eventTexts, flagTexts } from "@/lib/flags";
 import { notifyFollowers } from "@/lib/followers";
 import type { Transaction } from "@/lib/friends";
 import { withinLimit } from "@/lib/rate-limit";
 import { serveEvent } from "@/lib/tickets";
-import { deleteUploads, savePoster } from "@/lib/uploads";
+import { copyUpload, deleteUploads, savePoster } from "@/lib/uploads";
 import { parseEvent, slugify } from "@/lib/validation";
 import { saveImage, storeImage } from "../../../form-values";
 import { requireEditor, requireEvent } from "../access";
@@ -28,11 +30,15 @@ export async function createEvent(slug: string, form: FormData): Promise<ActionS
   const publish = form.has("publish");
   if (publish && !organisation.approvedAt) return { error: t("notApproved") };
   if (publish && values.endsAt <= new Date()) return { error: t("eventPast") };
+  const copyOf = form.get("copyOf");
+  const source = copyOf === null ? null : await findSource(organisation.id, copyOf);
+  if (copyOf !== null && !source) return { error: t("eventCopyGone") };
   if (!(await withinLimit(`create-event:${user.id}`, 20, 3600))) {
     return { error: t("tooManyEvents") };
   }
-  const { image: poster, error: imageError } = await saveImage(form, "poster", savePoster, user.id);
+  const { image, error: imageError } = await saveImage(form, "poster", savePoster, user.id);
   if (imageError) return { error: t(imageError) };
+  const poster = image === undefined && source?.event.poster ? await copyUpload(source.event.poster) : image;
 
   const create = async (tx: Transaction) => {
     const [created] = await tx
@@ -45,7 +51,13 @@ export async function createEvent(slug: string, form: FormData): Promise<ActionS
         status: publish ? "published" : "draft",
       })
       .returning();
-    if (publish) await notifyFollowers(tx, created.id);
+    if (source?.types.length) {
+      await tx.insert(ticketType).values(source.types.map((type) => ({ ...type, eventId: created.id })));
+    }
+    if (publish) {
+      await notifyFollowers(tx, created.id);
+      await flagTexts(tx, { eventId: created.id }, eventTexts(created));
+    }
     return created;
   };
   const created = await storeImage(poster, () => db.transaction(create));
@@ -89,6 +101,9 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
       .where(eq(event.id, id))
       .returning();
     if (publish && before.status === "draft") await notifyFollowers(tx, id);
+    if (updated.status === "published") {
+      await flagTexts(tx, { eventId: id }, eventTexts(updated), before.status === "draft" ? [] : eventTexts(before));
+    }
     return { before, updated };
   };
   const result = await storeImage(poster, () => db.transaction(save));

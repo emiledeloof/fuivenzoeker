@@ -11,6 +11,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { defaultLocale, isLocale, LOCALE_COOKIE, locales, type Locale } from "@/i18n/locales";
 import { localeRedirect } from "@/i18n/redirect";
+import { flagTexts } from "./flags";
 import { mailInBackground, siteUrl } from "./mail";
 import { parseName } from "./profile";
 import { withinLimit } from "./rate-limit";
@@ -49,10 +50,14 @@ async function confirmAddress(email: string, token: unknown, password: unknown, 
     .from(account)
     .where(and(eq(account.userId, link.userId), eq(account.providerId, "credential")));
   if (!found?.hash || !(await passwords.verify({ hash: found.hash, password }))) return;
-  await db
-    .update(user)
-    .set({ emailVerified: true })
-    .where(and(eq(user.id, link.userId), eq(user.email, email)));
+  await db.transaction(async (tx) => {
+    const [confirmed] = await tx
+      .update(user)
+      .set({ emailVerified: true })
+      .where(and(eq(user.id, link.userId as string), eq(user.email, email), eq(user.emailVerified, false)))
+      .returning();
+    if (confirmed) await flagTexts(tx, { userId: confirmed.id }, [confirmed.username, confirmed.name]);
+  });
 }
 
 const localeOf = (user: object) => ("locale" in user && isLocale(user.locale) ? user.locale : defaultLocale);

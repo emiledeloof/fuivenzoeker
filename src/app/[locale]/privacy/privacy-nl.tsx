@@ -37,7 +37,10 @@ export function PrivacyNl() {
             zijn.
           </li>
           <li>Je berichten in de app, en meldingen die je over iets of iemand doet.</li>
-          <li>Welke berichten je als organisator stuurt naar wie naar een fuif gaat.</li>
+          <li>
+            Welke berichten je als organisator stuurt naar wie naar een fuif gaat, en of een moderator ze tegenhield.
+          </li>
+          <li>Welke tekst in je naam of gebruikersnaam op onze woordenlijst staat, als dat zo is.</li>
           <li>Mails aan jou die nog moeten vertrekken.</li>
           <li>Of een moderator je account blokkeerde en wanneer. Ben je zelf moderator, dan ook wat je beslist.</li>
         </ul>
@@ -91,6 +94,12 @@ export function PrivacyNl() {
             Stuurt een organisatie een bericht naar iedereen die naar een fuif gaat, dan ziet ze enkel hoeveel mensen
             het krijgen, niet wie. Stuur je zelf zo&apos;n bericht, dan staat de naam van de organisatie erbij. Wordt de
             fuif gemeld, dan zien moderatoren het bericht en je gebruikersnaam.
+          </li>
+          <li>
+            We vergelijken namen en teksten automatisch met een woordenlijst met onder andere scheldwoorden en
+            bedreigingen: je naam en gebruikersnaam, en wat je over een organisatie of een fuif schrijft. Staat er iets
+            van op de lijst, dan ziet een moderator dat. Een bericht aan bezoekers wacht dan tot een moderator het
+            nakijkt, en die ziet ook je gebruikersnaam. Er beslist altijd een mens, nooit de computer.
           </li>
           <li>Moderatoren lezen meldingen en zien wie ze stuurde.</li>
           <li>

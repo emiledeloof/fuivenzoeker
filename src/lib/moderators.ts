@@ -7,8 +7,8 @@ import { queueMail, siteUrl } from "./mail";
 /** Mails every moderator in their own language. */
 export async function mailModerators(
   tx: Transaction,
-  kind: "waiting" | "renamed",
-  { organisation, previous = "", path }: { organisation: string; previous?: string; path: string },
+  kind: "waiting" | "renamed" | "reported" | "held",
+  { organisation = "", previous = "", path }: { organisation?: string; previous?: string; path: string },
 ) {
   const moderators = await tx
     .select({ email: user.email, locale: user.locale })

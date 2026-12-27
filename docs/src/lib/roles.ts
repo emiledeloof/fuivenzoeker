@@ -36,6 +36,7 @@ const isPublished = { nl: "De fuif is al gepubliceerd.", en: "The party has alre
 
 export const actions: Action[] = [
   { what: { nl: "Een nieuwe fuif maken", en: "Create a new party" }, role: isEditor },
+  { what: { nl: "Deze fuif kopiëren", en: "Copy this party" }, role: isEditor },
   {
     what: { nl: "Deze fuif aanpassen", en: "Change this party" },
     role: isEditor,
@@ -61,6 +62,7 @@ export const actions: Action[] = [
     refused: { waiting: isDraft, draft: isDraft, cancelled: isCancelled },
   },
   { what: { nl: "De volledige gastenlijst zien en downloaden", en: "See and download the full guest list" }, role: isAdmin },
+  { what: { nl: "De statistieken van deze fuif zien", en: "See the statistics of this party" }, role: isEditor },
   {
     what: { nl: "Een bericht sturen naar iedereen die komt", en: "Send a message to everyone who is going" },
     role: isEditor,

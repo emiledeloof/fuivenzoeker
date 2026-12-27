@@ -38,7 +38,11 @@ export function PrivacyEn() {
             are.
           </li>
           <li>Your notifications in the app, and reports you make about something or someone.</li>
-          <li>Which messages you send as an organiser to everyone who is going to a party.</li>
+          <li>
+            Which messages you send as an organiser to everyone who is going to a party, and whether a moderator stopped
+            them.
+          </li>
+          <li>Which text in your name or username is on our word list, if any.</li>
           <li>Emails to you that still have to be sent.</li>
           <li>
             Whether a moderator blocked your account, and when. If you are a moderator yourself, also what you decide.
@@ -94,6 +98,12 @@ export function PrivacyEn() {
             If an organisation sends a message to everyone who is going to a party, it only sees how many people get it,
             not who. If you send such a message yourself, it carries the name of the organisation. If the party is
             reported, moderators see the message and your username.
+          </li>
+          <li>
+            We automatically compare names and texts with a list of words such as slurs and threats: your name and
+            username, and what you write about an organisation or a party. If something is on the list, a moderator sees
+            it. A message to visitors then waits until a moderator has checked it, and they also see your username. A
+            person always decides, never the computer.
           </li>
           <li>Moderators read reports and see who sent them.</li>
           <li>
