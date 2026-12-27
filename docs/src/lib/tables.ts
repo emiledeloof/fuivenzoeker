@@ -50,10 +50,14 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
 export const limitNames: Record<string, string> = {
   "cancel-event": "Cancelling parties",
   claim: "Taking tickets (attempts, not tickets)",
+  "create-event": "Creating parties",
   "create-organisation": "Creating organisations",
   "delete-account": "Attempts to delete the account, because it asks for the password",
+  "find-user": "Looking up a username",
   friend: "Friend requests",
+  image: "Uploading images",
   invite: "Inviting friends to a party (one submit, whatever the number of friends)",
   "invite-member": "Inviting members to an organisation",
+  mail: "Mails to one address, for each kind: confirmation, new password and invitation",
   report: "Reports",
 };

@@ -29,6 +29,6 @@ One Next.js app, with Postgres through Drizzle and accounts through Better Auth.
 
 **Time is Belgian time.** The server runs in UTC. All formatting and reading of dates goes through `src/lib/dates.ts`.
 
-**Mails go after the answer.** They are sent in `after()`, so a slow mail server does not hold up the visitor. Only the invitation of a member waits for the mail, to be able to say that it failed.
+**Mails go after the answer.** They are sent in `after()`, so a slow mail server does not hold up the visitor, and the time an answer takes says nothing about whether an address has an account.
 
 **Known shortcuts are marked.** A comment that starts with `shortcut:` names a limit that was chosen on purpose, and when to do something about it. Search for it before you call something a bug.

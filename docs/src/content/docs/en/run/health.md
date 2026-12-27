@@ -24,6 +24,7 @@ The app writes to standard output, so `docker compose logs app` or `kubectl logs
 | `Migrating the database failed` | The database was unreachable, or refused a migration. The app exits with code 1 and has to be started again: that is what the restart policy is for. If it keeps coming back, the lines below it say why. |
 | `Idle database connection dropped: …` | Harmless once: the app opens a new connection. Often: look at the database or the network. |
 | `Sending mail failed` | The mail is not sent again. Look at the mail server. People get a new confirmation mail by signing in. |
+| `Too many … mails to one address, not sent` | Someone asked for the same mail more than 5 times in an hour. Nothing to do, unless it keeps coming back. |
 | `Deleting upload failed` | A row is gone but its image is still there. Check the permissions of the uploads directory. |
 
 ## Stopping

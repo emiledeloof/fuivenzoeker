@@ -20,7 +20,7 @@ Everyone can see it and you cannot change it later. So it is better not to use y
 
 ### The email does not arrive
 
-Check your spam folder first. If the link is too old, just sign in: you get a new email straight away.
+Check your spam folder first. If the link is too old, just sign in: you get a new email straight away. If you already asked for five within an hour, wait a while: we do not send more than that.
 
 ## Forgotten your password, or want another one
 

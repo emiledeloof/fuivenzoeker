@@ -6,7 +6,7 @@ const period = (seconds: number) => (seconds === 3600 ? "hour" : `${seconds / 60
 ---
 
 <table>
-  <thead><tr><th scope="col">Action, per user</th><th scope="col">Limit</th></tr></thead>
+  <thead><tr><th scope="col">Action, per user unless it says otherwise</th><th scope="col">Limit</th></tr></thead>
   <tbody>
     {
       readLimits().map(({ key, limit, seconds }) => (

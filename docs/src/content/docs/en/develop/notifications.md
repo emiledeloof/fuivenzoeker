@@ -25,7 +25,7 @@ Withdrawing a friend request, ending a friendship or blocking someone also remov
 
 ## Mail
 
-`sendMail` in `src/lib/mail.ts` sends plain text over SMTP. There is no queue and no second attempt: a failure is logged and the action itself stands. Cancelling a party sends one mail after the other, after the answer to the organiser, so a server that stops too soon loses the rest. That limit is marked with `shortcut:` in `src/lib/events.ts`.
+`sendMail` in `src/lib/mail.ts` sends plain text over SMTP. There is no queue and no second attempt: a failure is logged and the action itself stands. Mails to an address that someone filled in go through `mailInBackground`, which sends a few of each kind per hour to one address. Cancelling a party sends one mail after the other, after the answer to the organiser, so a server that stops too soon loses the rest. That limit is marked with `shortcut:` in `src/lib/events.ts`.
 
 Mails are in the language of the person who gets them, from `user.locale`.
 

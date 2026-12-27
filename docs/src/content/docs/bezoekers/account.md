@@ -20,7 +20,7 @@ Iedereen kan hem zien en je kan hem later niet wijzigen. Gebruik dus liever niet
 
 ### De mail komt niet aan
 
-Kijk eerst bij je spam. Is de link te oud, meld je dan gewoon aan: je krijgt meteen een nieuwe mail.
+Kijk eerst bij je spam. Is de link te oud, meld je dan gewoon aan: je krijgt meteen een nieuwe mail. Vroeg je er al vijf in een uur, wacht dan even: meer sturen we er niet.
 
 ## Wachtwoord vergeten of veranderen
 
