@@ -11,7 +11,7 @@ export const generateMetadata = pageTitle("manageEvent");
 
 export default async function ManageEventPage({ params }: PageProps<"/[locale]/organisaties/[slug]/beheer/fuiven/[id]">) {
   const { slug, id } = await params;
-  const { organisation, event } = await requireEvent(slug, id);
+  const { organisation, event, role } = await requireEvent(slug, id);
   const [locale, t, statuses] = await Promise.all([
     getLocale(),
     getTranslations("eventForm"),
@@ -44,11 +44,15 @@ export default async function ManageEventPage({ params }: PageProps<"/[locale]/o
       ) : (
         <ActionForm action={updateEvent.bind(null, slug, id)} className="mb-2 space-y-5">
           <EventFields event={event} />
-          {event.status === "draft" ? <DraftButtons /> : <button className="button">{t("save")}</button>}
+          {event.status === "draft" ? (
+            <DraftButtons approved={organisation.approvedAt !== null} />
+          ) : (
+            <button className="button">{t("save")}</button>
+          )}
         </ActionForm>
       )}
 
-      {event.status === "published" && event.endsAt > new Date() && (
+      {role === "admin" && event.status === "published" && event.endsAt > new Date() && (
         <ActionForm
           action={cancelPublishedEvent.bind(null, slug, id)}
           confirm={t("cancelConfirm")}
@@ -56,7 +60,7 @@ export default async function ManageEventPage({ params }: PageProps<"/[locale]/o
           <button className="link min-h-11 cursor-pointer text-stamp">{t("cancel")}</button>
         </ActionForm>
       )}
-      {event.status === "draft" && (
+      {role === "admin" && event.status === "draft" && (
         <ActionForm
           action={deleteEvent.bind(null, slug, id)}
           confirm={t("deleteDraftConfirm")}

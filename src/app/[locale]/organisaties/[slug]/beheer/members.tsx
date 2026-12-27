@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { Avatar } from "@/components/avatar";
 import { Field } from "@/components/form";
 import { db } from "@/db";
-import { member, memberInvitation, user } from "@/db/schema";
+import { member, memberInvitation, memberRole, user } from "@/db/schema";
 import { formatShortDate } from "@/lib/dates";
 import { visibleProfile } from "@/lib/profile";
 import { changeRole, inviteMember, removeMember, withdrawInvitation } from "./actions";
@@ -31,7 +31,13 @@ export async function Members({ organisationId, slug, viewerId }: Props) {
   return (
     <section className="space-y-6">
       <h2 className="text-2xl font-extrabold">{t("title")}</h2>
-      <p>{t("explanation")}</p>
+      <ul>
+        {memberRole.enumValues.map((role) => (
+          <li key={role}>
+            <strong>{roles(role)}</strong> {t(`can.${role}`)}
+          </li>
+        ))}
+      </ul>
       <ul className="divide-y-2 divide-ink border-y-2 border-ink">
         {members.map(({ profile, role }) => {
           const { username, name, image } = visibleProfile(profile, viewerId);

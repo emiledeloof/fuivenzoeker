@@ -61,7 +61,7 @@ export async function inviteFriends(eventId: string, form: FormData): Promise<In
   const found = await findEvent(eventId);
   if (!found) return { error: t("eventGone") };
   if (!found.isOpen) return { error: t("eventClosed") };
-  if (!withinLimit(`invite:${userId}`, 20, 3600)) {
+  if (!(await withinLimit(`invite:${userId}`, 20, 3600))) {
     return { error: t("tooManyInvites") };
   }
 

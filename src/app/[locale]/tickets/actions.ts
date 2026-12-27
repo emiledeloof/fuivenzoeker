@@ -20,7 +20,7 @@ export async function claim(_previous: ClaimState, form: FormData): Promise<Clai
   const typeId = form.get("typeId");
   const amount = parseCount(form.get("amount"), 100);
   if (!isUuid(typeId) || !amount) return { error: t("amount") };
-  if (!withinLimit(`claim:${user.id}`, 20, 3600)) {
+  if (!(await withinLimit(`claim:${user.id}`, 20, 3600))) {
     return { error: t("tooManyAttempts") };
   }
 

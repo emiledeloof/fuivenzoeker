@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { username } from "better-auth/plugins";
 import { and, eq, ne } from "drizzle-orm";
@@ -8,23 +8,26 @@ import { headers } from "next/headers";
 import { cache } from "react";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
-import { defaultLocale, isLocale, LOCALE_COOKIE, locales } from "@/i18n/locales";
+import { defaultLocale, isLocale, LOCALE_COOKIE, localePath, locales, type Locale } from "@/i18n/locales";
 import { localeRedirect } from "@/i18n/redirect";
-import { sendMail } from "./mail";
+import { mailInBackground } from "./mail";
 import { parseName } from "./profile";
+import { parseText } from "./validation";
 
-// Not awaited by the caller: response time would reveal whether an address has an account.
-function mailInBackground(kind: "verify" | "reset", user: { name: string; email: string }, url: string) {
-  const locale = "locale" in user && isLocale(user.locale) ? user.locale : defaultLocale;
-  getTranslations({ locale, namespace: "mail" })
-    .then((t) => sendMail(user.email, t(`${kind}Subject`), t(`${kind}Body`, { name: user.name, url })))
-    .catch((error) => console.error("Sending mail failed", error));
-}
+// No name in these two mails: whoever filled in the address may not be its owner.
+const mailLink = (kind: "verify" | "reset", email: string, locale: Locale, url: string) =>
+  mailInBackground(kind, email, async () => {
+    const t = await getTranslations({ locale, namespace: "mail" });
+    return { subject: t(`${kind}Subject`), text: t(`${kind}Body`, { url }) };
+  });
+
+const localeOf = (user: object) => ("locale" in user && isLocale(user.locale) ? user.locale : defaultLocale);
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
+  rateLimit: { storage: "database" },
   // Profile changes go through our own server action, which validates them.
-  disabledPaths: ["/update-user", "/sign-in/username", "/is-username-available"],
+  disabledPaths: ["/update-user", "/sign-in/username", "/is-username-available", "/verify-password"],
   user: {
     additionalFields: {
       isPublic: { type: "boolean", defaultValue: false, input: false },
@@ -36,13 +39,37 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
-    sendResetPassword: async ({ user, url }) => mailInBackground("reset", user, url),
+    sendResetPassword: async ({ user, url }) => mailLink("reset", user.email, localeOf(user), url),
   },
   emailVerification: {
     sendOnSignUp: true,
     sendOnSignIn: true,
-    autoSignInAfterVerification: true,
-    sendVerificationEmail: async ({ user, url }) => mailInBackground("verify", user, url),
+    // The link only confirms the address: signing in still takes the password.
+    autoSignInAfterVerification: false,
+    sendVerificationEmail: async ({ user, url }) => {
+      const link = new URL(url);
+      link.searchParams.set("callbackURL", localePath(localeOf(user), "/aanmelden?bevestigd=1"));
+      mailLink("verify", user.email, localeOf(user), link.href);
+    },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+      // Better Auth hides whether an address has an account, so what we refuse has to be refused before it looks.
+      const { name, username, displayUsername, email } = ctx.body ?? {};
+      if (!parseName(name) || typeof username !== "string" || !username || displayUsername !== undefined) {
+        throw new APIError("BAD_REQUEST", { code: "INVALID_PROFILE" });
+      }
+      // Someone else may have filled in this address before: the last sign-up counts, until one is confirmed.
+      const address = parseText(email, 254)?.toLowerCase();
+      if (address) {
+        await db.delete(schema.user).where(and(eq(schema.user.email, address), eq(schema.user.emailVerified, false)));
+      }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      // The user in the normal answer differs in details between a new and a known address.
+      if (ctx.path === "/sign-up/email" && !(ctx.context.returned instanceof APIError)) return ctx.json({ status: true });
+    }),
   },
   databaseHooks: {
     user: {

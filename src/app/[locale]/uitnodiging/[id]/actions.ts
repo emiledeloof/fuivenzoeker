@@ -30,7 +30,7 @@ export async function acceptInvitation(id: string): Promise<ActionState> {
       .onConflictDoUpdate({
         target: [member.organisationId, member.userId],
         set: { role },
-        setWhere: sql`excluded.role = 'admin'`, // an invitation as scanner never demotes an admin
+        setWhere: sql`excluded.role < ${member.role}`, // an invitation never takes access away
       });
     const [found] = await tx.select().from(organisation).where(eq(organisation.id, organisationId));
     return found.slug;

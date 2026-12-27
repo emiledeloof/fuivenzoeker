@@ -7,6 +7,7 @@ const en: Same<typeof nl> = {
     description: "Find parties by youth groups near you.",
     signIn: "Sign in",
     organise: "Organise a party",
+    moderation: "Moderation{count, plural, =0 {} other { (#)}}",
     loading: "Loading…",
     notFound: "This page does not exist",
     home: "Go to the home page",
@@ -33,7 +34,7 @@ const en: Same<typeof nl> = {
     scan: "Scan tickets",
     privacy: "Privacy",
   },
-  roles: { admin: "Admin", scanner: "Scanner" },
+  roles: { admin: "Admin", editor: "Editor", scanner: "Scanner" },
   statuses: { draft: "Draft", published: "Published", cancelled: "Cancelled" },
   provinces: {
     antwerpen: "Antwerp",
@@ -113,6 +114,7 @@ const en: Same<typeof nl> = {
     signIn: "<link>Sign in</link> to get tickets.",
     amount: "Number of {name}",
     submit: "Get tickets",
+    visible: "The organisation sees your name and username.",
   },
   tickets: {
     upcoming: "Coming up",
@@ -146,6 +148,8 @@ const en: Same<typeof nl> = {
     newLink: "Request a new link",
     resetTitle: "Choose a new password",
     resetSubmit: "Save password",
+    confirmed: "Your email address has been confirmed. You can now sign in.",
+    notConfirmed: "This link no longer works. Sign in and we will send you a new one.",
   },
   authErrors: {
     INVALID_EMAIL_OR_PASSWORD: "Incorrect email address or password.",
@@ -154,6 +158,7 @@ const en: Same<typeof nl> = {
     INVALID_USERNAME: "Use only letters, digits, full stops and underscores in your username.",
     USERNAME_TOO_SHORT: "Your username must be at least 3 characters long.",
     USERNAME_TOO_LONG: "Your username can be at most 30 characters long.",
+    INVALID_PROFILE: "Enter a name of at most 80 characters, without links. Put a space after a full stop.",
     INVALID_EMAIL: "This email address is not valid.",
     PASSWORD_TOO_SHORT: "Your password must be at least 8 characters long.",
     PASSWORD_TOO_LONG: "Your password can be at most 128 characters long.",
@@ -185,6 +190,7 @@ const en: Same<typeof nl> = {
     friend_accepted: "<b>{name}</b> is now your friend.",
     event_invite: "<b>{name}</b> invites you to <b>{event}</b>",
     event_cancelled: "<b>{event}</b> has been cancelled.",
+    organisation_approved: "<b>{organisation}</b> has been approved. You can now publish parties.",
   },
   friends: {
     incoming: "New requests",
@@ -233,7 +239,22 @@ const en: Same<typeof nl> = {
     close: "Close",
   },
   moderation: {
-    title: "Reports",
+    title: "Moderation",
+    newOrganisations: "New organisations",
+    noneWaiting: "There are no organisations waiting for approval.",
+    waitingSince: "Waiting since {date}",
+    proof: "Who are they?",
+    createdBy: "Created by:",
+    creator: "{name}, <link>@{username}</link>, {email}, account since {date}",
+    approve: "Approve",
+    approveLabel: "Approve {name}",
+    refuse: "Refuse",
+    refuseConfirm: "Refuse {name}? The organisation will be permanently deleted.",
+    reason: "Reason",
+    reasonHint: "The person who created the organisation gets this text in an email.",
+    refuseSubmit: "Refuse and delete",
+    refuseSubmitLabel: "Refuse and delete {name}",
+    reports: "Reports",
     none: "There are no open reports.",
     user: "Profile @{username}",
     event: "Party {title}",
@@ -266,6 +287,11 @@ const en: Same<typeof nl> = {
     view: "View<sr>: invitation from {name}</sr>",
     none: "You do not belong to an organisation yet. Create one to announce your parties.",
     create: "Create organisation",
+    approval:
+      "A moderator looks at every new organisation once. After that you can publish parties and offer tickets.",
+    proof: "How can a moderator check who you are?",
+    proofHint:
+      "For example your website, a social media page, or your parish and town. Only moderators and the admins of the organisation see this.",
     name: "Name",
     description: "Description",
     logo: "Logo",
@@ -276,6 +302,13 @@ const en: Same<typeof nl> = {
   },
   manage: {
     publicPage: "Public page",
+    waiting: "Waiting for approval",
+    waitingExplanation:
+      "A moderator still has to look at this organisation. Until then, only its members see the public page and you cannot publish parties or offer tickets yet. The person who created the organisation gets an email after the decision.",
+    waitingEditor: "In the meantime you can already prepare parties as drafts.",
+    waitingAdmin:
+      "In the meantime you can already add the logo and the details, invite members and prepare parties as drafts.",
+    proof: "For the moderator:",
     events: "Parties",
     noEvents: "There are no parties yet.",
     counts:
@@ -292,7 +325,11 @@ const en: Same<typeof nl> = {
   },
   members: {
     title: "Members",
-    explanation: "Admins can change everything. Scanners can only scan tickets.",
+    can: {
+      admin: "can do everything, including managing members, cancelling parties and viewing the guest list.",
+      editor: "creates, edits and publishes parties, sets up tickets and scans.",
+      scanner: "scans tickets and searches for guests by name at the door.",
+    },
     role: "Role",
     roleOf: "Role of {username}",
     saveRole: "Save",
@@ -340,6 +377,7 @@ const en: Same<typeof nl> = {
     save: "Save",
     saveDraft: "Save as draft",
     publish: "Save and publish",
+    publishLater: "You can publish as soon as a moderator has approved your organisation.",
     published: "The party has been published.",
     saved: "The party has been saved.",
   },
@@ -350,6 +388,7 @@ const en: Same<typeof nl> = {
     edit: "Edit",
     addType: "Add ticket type",
     guests: "Guest list",
+    door: "At the door",
     scanned: "{scanned, number} of {total, number} scanned",
     scan: "Scan tickets",
     download: "Download as CSV",
@@ -424,12 +463,16 @@ const en: Same<typeof nl> = {
     other: "The camera does not work. Another app may be using it. Try again, or search for the guest by name.",
   },
   errors: {
-    name: "Enter a name of at most 80 characters.",
-    photo: "We cannot read this photo. Choose a JPG, PNG or WebP.",
+    name: "Enter a name of at most 80 characters, without links. Put a space after a full stop.",
+    typeName: "Enter a name of at most 80 characters.",
+    tooManyImages: "You have just uploaded a lot of images. Try again later.",
     image: "We cannot read this image. Choose a JPG, PNG or WebP.",
     imageTooLarge: "This image is too large. Choose one of at most 9 MB.",
     organisationDescription: "Keep the description under 2000 characters.",
     tooManyOrganisations: "You have just created a lot of organisations. Try again later.",
+    proof: "Tell us in at most 200 characters how a moderator can check who you are.",
+    notApproved: "A moderator still has to approve your organisation. Save the party as a draft in the meantime.",
+    tooManyEvents: "You have just created a lot of parties. Try again later.",
     eventTitle: "Enter a title of at most 120 characters.",
     eventDescription: "Keep the description under 5000 characters.",
     eventTimes: "Enter a valid start and end.",
@@ -438,6 +481,7 @@ const en: Same<typeof nl> = {
     eventProvince: "Choose a province.",
     eventAge: "Enter a minimum age between 1 and 99, or leave the field empty.",
     eventPast: "This party is already over. Change the date to publish it.",
+    eventToPast: "You cannot move a published party to the past. Only an admin can cancel it.",
     eventLocked: "This party has been cancelled and can no longer be changed.",
     tooManyCancelled: "You have just cancelled a lot of parties. Try again later.",
     cannotCancel: "You can only cancel a published party that is not over yet.",
@@ -449,7 +493,6 @@ const en: Same<typeof nl> = {
     tooManyInvites: "You have sent too many invitations. Try again later.",
     email: "Enter a valid email address.",
     tooManyMemberInvites: "You have just sent a lot of invitations. Try again later.",
-    mailFailed: "The email could not be sent. Invite this address again later.",
     lastAdmin: "An organisation always needs at least one admin.",
     upcomingEvents: "Cancel the upcoming parties first, so that visitors are notified.",
     invitationGone: "This invitation is no longer valid.",
@@ -472,6 +515,7 @@ const en: Same<typeof nl> = {
     claimMaximum: "You can get at most {most, number} of these tickets. You already have {mine, number}.",
     cannotGiveBack: "You can no longer give this ticket back.",
     userNotFound: "We cannot find anyone with this username.",
+    tooManySearches: "You have just searched a lot. Try again later.",
     tooManyRequests: "You have sent too many requests. Try again later.",
     cannotRequest: "You cannot send this person a request.",
     requestGone: "This request no longer exists.",
@@ -480,6 +524,8 @@ const en: Same<typeof nl> = {
     tooManyReports: "You have sent a lot of reports. Try again later.",
     alreadyReported: "You have already reported this. A moderator still has to look at your report.",
     reportGone: "This report no longer exists. Reload the page.",
+    alreadyDecided: "This organisation has already been decided on. Reload the page.",
+    refusalReason: "Give a reason in at most 1000 characters.",
     cannotDeleteModerator: "You cannot delete a moderator here.",
     onlyAdmin: "Only admin of {names}. Arrange another admin first or delete the organisation.",
     tooManyDeletions: "Too many attempts. Try again in fifteen minutes.",
@@ -490,10 +536,10 @@ const en: Same<typeof nl> = {
   mail: {
     verifySubject: "Confirm your email address",
     verifyBody:
-      "Hi {name},\n\nConfirm your email address using this link:\n{url}\n\nDid you not create an account on Fuivenzoeker? Then you do not have to do anything.",
+      "Hi,\n\nConfirm your email address using this link:\n{url}\n\nDid you not create an account on Fuivenzoeker? Then you do not have to do anything.",
     resetSubject: "Choose a new password",
     resetBody:
-      "Hi {name},\n\nChoose a new password using this link:\n{url}\n\nDid you not ask for this? Then you do not have to do anything.",
+      "Hi,\n\nChoose a new password using this link:\n{url}\n\nDid you not ask for this? Then you do not have to do anything.",
     ticketsSubject: "Your tickets for {title}",
     ticketsBody:
       "Hi {name},\n\nYour tickets for {title} are ready:\n{url}\n\nShow the QR code at the entrance. Can't make it? Then give your ticket back using the same link.",
@@ -503,6 +549,14 @@ const en: Same<typeof nl> = {
     invitationSubject: "Invitation from {organisation}",
     invitationBody:
       "Hi,\n\n{organisation} has invited you to Fuivenzoeker with the role of {role}. View the invitation using this link:\n{url}\n\nThe link is valid for 7 days. Don't know this organisation? Then you do not have to do anything.",
+    waitingSubject: "New organisation: {organisation}",
+    waitingBody: "Hi,\n\n{organisation} is waiting for approval. View the request:\n{url}",
+    approvedSubject: "Approved: {organisation}",
+    approvedBody:
+      "Hi {name},\n\nA moderator has approved {organisation}. You can now publish parties and offer tickets:\n{url}",
+    refusedSubject: "Not approved: {organisation}",
+    refusedBody:
+      "Hi {name},\n\nA moderator has not approved {organisation}. The organisation has been deleted.\n\nReason:\n{reason}\n\nYou can apply again:\n{url}",
   },
 };
 

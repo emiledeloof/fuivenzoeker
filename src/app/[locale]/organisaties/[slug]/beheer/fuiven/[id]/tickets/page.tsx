@@ -6,6 +6,7 @@ import { localePath } from "@/i18n/locales";
 import { pageTitle } from "@/i18n/page-title";
 import { requireUser } from "@/lib/auth";
 import { formatShortDate, formatTime, toLocalInput } from "@/lib/dates";
+import { canEdit } from "@/lib/roles";
 import { getGuests, getManagedEvent, getScanCount, getTicketTypes } from "@/lib/tickets";
 import { parseText } from "@/lib/validation";
 import { RemoveType, TypeForm } from "./type-form";
@@ -20,13 +21,13 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
   const [{ slug, id }, { zoek }] = await Promise.all([params, searchParams]);
   const user = await requireUser();
   const managed = await getManagedEvent(id, user.id);
-  if (managed?.role !== "admin" || managed.organisationSlug !== slug) notFound();
+  if (!managed || !canEdit(managed.role) || managed.organisationSlug !== slug) notFound();
 
   const [locale, t] = await Promise.all([getLocale(), getTranslations("manageTickets")]);
   const search = parseText(zoek, 80) ?? "";
   const [types, guests, counts] = await Promise.all([
     getTicketTypes(id),
-    getGuests(id, search, MOST_GUESTS + 1),
+    managed.role === "admin" ? getGuests(id, search, MOST_GUESTS + 1) : null,
     getScanCount(id),
   ]);
   const base = `/organisaties/${slug}/beheer/fuiven/${id}`;
@@ -76,54 +77,60 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-extrabold">{t("guests")}</h2>
+        <h2 className="text-2xl font-extrabold">{guests ? t("guests") : t("door")}</h2>
         <p>{t("scanned", counts)}</p>
         <div className="flex flex-wrap gap-x-6">
           <Link href={`${base}/scan`} className="link flex min-h-11 items-center">
             {t("scan")}
           </Link>
-          <a href={localePath(locale, `${base}/tickets/gastenlijst`)} download className="link flex min-h-11 items-center">
-            {t("download")}
-          </a>
+          {guests && (
+            <a href={localePath(locale, `${base}/tickets/gastenlijst`)} download className="link flex min-h-11 items-center">
+              {t("download")}
+            </a>
+          )}
         </div>
-        <Form action={localePath(locale, `${base}/tickets`)} className="flex gap-3">
-          <input
-            type="search"
-            name="zoek"
-            defaultValue={search}
-            maxLength={80}
-            aria-label={t("searchLabel")}
-            placeholder={t("searchPlaceholder")}
-            className="input"
-          />
-          <button className="button">{t("search")}</button>
-        </Form>
-        {guests.length === 0 && <p>{search ? t("noneFound") : t("none")}</p>}
-        <ul className="divide-y">
-          {guests.slice(0, MOST_GUESTS).map((guest) => (
-            <li key={guest.ticketId} className="flex items-center justify-between gap-4 py-3">
-              <div className="min-w-0">
-                <p className="font-semibold break-words">{guest.name}</p>
-                <p className="text-sm break-words">
-                  @{guest.username}, {guest.typeName}
-                </p>
-              </div>
-              <p className="shrink-0 text-right text-sm">
-                {guest.scannedAt ? (
-                  <>
-                    {t("guestScanned")}
-                    <br />
-                    {formatShortDate(guest.scannedAt, locale)} {formatTime(guest.scannedAt, locale)}
-                  </>
-                ) : (
-                  t("guestNotScanned")
-                )}
-              </p>
-            </li>
-          ))}
-        </ul>
-        {guests.length > MOST_GUESTS && (
-          <p>{t("more", { count: MOST_GUESTS })}</p>
+        {guests && (
+          <>
+            <Form action={localePath(locale, `${base}/tickets`)} className="flex gap-3">
+              <input
+                type="search"
+                name="zoek"
+                defaultValue={search}
+                maxLength={80}
+                aria-label={t("searchLabel")}
+                placeholder={t("searchPlaceholder")}
+                className="input"
+              />
+              <button className="button">{t("search")}</button>
+            </Form>
+            {guests.length === 0 && <p>{search ? t("noneFound") : t("none")}</p>}
+            <ul className="divide-y">
+              {guests.slice(0, MOST_GUESTS).map((guest) => (
+                <li key={guest.ticketId} className="flex items-center justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold break-words">{guest.name}</p>
+                    <p className="text-sm break-words">
+                      @{guest.username}, {guest.typeName}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-right text-sm">
+                    {guest.scannedAt ? (
+                      <>
+                        {t("guestScanned")}
+                        <br />
+                        {formatShortDate(guest.scannedAt, locale)} {formatTime(guest.scannedAt, locale)}
+                      </>
+                    ) : (
+                      t("guestNotScanned")
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            {guests.length > MOST_GUESTS && (
+              <p>{t("more", { count: MOST_GUESTS })}</p>
+            )}
+          </>
         )}
       </section>
     </div>

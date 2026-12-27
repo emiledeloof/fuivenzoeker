@@ -4,6 +4,7 @@ const nl = {
     description: "Vind fuiven van jeugdverenigingen in je buurt.",
     signIn: "Aanmelden",
     organise: "Organiseer een fuif",
+    moderation: "Moderatie{count, plural, =0 {} other { (#)}}",
     loading: "Even laden…",
     notFound: "Deze pagina bestaat niet",
     home: "Naar de startpagina",
@@ -30,7 +31,7 @@ const nl = {
     scan: "Tickets scannen",
     privacy: "Privacy",
   },
-  roles: { admin: "Beheerder", scanner: "Scanner" },
+  roles: { admin: "Beheerder", editor: "Redacteur", scanner: "Scanner" },
   statuses: { draft: "Concept", published: "Gepubliceerd", cancelled: "Geannuleerd" },
   provinces: {
     antwerpen: "Antwerpen",
@@ -47,8 +48,8 @@ const nl = {
   },
   feed: {
     title: "Waar is de fuif?",
-    searchLabel: "Zoek op fuif, vereniging of gemeente",
-    searchPlaceholder: "Fuif, vereniging of gemeente",
+    searchLabel: "Zoek op fuif, organisatie of gemeente",
+    searchPlaceholder: "Fuif, organisatie of gemeente",
     search: "Zoek",
     filters: "Datum en provincie",
     when: "Wanneer",
@@ -62,7 +63,7 @@ const nl = {
     noneFound: "Geen fuif gevonden",
     nonePlanned: "Nog geen fuiven gepland",
     showAll: "Toon alle fuiven",
-    beFirst: "Organiseert jouw vereniging er een? <link>Zet ze hier als eerste online.</link>",
+    beFirst: "Plant jouw organisatie er een? <link>Zet ze hier als eerste online.</link>",
     pages: "Pagina's",
     previous: "Vorige",
     next: "Volgende",
@@ -70,7 +71,7 @@ const nl = {
   event: {
     metaDescription: "{date}, {venue}, {city}. Georganiseerd door {organisation}.",
     metaCancelled: "Geannuleerd: ",
-    draft: "Concept: enkel leden van je vereniging zien deze pagina.",
+    draft: "Concept: enkel leden van je organisatie zien deze pagina.",
     cancelled: "Deze fuif is geannuleerd.",
     over: "Deze fuif is voorbij.",
     posterOf: "Affiche van {title}",
@@ -111,6 +112,7 @@ const nl = {
     signIn: "<link>Meld je aan</link> om tickets te nemen.",
     amount: "Aantal {name}",
     submit: "Neem tickets",
+    visible: "De organisatie ziet je naam en gebruikersnaam.",
   },
   tickets: {
     upcoming: "Binnenkort",
@@ -136,7 +138,7 @@ const nl = {
     haveAccount: "Heb je al een account? <link>Meld je aan</link>",
     name: "Naam",
     username: "Gebruikersnaam",
-    usernameHint: "Iedereen kan deze naam zien. Je kunt hem later niet wijzigen.",
+    usernameHint: "Iedereen kan deze naam zien. Je kan hem later niet wijzigen.",
     passwordHint: "Minstens 8 tekens.",
     forgotSubmit: "Stuur me een link",
     forgotDone: "Als er een account bestaat met dit e-mailadres, krijg je een mail met een link.",
@@ -144,6 +146,8 @@ const nl = {
     newLink: "Vraag een nieuwe link aan",
     resetTitle: "Kies een nieuw wachtwoord",
     resetSubmit: "Wachtwoord opslaan",
+    confirmed: "Je e-mailadres is bevestigd. Je kan je nu aanmelden.",
+    notConfirmed: "Deze link werkt niet meer. Meld je aan, dan sturen we je een nieuwe.",
   },
   // The keys in capitals are error codes of Better Auth.
   authErrors: {
@@ -153,6 +157,7 @@ const nl = {
     INVALID_USERNAME: "Gebruik enkel letters, cijfers, punten en lage streepjes in je gebruikersnaam.",
     USERNAME_TOO_SHORT: "Je gebruikersnaam moet minstens 3 tekens lang zijn.",
     USERNAME_TOO_LONG: "Je gebruikersnaam mag maximaal 30 tekens lang zijn.",
+    INVALID_PROFILE: "Vul een naam in van maximaal 80 tekens, zonder links. Zet een spatie na een punt.",
     INVALID_EMAIL: "Dit e-mailadres klopt niet.",
     PASSWORD_TOO_SHORT: "Je wachtwoord moet minstens 8 tekens lang zijn.",
     PASSWORD_TOO_LONG: "Je wachtwoord mag maximaal 128 tekens lang zijn.",
@@ -174,7 +179,7 @@ const nl = {
     download: "Download mijn gegevens",
     fileName: "fuivenzoeker-gegevens.json",
     deleteAccount: "Account verwijderen",
-    deleteHint: "Je profiel, foto, vrienden en tickets worden meteen gewist. Je kunt dit niet ongedaan maken.",
+    deleteHint: "Je profiel, foto, vrienden en tickets worden meteen gewist. Je kan dit niet ongedaan maken.",
     yourPassword: "Je wachtwoord",
   },
   notifications: {
@@ -184,6 +189,7 @@ const nl = {
     friend_accepted: "<b>{name}</b> is nu je vriend.",
     event_invite: "<b>{name}</b> nodigt je uit voor <b>{event}</b>",
     event_cancelled: "<b>{event}</b> is geannuleerd.",
+    organisation_approved: "<b>{organisation}</b> is goedgekeurd. Jullie kunnen nu fuiven publiceren.",
   },
   friends: {
     incoming: "Nieuwe verzoeken",
@@ -232,7 +238,22 @@ const nl = {
     close: "Sluiten",
   },
   moderation: {
-    title: "Meldingen",
+    title: "Moderatie",
+    newOrganisations: "Nieuwe organisaties",
+    noneWaiting: "Er wachten geen organisaties op goedkeuring.",
+    waitingSince: "Wacht sinds {date}",
+    proof: "Wie zijn ze?",
+    createdBy: "Gemaakt door:",
+    creator: "{name}, <link>@{username}</link>, {email}, account sinds {date}",
+    approve: "Goedkeuren",
+    approveLabel: "{name} goedkeuren",
+    refuse: "Weigeren",
+    refuseConfirm: "{name} weigeren? De organisatie wordt definitief verwijderd.",
+    reason: "Reden",
+    reasonHint: "Wie de organisatie maakte, krijgt deze tekst in een mail.",
+    refuseSubmit: "Weigeren en verwijderen",
+    refuseSubmitLabel: "{name} weigeren en verwijderen",
+    reports: "Meldingen",
     none: "Er zijn geen open meldingen.",
     user: "Profiel @{username}",
     event: "Fuif {title}",
@@ -265,6 +286,11 @@ const nl = {
     view: "Bekijken<sr>: uitnodiging van {name}</sr>",
     none: "Je hoort nog bij geen enkele organisatie. Maak er een om jullie fuiven aan te kondigen.",
     create: "Organisatie maken",
+    approval:
+      "Een moderator bekijkt elke nieuwe organisatie één keer. Daarna kunnen jullie fuiven publiceren en tickets aanbieden.",
+    proof: "Hoe kan een moderator nagaan wie jullie zijn?",
+    proofHint:
+      "Bijvoorbeeld jullie website, een pagina op sociale media, of parochie en gemeente. Enkel moderatoren en de beheerders van de organisatie zien dit.",
     name: "Naam",
     description: "Beschrijving",
     logo: "Logo",
@@ -275,6 +301,13 @@ const nl = {
   },
   manage: {
     publicPage: "Openbare pagina",
+    waiting: "Wacht op goedkeuring",
+    waitingExplanation:
+      "Een moderator moet deze organisatie nog bekijken. Tot dan zien enkel de leden de openbare pagina en kunnen jullie nog geen fuiven publiceren of tickets aanbieden. Wie de organisatie maakte, krijgt een mail na de beslissing.",
+    waitingEditor: "Intussen kan je wel al fuiven als concept klaarzetten.",
+    waitingAdmin:
+      "Intussen kan je wel al het logo en de gegevens invullen, leden uitnodigen en fuiven als concept klaarzetten.",
+    proof: "Voor de moderator:",
     events: "Fuiven",
     noEvents: "Er zijn nog geen fuiven.",
     counts:
@@ -291,7 +324,12 @@ const nl = {
   },
   members: {
     title: "Leden",
-    explanation: "Beheerders kunnen alles aanpassen. Scanners kunnen enkel tickets scannen.",
+    /** Follows the name of the role. */
+    can: {
+      admin: "kan alles, ook leden beheren, fuiven annuleren en de gastenlijst bekijken.",
+      editor: "maakt, bewerkt en publiceert fuiven, stelt tickets in en scant.",
+      scanner: "scant tickets en zoekt gasten op naam aan de deur.",
+    },
     role: "Rol",
     roleOf: "Rol van {username}",
     saveRole: "Opslaan",
@@ -339,6 +377,7 @@ const nl = {
     save: "Opslaan",
     saveDraft: "Opslaan als concept",
     publish: "Opslaan en publiceren",
+    publishLater: "Publiceren kan zodra een moderator jullie organisatie heeft goedgekeurd.",
     published: "De fuif is gepubliceerd.",
     saved: "De fuif is opgeslagen.",
   },
@@ -349,6 +388,7 @@ const nl = {
     edit: "Bewerken",
     addType: "Tickettype toevoegen",
     guests: "Gastenlijst",
+    door: "Aan de deur",
     scanned: "{scanned, number} van {total, number} gescand",
     scan: "Tickets scannen",
     download: "Downloaden als CSV",
@@ -424,12 +464,16 @@ const nl = {
   },
   /** Answers of server actions. */
   errors: {
-    name: "Vul een naam in van maximaal 80 tekens.",
-    photo: "Deze foto kunnen we niet lezen. Kies een JPG, PNG of WebP.",
+    name: "Vul een naam in van maximaal 80 tekens, zonder links. Zet een spatie na een punt.",
+    typeName: "Vul een naam in van maximaal 80 tekens.",
+    tooManyImages: "Je hebt net al veel afbeeldingen opgeladen. Probeer het later opnieuw.",
     image: "Deze afbeelding kunnen we niet lezen. Kies een JPG, PNG of WebP.",
     imageTooLarge: "Deze afbeelding is te groot. Kies er een van maximaal 9 MB.",
     organisationDescription: "Hou de beschrijving onder de 2000 tekens.",
     tooManyOrganisations: "Je hebt net al veel organisaties gemaakt. Probeer het later opnieuw.",
+    proof: "Vertel in maximaal 200 tekens hoe een moderator kan nagaan wie jullie zijn.",
+    notApproved: "Een moderator moet jullie organisatie nog goedkeuren. Bewaar de fuif intussen als concept.",
+    tooManyEvents: "Je hebt net al veel fuiven gemaakt. Probeer het later opnieuw.",
     eventTitle: "Vul een titel in van maximaal 120 tekens.",
     eventDescription: "Hou de beschrijving onder de 5000 tekens.",
     eventTimes: "Vul een geldig begin en einde in.",
@@ -438,6 +482,8 @@ const nl = {
     eventProvince: "Kies een provincie.",
     eventAge: "Vul een minimumleeftijd in tussen 1 en 99, of laat het veld leeg.",
     eventPast: "Deze fuif is al voorbij. Pas de datum aan om ze te publiceren.",
+    eventToPast:
+      "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
     eventLocked: "Deze fuif is geannuleerd en kan niet meer aangepast worden.",
     tooManyCancelled: "Je hebt net al veel fuiven geannuleerd. Probeer het later opnieuw.",
     cannotCancel: "Enkel een gepubliceerde fuif die nog niet voorbij is, kan je annuleren.",
@@ -449,7 +495,6 @@ const nl = {
     tooManyInvites: "Je hebt te veel uitnodigingen verstuurd. Probeer het straks opnieuw.",
     email: "Vul een geldig e-mailadres in.",
     tooManyMemberInvites: "Je hebt net al veel uitnodigingen verstuurd. Probeer het later opnieuw.",
-    mailFailed: "De mail kon niet verstuurd worden. Nodig dit adres later opnieuw uit.",
     lastAdmin: "Een organisatie heeft altijd minstens één beheerder nodig.",
     upcomingEvents: "Annuleer eerst de komende fuiven, zodat bezoekers een melding krijgen.",
     invitationGone: "Deze uitnodiging is niet meer geldig.",
@@ -472,6 +517,7 @@ const nl = {
     claimMaximum: "Je kan maximaal {most, number} van deze tickets nemen. Je hebt er al {mine, number}.",
     cannotGiveBack: "Dit ticket kan je niet meer teruggeven.",
     userNotFound: "We vinden niemand met deze gebruikersnaam.",
+    tooManySearches: "Je hebt net al veel gezocht. Probeer het later opnieuw.",
     tooManyRequests: "Je hebt te veel verzoeken verstuurd. Probeer het straks opnieuw.",
     cannotRequest: "Je kan deze persoon geen verzoek sturen.",
     requestGone: "Dit verzoek bestaat niet meer.",
@@ -480,7 +526,9 @@ const nl = {
     tooManyReports: "Je hebt veel meldingen verstuurd. Probeer het later opnieuw.",
     alreadyReported: "Je hebt dit al gemeld. Een moderator bekijkt je melding nog.",
     reportGone: "Deze melding bestaat niet meer. Herlaad de pagina.",
-    cannotDeleteModerator: "Je kunt hier geen moderator verwijderen.",
+    alreadyDecided: "Over deze organisatie is al beslist. Herlaad de pagina.",
+    refusalReason: "Geef in maximaal 1000 tekens een reden op.",
+    cannotDeleteModerator: "Je kan hier geen moderator verwijderen.",
     onlyAdmin: "Enige beheerder van {names}. Regel eerst een andere beheerder of verwijder de organisatie.",
     tooManyDeletions: "Te veel pogingen. Probeer het over een kwartier opnieuw.",
     password: "Je wachtwoord klopt niet.",
@@ -490,10 +538,10 @@ const nl = {
   mail: {
     verifySubject: "Bevestig je e-mailadres",
     verifyBody:
-      "Dag {name},\n\nBevestig je e-mailadres via deze link:\n{url}\n\nHeb je geen account gemaakt op Fuivenzoeker? Dan hoef je niets te doen.",
+      "Dag,\n\nBevestig je e-mailadres via deze link:\n{url}\n\nHeb je geen account gemaakt op Fuivenzoeker? Dan hoef je niets te doen.",
     resetSubject: "Kies een nieuw wachtwoord",
     resetBody:
-      "Dag {name},\n\nKies een nieuw wachtwoord via deze link:\n{url}\n\nHeb je dit niet gevraagd? Dan hoef je niets te doen.",
+      "Dag,\n\nKies een nieuw wachtwoord via deze link:\n{url}\n\nHeb je dit niet gevraagd? Dan hoef je niets te doen.",
     ticketsSubject: "Je tickets voor {title}",
     ticketsBody:
       "Dag {name},\n\nJe tickets voor {title} staan klaar:\n{url}\n\nToon de QR-code aan de ingang. Kan je niet komen? Geef je ticket dan terug via dezelfde link.",
@@ -503,6 +551,14 @@ const nl = {
     invitationSubject: "Uitnodiging van {organisation}",
     invitationBody:
       "Dag,\n\n{organisation} nodigt je op Fuivenzoeker uit als {role}. Bekijk de uitnodiging via deze link:\n{url}\n\nDe link blijft 7 dagen geldig. Ken je deze organisatie niet? Dan hoef je niets te doen.",
+    waitingSubject: "Nieuwe organisatie: {organisation}",
+    waitingBody: "Dag,\n\n{organisation} wacht op goedkeuring. Bekijk de aanvraag:\n{url}",
+    approvedSubject: "Goedgekeurd: {organisation}",
+    approvedBody:
+      "Dag {name},\n\nEen moderator heeft {organisation} goedgekeurd. Jullie kunnen nu fuiven publiceren en tickets aanbieden:\n{url}",
+    refusedSubject: "Niet goedgekeurd: {organisation}",
+    refusedBody:
+      "Dag {name},\n\nEen moderator heeft {organisation} niet goedgekeurd. De organisatie is verwijderd.\n\nReden:\n{reason}\n\nJe kan ze opnieuw aanvragen:\n{url}",
   },
 } as const;
 

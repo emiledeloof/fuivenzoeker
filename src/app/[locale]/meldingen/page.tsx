@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/avatar";
 import { Link } from "@/components/link";
 import { db } from "@/db";
-import { event, notification, user } from "@/db/schema";
+import { event, notification, organisation, user } from "@/db/schema";
 import { pageTitle } from "@/i18n/page-title";
 import { requireUser } from "@/lib/auth";
 import { formatShortDateTime } from "@/lib/dates";
@@ -22,10 +22,11 @@ export default async function NotificationsPage() {
   ]);
   const [rows, friends] = await Promise.all([
     db
-      .select({ item: notification, actor: user, event: { slug: event.slug, title: event.title } })
+      .select({ item: notification, actor: user, event: { slug: event.slug, title: event.title }, organisation })
       .from(notification)
       .leftJoin(user, eq(user.id, notification.actorId))
       .leftJoin(event, eq(event.id, notification.eventId))
+      .leftJoin(organisation, eq(organisation.id, notification.organisationId))
       .where(and(eq(notification.userId, id), or(isNull(event.id), ne(event.status, "draft"))))
       .orderBy(desc(notification.createdAt))
       .limit(50),
@@ -39,7 +40,7 @@ export default async function NotificationsPage() {
       <MarkRead />
       {rows.length === 0 && <p>{t("none")}</p>}
       <ul className="divide-y-2 divide-ink/10">
-        {rows.map(({ item, actor, event }) => {
+        {rows.map(({ item, actor, event, organisation }) => {
           const profile = actor && visibleProfile(actor, id, friendIds.has(actor.id));
           const name = profile && (profile.name ?? `@${profile.username}`);
           const href =
@@ -47,7 +48,9 @@ export default async function NotificationsPage() {
               ? "/vrienden"
               : item.type === "friend_accepted"
                 ? `/u/${profile?.username}`
-                : `/fuiven/${event?.slug}`;
+                : item.type === "organisation_approved"
+                  ? `/organisaties/${organisation?.slug}/beheer`
+                  : `/fuiven/${event?.slug}`;
           return (
             <li key={item.id}>
               <Link href={href} className="flex min-h-11 items-center gap-3 py-3">
@@ -58,6 +61,7 @@ export default async function NotificationsPage() {
                   {t.rich(item.type, {
                     name: name ?? "",
                     event: event?.title ?? "",
+                    organisation: organisation?.name ?? "",
                     b: (text) => <strong>{text}</strong>,
                   })}
                   <span className="block text-sm">{formatShortDateTime(item.createdAt, locale)}</span>

@@ -9,6 +9,7 @@ import { localeRedirect } from "@/i18n/redirect";
 import { requireUser } from "@/lib/auth";
 import { betweenFriends, changePair, getRelation, type Transaction } from "@/lib/friends";
 import { withinLimit } from "@/lib/rate-limit";
+import { parseText } from "@/lib/validation";
 
 const betweenNotifications = (a: string, b: string) =>
   or(
@@ -20,9 +21,10 @@ const betweenNotifications = (a: string, b: string) =>
 export async function findUser(_previous: string | undefined, form: FormData) {
   const currentUser = await requireUser();
   const t = await getTranslations("errors");
-  const input = form.get("username");
-  if (typeof input !== "string" || input.length > 40) return t("userNotFound");
-  const username = input.trim().replace(/^@/, "").toLowerCase();
+  const input = parseText(form.get("username"), 40);
+  if (!input) return t("userNotFound");
+  if (!(await withinLimit(`find-user:${currentUser.id}`, 60, 3600))) return t("tooManySearches");
+  const username = input.replace(/^@/, "").toLowerCase();
   const found = await db.query.user.findFirst({ where: eq(user.username, username) });
   if (!found?.emailVerified || (await getRelation(currentUser.id, found.id)) === "blocked_by") {
     return t("userNotFound");
@@ -45,7 +47,7 @@ export async function requestFriend(otherId: string) {
   const { id } = await requireUser();
   const t = await getTranslations("errors");
   if (typeof otherId !== "string") return t("userNotFound");
-  if (!withinLimit(`friend:${id}`, 30, 3600)) {
+  if (!(await withinLimit(`friend:${id}`, 30, 3600))) {
     return t("tooManyRequests");
   }
   const error = await changePair(id, otherId, async (tx) => {

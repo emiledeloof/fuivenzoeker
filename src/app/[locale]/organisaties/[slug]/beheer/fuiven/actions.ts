@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { and, eq, ne, notExists } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { refresh } from "next/cache";
+import { notFound } from "next/navigation";
 import type { ActionState } from "@/components/action-form";
 import { db } from "@/db";
 import { event, ticket } from "@/db/schema";
@@ -13,17 +14,21 @@ import { withinLimit } from "@/lib/rate-limit";
 import { deleteUpload, savePoster } from "@/lib/uploads";
 import { parseEvent, slugify } from "@/lib/validation";
 import { saveImage } from "../../../form-values";
-import { requireAdmin, requireEvent } from "../access";
+import { requireEditor, requireEvent } from "../access";
 
 export async function createEvent(slug: string, form: FormData): Promise<ActionState> {
-  const { organisation } = await requireAdmin(slug);
+  const { user, organisation } = await requireEditor(slug);
   const t = await getTranslations("errors");
   const { values, error } = parseEvent(form);
   if (!values) return { error: t(error) };
   const publish = form.has("publish");
+  if (publish && !organisation.approvedAt) return { error: t("notApproved") };
   if (publish && values.endsAt <= new Date()) return { error: t("eventPast") };
-  const poster = await saveImage(form.get("poster"), savePoster);
-  if (poster === null) return { error: t("image") };
+  if (!(await withinLimit(`create-event:${user.id}`, 20, 3600))) {
+    return { error: t("tooManyEvents") };
+  }
+  const { image: poster, error: imageError } = await saveImage(form.get("poster"), savePoster, user.id);
+  if (imageError) return { error: t(imageError) };
 
   const [created] = await db
     .insert(event)
@@ -39,14 +44,19 @@ export async function createEvent(slug: string, form: FormData): Promise<ActionS
 }
 
 export async function updateEvent(slug: string, id: string, form: FormData): Promise<ActionState> {
-  const { event: current } = await requireEvent(slug, id);
+  const { user, organisation, event: current } = await requireEvent(slug, id);
   const t = await getTranslations("errors");
   const { values, error } = parseEvent(form);
   if (!values) return { error: t(error) };
   const publish = form.has("publish");
+  if (publish && !organisation.approvedAt) return { error: t("notApproved") };
   if (publish && values.endsAt <= new Date()) return { error: t("eventPast") };
-  const poster = await saveImage(form.get("poster"), savePoster);
-  if (poster === null) return { error: t("image") };
+  // Its visitors would hear nothing, unlike when it is cancelled.
+  if (current.status === "published" && current.endsAt > new Date() && values.endsAt <= new Date()) {
+    return { error: t("eventToPast") };
+  }
+  const { image: poster, error: imageError } = await saveImage(form.get("poster"), savePoster, user.id);
+  if (imageError) return { error: t(imageError) };
 
   const [updated] = await db
     .update(event)
@@ -63,9 +73,10 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
 }
 
 export async function cancelPublishedEvent(slug: string, id: string): Promise<ActionState> {
-  const { user, event: current } = await requireEvent(slug, id);
+  const { user, role, event: current } = await requireEvent(slug, id);
+  if (role !== "admin") notFound();
   const t = await getTranslations("errors");
-  if (!withinLimit(`cancel-event:${user.id}`, 10, 3600)) {
+  if (!(await withinLimit(`cancel-event:${user.id}`, 10, 3600))) {
     return { error: t("tooManyCancelled") };
   }
   const cancelled = current.endsAt > new Date() && (await cancelEvent(id));
@@ -74,7 +85,8 @@ export async function cancelPublishedEvent(slug: string, id: string): Promise<Ac
 }
 
 export async function deleteEvent(slug: string, id: string): Promise<ActionState> {
-  const { organisation } = await requireEvent(slug, id);
+  const { organisation, role } = await requireEvent(slug, id);
+  if (role !== "admin") notFound();
   const t = await getTranslations("errors");
   const [deleted] = await db
     .delete(event)

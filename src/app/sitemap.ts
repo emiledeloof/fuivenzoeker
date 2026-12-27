@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, isNotNull } from "drizzle-orm";
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { db } from "@/db";
@@ -9,7 +9,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection(); // the build has no database and does not know the public address
   const base = process.env.BETTER_AUTH_URL;
   const [organisations, events] = await Promise.all([
-    db.select({ slug: organisation.slug, updatedAt: organisation.updatedAt }).from(organisation),
+    db
+      .select({ slug: organisation.slug, updatedAt: organisation.updatedAt })
+      .from(organisation)
+      .where(isNotNull(organisation.approvedAt)),
     db
       .select({ slug: event.slug, updatedAt: event.updatedAt })
       .from(event)

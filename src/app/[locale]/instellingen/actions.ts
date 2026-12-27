@@ -8,6 +8,7 @@ import { user } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { parseName } from "@/lib/profile";
 import { deleteUpload, saveAvatar } from "@/lib/uploads";
+import { saveImage } from "../organisaties/form-values";
 
 export type SaveState = { error?: string; saved?: boolean };
 
@@ -18,13 +19,8 @@ export async function saveProfile(_previous: SaveState, form: FormData): Promise
   const name = parseName(form.get("name"));
   if (!name) return { error: t("name") };
 
-  const photo = form.get("photo");
-  let image: string | undefined;
-  if (photo instanceof File && photo.size > 0) {
-    const saved = await saveAvatar(Buffer.from(await photo.arrayBuffer()));
-    if (!saved) return { error: t("photo") };
-    image = saved;
-  }
+  const { image, error } = await saveImage(form.get("photo"), saveAvatar, currentUser.id);
+  if (error) return { error: t(error) };
 
   await db
     .update(user)

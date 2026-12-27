@@ -2,6 +2,7 @@ import { and, asc, eq, gt, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { Avatar } from "@/components/avatar";
 import { EventCard } from "@/components/event-card";
 import { Link } from "@/components/link";
@@ -12,28 +13,29 @@ import { getSession } from "@/lib/auth";
 import { getRole } from "@/lib/organisations";
 import { findOrganisation } from "./find-organisation";
 
+/** The organisation with the visitor's role. Until a moderator approved it, it exists only for its members. */
+const findPage = cache(async (slug: string) => {
+  const [session, found] = await Promise.all([getSession(), findOrganisation(slug)]);
+  const role = session && found ? await getRole(found.id, session.user.id) : null;
+  return found && (found.approvedAt || role) ? { found, role } : null;
+});
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/organisaties/[slug]">): Promise<Metadata> {
-  const found = await findOrganisation((await params).slug);
+  const found = (await findPage((await params).slug))?.found;
   return { title: found?.name, description: found?.description.slice(0, 160) };
 }
 
 export default async function OrganisationPage({ params }: PageProps<"/[locale]/organisaties/[slug]">) {
   const { slug } = await params;
-  const [session, found] = await Promise.all([getSession(), findOrganisation(slug)]);
-  if (!found) notFound();
+  const page = await findPage(slug);
+  if (!page) notFound();
+  const { found, role } = page;
   const t = await getTranslations("organisations");
 
-  const [role, events] = await Promise.all([
-    session && getRole(found.id, session.user.id),
-    db.query.event.findMany({
-      where: and(
-        eq(event.organisationId, found.id),
-        eq(event.status, "published"),
-        gt(event.endsAt, sql`now()`),
-      ),
-      orderBy: asc(event.startsAt),
-    }),
-  ]);
+  const events = await db.query.event.findMany({
+    where: and(eq(event.organisationId, found.id), eq(event.status, "published"), gt(event.endsAt, sql`now()`)),
+    orderBy: asc(event.startsAt),
+  });
 
   return (
     <div className="space-y-10">
@@ -65,7 +67,7 @@ export default async function OrganisationPage({ params }: PageProps<"/[locale]/
           <p>{t("noneUpcoming")}</p>
         )}
       </section>
-      <ReportButton target={{ organisationId: found.id }} />
+      {found.approvedAt && <ReportButton target={{ organisationId: found.id }} />}
     </div>
   );
 }

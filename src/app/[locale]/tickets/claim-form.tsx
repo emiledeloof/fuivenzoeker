@@ -30,6 +30,7 @@ export function ClaimForm({ typeId, name, most }: Props) {
           {t("submit")}
         </button>
       </div>
+      <p className="text-sm">{t("visible")}</p>
       {state.error && !pending && <Message error>{state.error}</Message>}
     </form>
   );

@@ -23,3 +23,12 @@ test("names are trimmed and bounded", () => {
   assert.equal(parseName("a".repeat(81)), null);
   assert.equal(parseName(null), null);
 });
+
+test("names cannot hold links or characters that change the text around them", () => {
+  for (const name of ["Jan-Baptist D'Hondt", "J.P. Janssens", "K.S.A. Leuven", "Chiro St. Jozef", "Zoë 🎉"]) {
+    assert.equal(parseName(name), name);
+  }
+  for (const name of ["https://a", "www.a", "Win op site.be", "SITE.BE/win", "a\nb", "a\0b", "a\u202eb", "a\u2028b"]) {
+    assert.equal(parseName(name), null, JSON.stringify(name));
+  }
+});

@@ -1,5 +1,5 @@
 {
-  "id": "d2ec59df-a0eb-46dd-9243-f214fdab1e48",
+  "id": "161749cd-b505-4b91-9741-141aa117912d",
   "prevId": "2ca51158-4314-440e-9c8f-4134fc135416",
   "version": "7",
   "dialect": "postgresql",
@@ -1720,13 +1720,6 @@
           "notNull": true,
           "default": false
         },
-        "locale": {
-          "name": "locale",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'nl'"
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1848,6 +1841,7 @@
       "schema": "public",
       "values": [
         "admin",
+        "editor",
         "scanner"
       ]
     },

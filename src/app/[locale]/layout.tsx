@@ -28,7 +28,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
       <body>
         <NextIntlClientProvider>
           <header className="border-b-2 border-ink bg-flyer">
-            <nav className="mx-auto flex min-h-16 max-w-4xl items-center justify-between gap-4 px-4">
+            <nav className="mx-auto flex min-h-16 max-w-4xl flex-wrap items-center justify-between gap-x-4 px-4">
               <Link href="/" className="text-xl font-extrabold tracking-tight">
                 Fuivenzoeker
               </Link>

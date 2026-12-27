@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { attendance, event, eventLike, ticket } from "@/db/schema";
 import { pageTitle } from "@/i18n/page-title";
 import { formatDateTime } from "@/lib/dates";
+import { canEdit } from "@/lib/roles";
 import { OrganisationFields } from "../../organisation-fields";
 import { requireMember } from "./access";
 import { leaveOrganisation, removeOrganisation, updateOrganisation } from "./actions";
@@ -16,7 +17,7 @@ export const generateMetadata = pageTitle("manageOrganisation");
 
 export default async function ManagePage({ params }: PageProps<"/[locale]/organisaties/[slug]/beheer">) {
   const { user, organisation, role } = await requireMember((await params).slug);
-  const { id, slug, name, description, logo } = organisation;
+  const { id, slug, name, description, logo, proof, approvedAt } = organisation;
   const [locale, t, title, roles, statuses] = await Promise.all([
     getLocale(),
     getTranslations("manage"),
@@ -25,6 +26,7 @@ export default async function ManagePage({ params }: PageProps<"/[locale]/organi
     getTranslations("statuses"),
   ]);
   const isAdmin = role === "admin";
+  const isEditor = canEdit(role);
   const events = await db
     .select({
       id: event.id,
@@ -54,9 +56,25 @@ export default async function ManagePage({ params }: PageProps<"/[locale]/organi
         </div>
       </header>
 
+      {!approvedAt && (
+        <section className="space-y-2 rounded-lg border-2 border-ink bg-flyer p-4">
+          <h2 className="text-xl font-extrabold">{t("waiting")}</h2>
+          <p>{t("waitingExplanation")}</p>
+          {isEditor && !isAdmin && <p>{t("waitingEditor")}</p>}
+          {isAdmin && (
+            <>
+              <p>{t("waitingAdmin")}</p>
+              <p className="break-words">
+                <strong>{t("proof")}</strong> {proof}
+              </p>
+            </>
+          )}
+        </section>
+      )}
+
       <section className="space-y-4">
         <h2 className="text-2xl font-extrabold">{t("events")}</h2>
-        {isAdmin && (
+        {isEditor && (
           <Link href={`/organisaties/${slug}/beheer/fuiven/nieuw`} className="button">
             {title("newEvent")}
           </Link>
@@ -66,7 +84,7 @@ export default async function ManagePage({ params }: PageProps<"/[locale]/organi
             {events.map((item) => (
               <li key={item.id} className="space-y-1 py-4">
                 <h3 className="text-lg font-bold break-words">
-                  {isAdmin ? (
+                  {isEditor ? (
                     <Link href={`/organisaties/${slug}/beheer/fuiven/${item.id}`} className="link inline-block py-2">
                       {item.title}
                     </Link>
@@ -77,7 +95,7 @@ export default async function ManagePage({ params }: PageProps<"/[locale]/organi
                 <p>
                   <strong>{statuses(item.status)}</strong>, {formatDateTime(item.startsAt, locale)}
                 </p>
-                {isAdmin && (
+                {isEditor && (
                   <p className="text-sm">
                     {t("counts", { going: item.going, likes: item.likes, tickets: item.tickets })}
                   </p>
