@@ -64,6 +64,7 @@ test("deleting an account leaves nothing of it behind", async () => {
   await db.update(schema.organisation).set({ createdById: id }).where(eq(schema.organisation.id, organisation.id));
   // Of all tables only these have nothing to do with a user. A new table must be added above or here.
   const all = Object.values(schema).filter((table) => is(table, PgTable)).map((table) => getTableName(table));
+  // action_limit keeps the id in its keys until the next clean-up: by then it is a random id without a person behind it.
   const without = ["action_limit", "event", "rate_limit", "ticket_type"];
   assert.deepEqual(await tablesWith(id, email), all.filter((name) => !without.includes(name)).sort());
 
