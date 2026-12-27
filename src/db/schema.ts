@@ -121,11 +121,12 @@ export const mailOutbox = pgTable(
     to: text().notNull(),
     subject: text().notNull(),
     text: text().notNull(),
+    canWait: boolean().notNull().default(false), // goes after all mail that cannot
     attempts: integer().notNull().default(0),
     sendAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     createdAt,
   },
-  (t) => [index().on(t.sendAt)],
+  (t) => [index().on(t.canWait, t.sendAt)],
 );
 const cascade = { onDelete: "cascade" } as const;
 

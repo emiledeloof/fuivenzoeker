@@ -84,6 +84,7 @@ async function deliver(
         text: t("messageBody", { ...names, text, url: siteUrl(locale, `/fuiven/${event.slug}`) }),
       };
     }),
+    true,
   );
 }
 

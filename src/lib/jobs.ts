@@ -3,12 +3,15 @@ import { announceNextChange, remindNextEvent } from "./event-news";
 import { sendNextMail } from "./mail";
 
 const MINUTE = 60_000;
+const MAILS_AT_ONCE = 5; // as many as nodemailer opens connections
+
+type Job = [job: () => Promise<boolean | void>, pause: number];
 
 /** Every copy of the app runs all of these. A job that returns true may have more to do and runs again at once. */
-const jobs: [job: () => Promise<boolean | void>, pause: number][] = [
+const jobs: Job[] = [
   [announceNextChange, MINUTE],
   [remindNextEvent, MINUTE],
-  [sendNextMail, 5_000],
+  ...Array<Job>(MAILS_AT_ONCE).fill([sendNextMail, 5_000]),
   [cleanUp, 24 * 60 * MINUTE],
 ];
 

@@ -87,6 +87,7 @@ export async function remindNextEvent(now = new Date()) {
           text: t("reminderBody", { title, date, venue, address, city, url }),
         };
       }),
+      true,
     );
     return true;
   });

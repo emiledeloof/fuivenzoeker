@@ -12,29 +12,41 @@ type Mail = { to: string; subject: string; text: string };
 /** The full address of a page, for in a mail. */
 export const siteUrl = (locale: Locale, path: string) => process.env.BETTER_AUTH_URL + localePath(locale, path);
 
+const connect = () =>
+  nodemailer.createTransport({
+    url: process.env.SMTP_URL, // can also hold limits, such as ?maxConnections=2
+    pool: true, // connecting and signing in again for each mail takes longer than sending it
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 30_000,
+  });
+let transport: ReturnType<typeof connect> | undefined;
+
 async function sendMail(mail: Mail) {
-  // Below the two minutes after which sendNextMail tries again.
-  const timeouts = { connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 30_000 };
-  await nodemailer
-    .createTransport({ url: process.env.SMTP_URL, ...timeouts })
-    .sendMail({ from: process.env.MAIL_FROM, ...mail });
+  transport ??= connect();
+  // Below the two minutes after which sendNextMail tries again, also when it waits for a connection.
+  await transport.sendMail({ from: process.env.MAIL_FROM, ...mail, signal: AbortSignal.timeout(100_000) });
 }
 
-/** Mails that must arrive. Call it in the transaction they are about, so there is never one without the other. */
-export async function queueMail(tx: Transaction, mails: Mail[]) {
+/**
+ * Mails that must arrive. Call it in the transaction they are about, so there is never one without the other.
+ * `canWait` lets all other mail go first: for many mails at once that are not urgent.
+ */
+export async function queueMail(tx: Transaction, mails: Mail[], canWait = false) {
+  const rows = mails.map((mail) => ({ ...mail, canWait }));
   // In parts: one statement holds at most 65535 parameters.
-  for (let i = 0; i < mails.length; i += 1000) await tx.insert(mailOutbox).values(mails.slice(i, i + 1000));
+  for (let i = 0; i < rows.length; i += 1000) await tx.insert(mailOutbox).values(rows.slice(i, i + 1000));
 }
 
 const MAX_ATTEMPTS = 9; // spread over 17 hours
 
-/** Sends the mail that waits the longest; false when there is none. Any number of copies of the app can run this. */
+/** Sends the next mail, the urgent ones first; false when there is none. Any number of these can run at once. */
 export async function sendNextMail() {
   const next = db
     .select({ id: mailOutbox.id })
     .from(mailOutbox)
     .where(lte(mailOutbox.sendAt, sql`now()`))
-    .orderBy(asc(mailOutbox.sendAt))
+    .orderBy(asc(mailOutbox.canWait), asc(mailOutbox.sendAt))
     .limit(1)
     .for("update", { skipLocked: true });
   // Claiming it plans the next attempt: after 2 minutes, then 4, 8... So a server that stops halfway loses nothing.

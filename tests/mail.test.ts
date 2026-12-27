@@ -24,11 +24,12 @@ const makeDue = (subject: string) =>
     .update(mailOutbox)
     .set({ sendAt: new Date(0) })
     .where(eq(mailOutbox.subject, subject));
-const queue = async (...subjects: string[]) => {
+const queue = async (subjects: string[], canWait = false) => {
   await db.transaction((tx) =>
     queueMail(
       tx,
       subjects.map((subject) => ({ to: "x@example.com", subject, text: "x" })),
+      canWait,
     ),
   );
   for (const subject of subjects) await makeDue(subject);
@@ -36,14 +37,26 @@ const queue = async (...subjects: string[]) => {
 
 test("several copies of the app send each mail once", async () => {
   const subjects = Array.from({ length: 20 }, (_, i) => `once-${i}`);
-  await queue(...subjects);
+  await queue(subjects);
   await times(20, sendNextMail);
   assert.deepEqual(sent.filter((subject) => subject.startsWith("once-")).sort(), subjects.sort());
   assert.equal(await find("once-0"), undefined);
 });
 
+test("mail that can wait lets other mail go first, also when it was there earlier", async () => {
+  await queue(["message"], true);
+  await queue(["cancelled"]);
+  await db
+    .update(mailOutbox)
+    .set({ sendAt: new Date(-1000) })
+    .where(eq(mailOutbox.subject, "message"));
+  await sendNextMail();
+  assert.ok(sent.includes("cancelled"));
+  assert.ok(await find("message"));
+});
+
 test("a mail that fails waits longer each time and is given up in the end", async () => {
-  await queue("fails");
+  await queue(["fails"]);
   works = false;
   const waits: number[] = [];
   for (let attempt = 1; attempt < 9; attempt++) {
@@ -55,7 +68,7 @@ test("a mail that fails waits longer each time and is given up in the end", asyn
   await sendNextMail();
   assert.equal(await find("fails"), undefined);
 
-  await queue("later");
+  await queue(["later"]);
   await sendNextMail();
   works = true;
   await makeDue("later");
