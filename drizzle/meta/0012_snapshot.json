@@ -1,5 +1,5 @@
 {
-  "id": "58ef7828-a589-40a1-97a5-b46df5a321bf",
+  "id": "853bcf5c-78c4-4918-8f79-34393c5f6e79",
   "prevId": "1f87cd4c-0074-4601-a476-51c583b8712a",
   "version": "7",
   "dialect": "postgresql",
@@ -433,6 +433,33 @@
           "primaryKey": false,
           "notNull": false
         },
+        "door_price": {
+          "name": "door_price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "door_payment": {
+          "name": "door_payment",
+          "type": "door_payment",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cloakroom": {
+          "name": "cloakroom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "transport": {
+          "name": "transport",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
         "known_details": {
           "name": "known_details",
           "type": "jsonb",
@@ -450,13 +477,6 @@
           "type": "date",
           "primaryKey": false,
           "notNull": false
-        },
-        "walk_ins": {
-          "name": "walk_ins",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
         },
         "created_at": {
           "name": "created_at",
@@ -541,10 +561,6 @@
         "event_ends_after_start": {
           "name": "event_ends_after_start",
           "value": "\"event\".\"ends_at\" > \"event\".\"starts_at\""
-        },
-        "event_walk_ins_not_negative": {
-          "name": "event_walk_ins_not_negative",
-          "value": "\"event\".\"walk_ins\" >= 0"
         }
       },
       "isRLSEnabled": false
@@ -2370,6 +2386,15 @@
     }
   },
   "enums": {
+    "public.door_payment": {
+      "name": "door_payment",
+      "schema": "public",
+      "values": [
+        "cash",
+        "card",
+        "both"
+      ]
+    },
     "public.event_status": {
       "name": "event_status",
       "schema": "public",

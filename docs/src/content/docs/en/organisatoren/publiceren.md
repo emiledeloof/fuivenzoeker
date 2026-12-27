@@ -14,11 +14,17 @@ sidebar:
 
 You can only publish once a moderator has approved your organisation. Everyone who follows your organisation gets one notification.
 
+## Practical details
+
+At the bottom of the form, enter what entry costs at the door, how visitors can pay there, what the cloakroom costs and how to get there and home. Everything is optional: visitors only see what you fill in. Enter `0` for free entry.
+
+The price is only information. Visitors pay at the door, the tickets in Fuivenzoeker are free.
+
 ## Changing
 
 Open the party on the management page, change it and choose **Save**.
 
-Do you change the start, the end or the place of a published party? Everyone who is going, has a ticket or is on the waiting list hears what changed after about five minutes. Whatever else you change in that time goes into the same message. You can do this ten times a day.
+Do you change the start, the end or the place of a published party? Everyone who is going, has a ticket or is on the waiting list hears what changed after about five minutes. Whatever else you change in that time goes into the same message. You can do this ten times a day. Nobody gets a message about other changes, such as the entry price.
 
 ## Cancelling
 
