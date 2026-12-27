@@ -3,15 +3,17 @@ import { alias } from "drizzle-orm/pg-core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActionButton } from "@/components/action-button";
 import { db } from "@/db";
 import { event, organisation, report, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { formatDate, formatTime } from "@/lib/dates";
 import { cancelReportedEvent, deleteReportedOrganisation, deleteReportedUser, resolveReport } from "./actions";
-import { ConfirmButton } from "./confirm-button";
 
 // No title: that would tell others this page exists.
 export const metadata: Metadata = { robots: { index: false } };
+
+const danger = "link min-h-11 cursor-pointer text-stamp";
 
 export default async function ModerationPage() {
   const session = await getSession();
@@ -50,28 +52,34 @@ export default async function ModerationPage() {
             </p>
             <p className="break-words whitespace-pre-wrap">{reason}</p>
             <div className="flex flex-wrap items-center gap-4">
-              <ConfirmButton label="Afgehandeld" action={resolveReport.bind(null, id)} />
+              <ActionButton action={resolveReport.bind(null, id)}>Afgehandeld</ActionButton>
               {event?.status === "cancelled" && <p className="font-semibold">Deze fuif is geannuleerd.</p>}
-              {event?.status === "published" && (
-                <ConfirmButton
-                  label="Fuif annuleren"
-                  warning={`${event.title} annuleren? Wie gaat of een ticket heeft, krijgt een melding.`}
+              {event?.status === "published" && event.endsAt > new Date() && (
+                <ActionButton
                   action={cancelReportedEvent.bind(null, id)}
-                />
+                  confirm={`${event.title} annuleren? Wie gaat of een ticket heeft, krijgt een melding.`}
+                  className={danger}
+                >
+                  Fuif annuleren
+                </ActionButton>
               )}
               {organisation && (
-                <ConfirmButton
-                  label="Organisatie verwijderen"
-                  warning={`${organisation.name} definitief verwijderen, met alle fuiven, tickets en foto's?`}
+                <ActionButton
                   action={deleteReportedOrganisation.bind(null, id)}
-                />
+                  confirm={`${organisation.name} definitief verwijderen, met alle fuiven, tickets en foto's?`}
+                  className={danger}
+                >
+                  Organisatie verwijderen
+                </ActionButton>
               )}
               {user && !user.isModerator && (
-                <ConfirmButton
-                  label="Account verwijderen"
-                  warning={`Het account @${user.username} definitief verwijderen, met foto, vrienden en tickets?`}
+                <ActionButton
                   action={deleteReportedUser.bind(null, id)}
-                />
+                  confirm={`Het account @${user.username} definitief verwijderen, met foto, vrienden en tickets?`}
+                  className={danger}
+                >
+                  Account verwijderen
+                </ActionButton>
               )}
             </div>
           </li>

@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useId, useRef } from "react";
-import { createReport, type ActionState } from "@/app/moderatie/actions";
+import { createReport, type ReportState } from "@/app/moderatie/actions";
 import { Message } from "./form";
 
 type Props = { target: { userId: string } | { eventId: string } | { organisationId: string } };
@@ -10,7 +10,7 @@ export function ReportDialog({ target }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [state, send, pending] = useActionState(
-    (_previous: ActionState, form: FormData) => createReport(target, form),
+    (_previous: ReportState, form: FormData) => createReport(target, form),
     {},
   );
 
