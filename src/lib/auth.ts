@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { username } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { cache } from "react";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
@@ -12,11 +13,12 @@ import { parseName } from "./profile";
 
 // Not awaited by the caller: response time would reveal whether an address has an account.
 function mailInBackground(...args: Parameters<typeof sendMail>) {
-  sendMail(...args).catch((error) => console.error("Sending mail failed", error));
+  after(() => sendMail(...args).catch((error) => console.error("Sending mail failed", error)));
 }
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
+  rateLimit: { storage: "database" },
   // Profile changes go through our own server action, which validates them.
   disabledPaths: ["/update-user", "/sign-in/username", "/is-username-available"],
   user: {
