@@ -48,7 +48,7 @@ Better Auth also limits signing in by itself, per visitor and in production only
 
 ## Images
 
-`src/lib/uploads.ts` makes a new image of every upload, which drops the place where a photo was taken. Anyone who knows the address of an image can open it. Store a new one inside `storeImage`, so the file goes when the change fails.
+`src/lib/uploads.ts` makes a new image of every upload, which drops the place where a photo was taken. Anyone who knows the address of an image can open it. Store a new one inside `storeImage`, so the file goes when the change fails. Two rows never share a file, because each deletes its own: `copyUpload` makes a second one.
 
 ## Pages, dates and texts
 

@@ -26,6 +26,12 @@ Open de fuif op de beheerpagina, pas ze aan en kies **Opslaan**.
 
 Verander je bij een gepubliceerde fuif het begin, het einde of de plaats? Dan hoort wie gaat, een ticket heeft of op de wachtlijst staat na ongeveer vijf minuten wat er verandert. Pas je in die tijd nog iets aan, dan blijft het bij één bericht. Dat kan tien keer per dag. Over andere aanpassingen, zoals de inkomprijs, krijgt niemand bericht.
 
+## Kopiëren
+
+Geef je elk jaar dezelfde fuif? Open de vorige op de beheerpagina en kies **Kopiëren**. Dat kan ook met een fuif die voorbij of geannuleerd is.
+
+Het formulier is al ingevuld, met de affiche. Je kiest enkel nog het begin en het einde, en past aan wat je wil. De tickettypes komen mee, zonder de tijdstippen waarop ze beschikbaar zijn. Gasten, tickets en wachtlijsten komen niet mee.
+
 ## Annuleren
 
 Een beheerder kiest **Fuif annuleren** onderaan de fuif. Dat kan je niet ongedaan maken.
