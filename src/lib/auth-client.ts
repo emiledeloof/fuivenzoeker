@@ -1,5 +1,6 @@
 import { usernameClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
+import { BAD_NAME } from "./profile";
 
 export const authClient = createAuthClient({ plugins: [usernameClient()] });
 
@@ -10,6 +11,7 @@ const messages: Record<string, string> = {
   INVALID_USERNAME: "Gebruik enkel letters, cijfers, punten en lage streepjes in je gebruikersnaam.",
   USERNAME_TOO_SHORT: "Je gebruikersnaam moet minstens 3 tekens lang zijn.",
   USERNAME_TOO_LONG: "Je gebruikersnaam mag maximaal 30 tekens lang zijn.",
+  INVALID_PROFILE: BAD_NAME,
   INVALID_EMAIL: "Dit e-mailadres klopt niet.",
   PASSWORD_TOO_SHORT: "Je wachtwoord moet minstens 8 tekens lang zijn.",
   PASSWORD_TOO_LONG: "Je wachtwoord mag maximaal 128 tekens lang zijn.",
