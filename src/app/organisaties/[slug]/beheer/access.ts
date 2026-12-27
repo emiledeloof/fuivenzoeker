@@ -1,15 +1,16 @@
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
-import { event, organisation } from "@/db/schema";
+import { event } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { isUuid } from "@/lib/validation";
 import { getRole } from "@/lib/organisations";
+import { findOrganisation } from "../find-organisation";
 
 /** For pages and actions: everyone else gets a 404. */
 export async function requireMember(slug: string) {
   const user = await requireUser();
-  const found = await db.query.organisation.findFirst({ where: eq(organisation.slug, slug) });
+  const found = await findOrganisation(slug);
   const role = found && (await getRole(found.id, user.id));
   if (!role) notFound();
   return { user, organisation: found, role };

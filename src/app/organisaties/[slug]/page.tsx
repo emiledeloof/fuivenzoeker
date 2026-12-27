@@ -2,18 +2,14 @@ import { and, asc, eq, gt, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 import { Avatar } from "@/components/avatar";
 import { EventCard } from "@/components/event-card";
 import { ReportButton } from "@/components/report-button";
 import { db } from "@/db";
-import { event, organisation } from "@/db/schema";
+import { event } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { getRole } from "@/lib/organisations";
-
-const findOrganisation = cache((slug: string) =>
-  db.query.organisation.findFirst({ where: eq(organisation.slug, slug) }),
-);
+import { findOrganisation } from "./find-organisation";
 
 export async function generateMetadata({ params }: PageProps<"/organisaties/[slug]">): Promise<Metadata> {
   const found = await findOrganisation((await params).slug);
