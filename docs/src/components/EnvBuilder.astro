@@ -1,0 +1,123 @@
+---
+const fields = [
+  { name: "url", label: "Public address of the site", placeholder: "https://parties.example.org", type: "url" },
+  { name: "dbHost", label: "Database host", placeholder: "postgres.example.org" },
+  { name: "dbPort", label: "Database port", value: "5432", inputmode: "numeric" },
+  { name: "dbName", label: "Database name", value: "fuivenzoeker" },
+  { name: "dbUser", label: "Database user", value: "fuivenzoeker" },
+  { name: "dbPassword", label: "Database password", type: "password" },
+  { name: "smtpHost", label: "Mail server (SMTP) host", placeholder: "smtp.example.org" },
+  { name: "smtpPort", label: "Mail server port", value: "587", inputmode: "numeric" },
+  { name: "smtpUser", label: "Mail server user (optional)" },
+  { name: "smtpPassword", label: "Mail server password (optional)", type: "password" },
+  { name: "mailName", label: "Sender name", value: "Fuivenzoeker" },
+  { name: "mailAddress", label: "Sender address", placeholder: "noreply@example.org", type: "email" },
+] as const;
+---
+
+<env-builder class="play not-content" hidden>
+  <p><small>Everything happens in this browser tab. Nothing you type is sent or stored.</small></p>
+  <form novalidate autocomplete="off">
+    <div class="grid">
+      {
+        fields.map(({ label, ...input }) => (
+          <label class="field">
+            <span>{label}</span>
+            <input autocapitalize="none" spellcheck="false" aria-describedby={`problem-${input.name}`} {...input} />
+            <small class="problem" id={`problem-${input.name}`} />
+          </label>
+        ))
+      }
+    </div>
+    <p style="margin-top: 1rem">
+      BETTER_AUTH_SECRET: 32 random bytes, made by your browser.
+      <small class="problem" id="problem-secret"></small>
+    </p>
+    <div class="buttons" style="margin-top: 0.5rem">
+      <button type="submit">Build the configuration</button>
+      <button type="button" class="quiet" data-new-secret>Make another secret</button>
+    </div>
+  </form>
+  <p role="status"></p>
+  <div data-result hidden>
+    <fieldset>
+      <legend>Format</legend>
+      <div class="options">
+        <label><input type="radio" name="format" value="env" checked />.env file</label>
+        <label><input type="radio" name="format" value="secret" />Kubernetes Secret</label>
+      </div>
+    </fieldset>
+    <pre tabindex="0" aria-label="Configuration"></pre>
+    <div class="buttons" style="margin-top: 0.75rem">
+      <button type="button" data-copy>Copy</button>
+      <a data-download>Download</a>
+    </div>
+  </div>
+</env-builder>
+
+<script>
+  import { copy } from "../lib/dom.ts";
+  import { asEnvFile, asSecret, check, newSecret, values, type Answers } from "../lib/env.ts";
+
+  customElements.define(
+    "env-builder",
+    class extends HTMLElement {
+      connectedCallback() {
+        const find = <T extends HTMLElement>(selector: string) => this.querySelector<T>(selector)!;
+        const form = find<HTMLFormElement>("form");
+        const status = find('[role="status"]');
+        const result = find("[data-result]");
+        let secret = newSecret();
+
+        const show = () => {
+          const typed = Object.fromEntries(
+            [...new FormData(form)].map(([name, value]) => [name, name.endsWith("Password") ? value : String(value).trim()]),
+          );
+          const answers = { ...typed, secret } as Answers;
+          const problems = check(answers);
+          for (const small of this.querySelectorAll<HTMLElement>(".problem")) {
+            const name = small.id.slice("problem-".length) as keyof Answers;
+            small.textContent = problems[name] ?? "";
+            form.elements.namedItem(name) instanceof HTMLInputElement &&
+              (form.elements.namedItem(name) as HTMLInputElement).setAttribute("aria-invalid", String(name in problems));
+          }
+          const count = Object.keys(problems).length;
+          result.hidden = count > 0;
+          if (count) {
+            status.textContent = `${count} ${count === 1 ? "field needs" : "fields need"} another look.`;
+            return false;
+          }
+          status.textContent = "Ready. Keep this file out of version control.";
+          const isEnv = find<HTMLInputElement>("[name=format]:checked").value === "env";
+          const text = (isEnv ? asEnvFile : asSecret)(values(answers));
+          find("pre").textContent = text;
+          const link = find<HTMLAnchorElement>("[data-download]");
+          URL.revokeObjectURL(link.href);
+          link.href = URL.createObjectURL(new Blob([text], { type: "application/octet-stream" }));
+          link.download = isEnv ? "fuivenzoeker.env" : "fuivenzoeker-secret.yaml";
+          return true;
+        };
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (show()) find("pre").focus();
+          else this.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+        });
+        // Once there is a result it follows what you type, so it is never out of date.
+        form.addEventListener("input", () => {
+          if (!result.hidden || status.textContent) show();
+        });
+        result.addEventListener("change", show);
+        find("[data-new-secret]").addEventListener("click", () => {
+          secret = newSecret();
+          if (!result.hidden) show();
+          status.textContent = "There is a new secret.";
+        });
+        find("[data-copy]").addEventListener("click", ({ currentTarget }) =>
+          copy(currentTarget as HTMLButtonElement, find("pre").textContent!),
+        );
+        this.hidden = false;
+      }
+    },
+  );
+</script>
