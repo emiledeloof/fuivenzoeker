@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { and, eq } from "drizzle-orm";
 import { requireMember } from "@/app/[locale]/organisaties/[slug]/beheer/access";
@@ -17,11 +18,12 @@ import {
   updateEvent,
 } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/actions";
 import { scan } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/scan/actions";
+import { sendEventMessage } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/berichten/actions";
 import { removeType, saveType } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/tickets/actions";
 import { approveOrganisation } from "@/app/[locale]/moderatie/actions";
 import { acceptInvitation } from "@/app/[locale]/uitnodiging/[id]/actions";
 import { db } from "@/db";
-import { event, member, memberInvitation } from "@/db/schema";
+import { attendance, event, member, memberInvitation } from "@/db/schema";
 import { deleteUser } from "@/lib/account";
 import { getRole } from "@/lib/organisations";
 import { eventForm, form, newEvent, newOrganisation, newType, newUser, times } from "./fixtures.ts";
@@ -37,6 +39,7 @@ test("what each role may do", async () => {
     "edit an event": "editor",
     "add a ticket type": "editor",
     "remove a ticket type": "editor",
+    "send a message": "editor",
     "cancel an event": "admin",
     "delete a draft": "admin",
     "edit the organisation": "admin",
@@ -59,6 +62,7 @@ test("what each role may do", async () => {
     const { id: eventId } = await newEvent(organisationId);
     const { id: draftId } = await newEvent(organisationId, { status: "draft" });
     const { id: typeId } = await newType(eventId, 10);
+    await db.insert(attendance).values({ eventId, userId: other.id });
 
     const attempts: Record<keyof typeof everything, () => Promise<unknown>> = {
       "see the management page": async () => void (await requireMember(slug)),
@@ -67,6 +71,7 @@ test("what each role may do", async () => {
       "edit an event": () => updateEvent(slug, eventId, form(eventForm)),
       "add a ticket type": () => saveType(eventId, null, {}, form(typeForm)),
       "remove a ticket type": () => removeType(eventId, typeId),
+      "send a message": () => sendEventMessage(slug, eventId, form({ id: randomUUID(), text: "Hoi" })),
       "cancel an event": () => cancelPublishedEvent(slug, eventId),
       "delete a draft": () => deleteEvent(slug, draftId),
       "edit the organisation": () => updateOrganisation(slug, form({ name: "Scouts", description: "" })),

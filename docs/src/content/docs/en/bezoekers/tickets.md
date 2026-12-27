@@ -32,6 +32,10 @@ Or choose **Pass on to a friend**. Your friend gets a new QR code and yours stop
 
 From 10 am you get a reminder: a notification, and an email too if you have a ticket. You hear about a new date, place or minimum age in the same way.
 
+## A message from the organisation
+
+If you are going or have a ticket, the organisation can tell you something, as a notification and an email. It does not see who gets it. Is something wrong with it? Choose **Report** on the page of the party.
+
 ## The party has been cancelled
 
 You get a notification and an email. You do not have to do anything.

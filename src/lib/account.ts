@@ -8,6 +8,7 @@ import {
   event,
   eventInvite,
   eventLike,
+  eventMessage,
   follower,
   friendship,
   mailOutbox,
@@ -268,6 +269,7 @@ export async function exportUser(userId: string) {
         event: event.title,
         organisation: organisation.name,
         changes: notification.changes,
+        text: eventMessage.text,
         readAt: notification.readAt,
         createdAt: notification.createdAt,
       })
@@ -275,7 +277,13 @@ export async function exportUser(userId: string) {
       .leftJoin(other, eq(other.id, notification.actorId))
       .leftJoin(event, eq(event.id, notification.eventId))
       .leftJoin(organisation, eq(organisation.id, notification.organisationId))
+      .leftJoin(eventMessage, eq(eventMessage.id, notification.messageId))
       .where(eq(notification.userId, userId)),
+    eventMessagesSent: await db
+      .select({ ...eventColumns, text: eventMessage.text, createdAt: eventMessage.createdAt })
+      .from(eventMessage)
+      .innerJoin(event, eq(event.id, eventMessage.eventId))
+      .where(eq(eventMessage.senderId, userId)),
     // Reports by others about this user are left out too: the text can give away who wrote it.
     reportsMade: await db
       .select({

@@ -39,6 +39,11 @@ export default async function ManageEventPage({
         <Link href={`${base}/fuiven/${id}/scan`} className="link py-3">
           {t("scan")}
         </Link>
+        {event.status !== "draft" && (
+          <Link href={`${base}/fuiven/${id}/berichten`} className="link py-3">
+            {t("messages")}
+          </Link>
+        )}
         <Link href={`${base}/fuiven/nieuw?kopie=${id}`} className="link py-3">
           {t("copy")}
         </Link>
