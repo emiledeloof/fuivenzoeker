@@ -48,6 +48,12 @@ What the infrastructure has to provide:
   `GET /api/health/live` for liveness (leaves the database out, so an outage there restarts nothing).
   The app only answers once the migrations are done, so give it a startup probe or a generous first delay
 
+### Messages to visitors
+
+The app itself looks every minute for changed parties to announce and reminders to send (between 10:00 and 21:00 the
+day before), so it needs no cron job. After downtime it catches up. Instances claim this work in Postgres, so nothing
+goes out twice. Stopping does not wait for these mails: those not sent yet are lost, the notifications in the app are not.
+
 ### Several instances
 
 Any number of instances can run side by side; the rate limits are counted in Postgres. They need:

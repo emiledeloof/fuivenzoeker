@@ -190,7 +190,16 @@ const en: Same<typeof nl> = {
     friend_accepted: "<b>{name}</b> is now your friend.",
     event_invite: "<b>{name}</b> invites you to <b>{event}</b>",
     event_cancelled: "<b>{event}</b> has been cancelled.",
+    event_changed: "<b>{event}</b> has changed.",
+    event_reminder: "Don't forget: <b>{event}</b> starts on {date}.",
     organisation_approved: "<b>{organisation}</b> has been approved. You can now publish parties.",
+  },
+  eventChange: {
+    startsAt: "Start: {to} (was {from})",
+    endsAt: "End: {to} (was {from})",
+    venue: "Venue: {to} (was {from})",
+    address: "Address: {to} (was {from})",
+    city: "Town: {to} (was {from})",
   },
   friends: {
     incoming: "New requests",
@@ -379,6 +388,8 @@ const en: Same<typeof nl> = {
     publishLater: "You can publish as soon as a moderator has approved your organisation.",
     published: "The party has been published.",
     saved: "The party has been saved.",
+    savedChange:
+      "The party has been saved. Everyone who is going or has a ticket will hear what changed within a few minutes.",
   },
   manageTickets: {
     title: "Tickets",
@@ -482,6 +493,7 @@ const en: Same<typeof nl> = {
     eventPast: "This party is already over. Change the date to publish it.",
     eventToPast: "You cannot move a published party to the past. Only an admin can cancel it.",
     eventLocked: "This party has been cancelled and can no longer be changed.",
+    tooManyChanges: "The date or place of this party has already changed many times today. Try again tomorrow.",
     tooManyCancelled: "You have just cancelled a lot of parties. Try again later.",
     cannotCancel: "You can only cancel a published party that is not over yet.",
     cannotDeleteEvent: "You can only delete a draft without tickets.",
@@ -544,6 +556,12 @@ const en: Same<typeof nl> = {
     cancelledSubject: "Cancelled: {title}",
     cancelledBody:
       "Hi,\n\n{title} by {organisation} on {date} has been cancelled. Your ticket is no longer valid.\n\n{url}",
+    changedSubject: "Changed: {title}",
+    changedBody:
+      "Hi,\n\nSomething has changed about {title}:\n\n{changes}\n\nYour ticket is still valid. Can you no longer make it? Give your ticket back through this link:\n{url}",
+    reminderSubject: "Don't forget: {title}",
+    reminderBody:
+      "Hi,\n\n{title} starts on {date}.\nPlace: {venue}, {address}, {city}\n\nShow the QR code of your ticket at the entrance:\n{url}\n\nCan't make it? Give your ticket back through the same link.",
     invitationSubject: "Invitation from {organisation}",
     invitationBody:
       "Hi,\n\n{organisation} has invited you to Fuivenzoeker with the role of {role}. View the invitation using this link:\n{url}\n\nThe link is valid for 7 days. Don't know this organisation? Then you do not have to do anything.",

@@ -188,7 +188,16 @@ const nl = {
     friend_accepted: "<b>{name}</b> is nu je vriend.",
     event_invite: "<b>{name}</b> nodigt je uit voor <b>{event}</b>",
     event_cancelled: "<b>{event}</b> is geannuleerd.",
+    event_changed: "<b>{event}</b> is gewijzigd.",
+    event_reminder: "Vergeet niet: <b>{event}</b> begint {date}.",
     organisation_approved: "<b>{organisation}</b> is goedgekeurd. Jullie kunnen nu fuiven publiceren.",
+  },
+  eventChange: {
+    startsAt: "Begin: {to} (eerst {from})",
+    endsAt: "Einde: {to} (eerst {from})",
+    venue: "Zaal: {to} (eerst {from})",
+    address: "Adres: {to} (eerst {from})",
+    city: "Gemeente: {to} (eerst {from})",
   },
   friends: {
     incoming: "Nieuwe verzoeken",
@@ -379,6 +388,7 @@ const nl = {
     publishLater: "Publiceren kan zodra een moderator jullie organisatie heeft goedgekeurd.",
     published: "De fuif is gepubliceerd.",
     saved: "De fuif is opgeslagen.",
+    savedChange: "De fuif is opgeslagen. Wie komt of een ticket heeft, hoort binnen enkele minuten wat er verandert.",
   },
   manageTickets: {
     title: "Tickets",
@@ -483,6 +493,7 @@ const nl = {
     eventPast: "Deze fuif is al voorbij. Pas de datum aan om ze te publiceren.",
     eventToPast: "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
     eventLocked: "Deze fuif is geannuleerd en kan niet meer aangepast worden.",
+    tooManyChanges: "De datum of plaats van deze fuif is vandaag al vaak gewijzigd. Probeer het morgen opnieuw.",
     tooManyCancelled: "Je hebt net al veel fuiven geannuleerd. Probeer het later opnieuw.",
     cannotCancel: "Enkel een gepubliceerde fuif die nog niet voorbij is, kan je annuleren.",
     cannotDeleteEvent: "Enkel een concept zonder tickets kan je verwijderen.",
@@ -546,6 +557,12 @@ const nl = {
     cancelledSubject: "Geannuleerd: {title}",
     cancelledBody:
       "Dag,\n\n{title} van {organisation} op {date} gaat niet door. Je ticket is niet meer geldig.\n\n{url}",
+    changedSubject: "Gewijzigd: {title}",
+    changedBody:
+      "Dag,\n\nEr is iets gewijzigd aan {title}:\n\n{changes}\n\nJe ticket blijft geldig. Kan je niet meer komen? Geef je ticket dan terug via deze link:\n{url}",
+    reminderSubject: "Vergeet niet: {title}",
+    reminderBody:
+      "Dag,\n\n{title} begint {date}.\nPlaats: {venue}, {address}, {city}\n\nToon de QR-code van je ticket aan de ingang:\n{url}\n\nKan je niet komen? Geef je ticket dan terug via dezelfde link.",
     invitationSubject: "Uitnodiging van {organisation}",
     invitationBody:
       "Dag,\n\n{organisation} nodigt je op Fuivenzoeker uit als {role}. Bekijk de uitnodiging via deze link:\n{url}\n\nDe link blijft 7 dagen geldig. Ken je deze organisatie niet? Dan hoef je niets te doen.",
