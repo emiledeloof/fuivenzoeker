@@ -23,16 +23,10 @@ export default async function ScanPage({ params }: PageProps<"/[locale]/organisa
         <p className="font-semibold break-words">{event.title}</p>
       </div>
       {event.status === "published" ? (
-        <Scanner
-          eventId={id}
-          countUrl={`/organisaties/${slug}/beheer/fuiven/${id}/scan/stand`}
-          initialCount={count}
-        />
+        <Scanner eventId={id} countUrl={`/organisaties/${slug}/beheer/fuiven/${id}/scan/stand`} initialCount={count} />
       ) : (
         <p className="text-lg font-bold text-stamp">
-          {event.status === "cancelled"
-            ? t("cancelledEvent")
-            : t("draftEvent")}
+          {event.status === "cancelled" ? t("cancelledEvent") : t("draftEvent")}
         </p>
       )}
     </div>

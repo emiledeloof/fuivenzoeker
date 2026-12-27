@@ -21,22 +21,19 @@ type Props = {
 export function ActionForm({ action, confirm, className, children }: Props) {
   const t = useTranslations("site");
   const tooLarge = useTranslations("errors")("imageTooLarge");
-  const [state, run, pending] = useActionState(
-    async (_previous: ActionState, form: FormData): Promise<ActionState> => {
-      for (const value of form.values()) {
-        if (value instanceof File && value.size > MAX_UPLOAD_BYTES) {
-          return { error: tooLarge };
-        }
+  const [state, run, pending] = useActionState(async (_previous: ActionState, form: FormData): Promise<ActionState> => {
+    for (const value of form.values()) {
+      if (value instanceof File && value.size > MAX_UPLOAD_BYTES) {
+        return { error: tooLarge };
       }
-      try {
-        return await action(form);
-      } catch (error) {
-        unstable_rethrow(error); // redirects and 404s
-        return { error: t("failed") };
-      }
-    },
-    {},
-  );
+    }
+    try {
+      return await action(form);
+    } catch (error) {
+      unstable_rethrow(error); // redirects and 404s
+      return { error: t("failed") };
+    }
+  }, {});
 
   return (
     <form

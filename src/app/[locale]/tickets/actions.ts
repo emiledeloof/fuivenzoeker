@@ -34,11 +34,9 @@ export async function claim(_previous: ClaimState, form: FormData): Promise<Clai
   const url = process.env.BETTER_AUTH_URL + localePath(user.locale, "/tickets");
   const mail = await getTranslations({ locale: user.locale, namespace: "mail" });
   after(() =>
-    sendMail(
-      user.email,
-      mail("ticketsSubject", { title }),
-      mail("ticketsBody", { name: user.name, title, url }),
-    ).catch((error) => console.error("Sending mail failed", error)),
+    sendMail(user.email, mail("ticketsSubject", { title }), mail("ticketsBody", { name: user.name, title, url })).catch(
+      (error) => console.error("Sending mail failed", error),
+    ),
   );
   return localeRedirect("/tickets");
 }

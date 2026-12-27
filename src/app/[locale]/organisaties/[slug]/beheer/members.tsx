@@ -61,7 +61,10 @@ export async function Members({ organisationId, slug, viewerId }: Props) {
                     action={removeMember.bind(null, slug, profile.id)}
                     confirm={t("removeConfirm", { username })}
                   >
-                    <button className="link min-h-12 cursor-pointer text-stamp" aria-label={t("removeLabel", { username })}>
+                    <button
+                      className="link min-h-12 cursor-pointer text-stamp"
+                      aria-label={t("removeLabel", { username })}
+                    >
                       {t("remove")}
                     </button>
                   </ActionForm>

@@ -45,9 +45,7 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
         {types.map(({ type, taken }) => (
           <article key={type.id} className="rounded-lg border-2 border-ink bg-white p-4">
             <h3 className="text-lg font-bold break-words">{type.name}</h3>
-            <p>
-              {t("taken", { taken, capacity: type.capacity, most: type.maxPerUser })}
-            </p>
+            <p>{t("taken", { taken, capacity: type.capacity, most: type.maxPerUser })}</p>
             <details>
               <summary className="link min-h-11 cursor-pointer py-2.5">{t("edit")}</summary>
               <div className="space-y-2 pt-2">
@@ -84,7 +82,11 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
             {t("scan")}
           </Link>
           {guests && (
-            <a href={localePath(locale, `${base}/tickets/gastenlijst`)} download className="link flex min-h-11 items-center">
+            <a
+              href={localePath(locale, `${base}/tickets/gastenlijst`)}
+              download
+              className="link flex min-h-11 items-center"
+            >
               {t("download")}
             </a>
           )}
@@ -127,9 +129,7 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
                 </li>
               ))}
             </ul>
-            {guests.length > MOST_GUESTS && (
-              <p>{t("more", { count: MOST_GUESTS })}</p>
-            )}
+            {guests.length > MOST_GUESTS && <p>{t("more", { count: MOST_GUESTS })}</p>}
           </>
         )}
       </section>

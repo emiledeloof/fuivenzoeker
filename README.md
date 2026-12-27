@@ -18,6 +18,7 @@ npm run dev
 
 - Site: http://localhost:3000, outgoing mail: http://localhost:8025
 - Checks: `npm test`, `npm run lint`, `npm run typecheck`
+- Formatting: `npx prettier --write .`
 - [Rules and pitfalls](docs/src/content/docs/en/develop/rules.mdx) and [how a change gets merged](docs/src/content/docs/en/develop/contributing.md)
 
 ## Production

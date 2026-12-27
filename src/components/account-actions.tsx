@@ -47,7 +47,14 @@ export function AccountActions() {
           }}
           className="space-y-4"
         >
-          <Field label={t("yourPassword")} name="password" type="password" autoComplete="current-password" maxLength={128} required />
+          <Field
+            label={t("yourPassword")}
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            maxLength={128}
+            required
+          />
           {state.error && <Message error>{state.error}</Message>}
           <button className="button w-full bg-stamp hover:bg-stamp/85" disabled={pending || state.deleted}>
             {t("deleteAccount")}

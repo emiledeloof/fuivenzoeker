@@ -12,7 +12,7 @@ sidebar:
    git worktree add ../fuivenzoeker-worktrees/my-change -b feat/my-change origin/main
    ```
 
-2. Run `npm run lint`, `npm run typecheck` and `npm test`.
+2. Run `npx prettier --write .`, `npm run lint`, `npm run typecheck` and `npm test`.
 3. Click through your change at 390 pixels wide, also as someone who may not do it.
 4. Open a pull request. The repository is public: no personal data.
 5. After the review, choose "Merge when ready". The queue tests your change on the newest `main` and squashes it.

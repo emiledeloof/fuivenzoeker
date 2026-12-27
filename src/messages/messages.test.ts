@@ -27,7 +27,10 @@ test("both languages have the same texts, with the same arguments", () => {
 });
 
 test("every text can be formatted", () => {
-  for (const [locale, messages] of [["nl", dutch], ["en", english]] as const) {
+  for (const [locale, messages] of [
+    ["nl", dutch],
+    ["en", english],
+  ] as const) {
     const onError = (error: Error) => {
       throw error;
     };

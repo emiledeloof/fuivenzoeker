@@ -43,7 +43,10 @@ test("only the content decides whether it is an image we accept", async () => {
 
 test("a large phone photo is turned upright and a bigger one than any phone makes is refused", async () => {
   const photo = (width: number, height: number) =>
-    sharp({ create: { width, height, channels: 3, background: "red" } }).withMetadata({ orientation: 6 }).jpeg().toBuffer();
+    sharp({ create: { width, height, channels: 3, background: "red" } })
+      .withMetadata({ orientation: 6 })
+      .jpeg()
+      .toBuffer();
   const name = await savePoster(await photo(8160, 6120));
   const saved = await sharp((await readUpload(name!))!).metadata();
   assert.deepEqual([saved.width, saved.height], [1200, 1600]);

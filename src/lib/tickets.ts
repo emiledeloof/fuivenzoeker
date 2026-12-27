@@ -143,8 +143,7 @@ export function getMyTickets(userId: string) {
 }
 
 /** Lets "zoe" find "Zoë". */
-const plain = (value: unknown) =>
-  sql`regexp_replace(normalize(${value}::text, NFD), ${"[\u0300-\u036f]"}, '', 'g')`;
+const plain = (value: unknown) => sql`regexp_replace(normalize(${value}::text, NFD), ${"[\u0300-\u036f]"}, '', 'g')`;
 
 /** Tickets that are not given back, by name of the holder. */
 export function getGuests(eventId: string, search = "", limit?: number) {

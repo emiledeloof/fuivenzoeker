@@ -48,9 +48,7 @@ async function Fuiven({ title, fuiven, empty }: Props) {
               {tickets.map(({ ticket, typeName }, index) => (
                 <li key={ticket.id}>
                   <Link href={`/tickets/${ticket.id}`} className="flex min-h-12 items-center justify-between gap-4">
-                    <span className="link min-w-0 break-words">
-                      {t("item", { number: index + 1, type: typeName })}
-                    </span>
+                    <span className="link min-w-0 break-words">{t("item", { number: index + 1, type: typeName })}</span>
                     {ticket.scannedAt && <span className="shrink-0 text-sm">{t("scanned")}</span>}
                   </Link>
                 </li>

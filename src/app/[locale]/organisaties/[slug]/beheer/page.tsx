@@ -101,10 +101,7 @@ export default async function ManagePage({ params }: PageProps<"/[locale]/organi
                   </p>
                 )}
                 {item.status === "published" && (
-                  <Link
-                    href={`/organisaties/${slug}/beheer/fuiven/${item.id}/scan`}
-                    className="link inline-block py-2"
-                  >
+                  <Link href={`/organisaties/${slug}/beheer/fuiven/${item.id}/scan`} className="link inline-block py-2">
                     {t.rich("scan", { title: item.title, sr: (text) => <span className="sr-only">{text}</span> })}
                   </Link>
                 )}
@@ -133,10 +130,7 @@ export default async function ManagePage({ params }: PageProps<"/[locale]/organi
         <button className="link min-h-11 cursor-pointer text-stamp">{t("leave")}</button>
       </ActionForm>
       {isAdmin && (
-        <ActionForm
-          action={removeOrganisation.bind(null, slug)}
-          confirm={t("deleteConfirm", { name })}
-        >
+        <ActionForm action={removeOrganisation.bind(null, slug)} confirm={t("deleteConfirm", { name })}>
           <button className="link min-h-11 cursor-pointer text-stamp">{t("delete")}</button>
         </ActionForm>
       )}
