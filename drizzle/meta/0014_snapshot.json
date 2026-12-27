@@ -1,5 +1,5 @@
 {
-  "id": "0c518183-357c-400c-b850-0babb27ad7fd",
+  "id": "3404873b-6e3d-4d86-99c3-f27b8c8bd7ff",
   "prevId": "e600ba24-ca6d-4d41-b426-1d01aa2dce7f",
   "version": "7",
   "dialect": "postgresql",
@@ -478,6 +478,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "walk_ins": {
+          "name": "walk_ins",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -561,6 +568,10 @@
         "event_ends_after_start": {
           "name": "event_ends_after_start",
           "value": "\"event\".\"ends_at\" > \"event\".\"starts_at\""
+        },
+        "event_walk_ins_not_negative": {
+          "name": "event_walk_ins_not_negative",
+          "value": "\"event\".\"walk_ins\" >= 0"
         }
       },
       "isRLSEnabled": false
@@ -778,13 +789,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "state": {
-          "name": "state",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'sent'"
         },
         "created_at": {
           "name": "created_at",
@@ -1723,13 +1727,6 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
-        },
-        "automatic": {
-          "name": "automatic",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "reason": {
           "name": "reason",

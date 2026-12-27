@@ -36,6 +36,7 @@ const isPublished = { nl: "De fuif is al gepubliceerd.", en: "The party has alre
 
 export const actions: Action[] = [
   { what: { nl: "Een nieuwe fuif maken", en: "Create a new party" }, role: isEditor },
+  { what: { nl: "Deze fuif kopiëren", en: "Copy this party" }, role: isEditor },
   {
     what: { nl: "Deze fuif aanpassen", en: "Change this party" },
     role: isEditor,

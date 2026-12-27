@@ -19,7 +19,9 @@ import LimitTable from "../../../../components/LimitTable.astro";
 - **Free places are counted, never stored.** Lock the ticket type first, as `claimTickets` in `src/lib/tickets.ts` does. Otherwise two people both count the last place as free.
 - **A place that comes free goes to the waiting list first.** Whatever frees places runs in `changePlaces` from `src/lib/waiting-list.ts` and calls `serve` for each ticket type.
 - **Scanning is one conditional update.** So of two phones with the same ticket, only one gets VALID. That is also why there is no offline mode.
-- **A scanned place stays taken.** Deleting the account keeps that ticket without a user, so `user_id` can be empty.
+- **Undoing names the check-in it undoes.** `undoCheckIn` compares `scanned_at`, so an old undo never removes a newer check-in.
+- **A scanned place stays taken.** Deleting the account keeps that ticket without a user, so `user_id` can be empty. That check-in cannot be undone.
+- **Walk-ins are only a number,** `walk_ins` of the party. Add to it in the database with `countWalkIn`, never from a value you read before.
 - **Tickets that were given back stay in the table.** A type that was ever used can therefore not be deleted.
 - **Passing on makes a new ticket.** `passOnTicket` in `src/lib/pass-on.ts` cancels the old row, marks it `passed_on` and adds one for the friend in the same transaction, so no place becomes free.
 - **Lock in one order:** the friendship (`changePair`), ticket types by id, events, users, tickets. Another order lets two changes wait for each other.
@@ -53,7 +55,7 @@ Better Auth also limits signing in by itself, per visitor and in production only
 
 ## Images
 
-`src/lib/uploads.ts` makes a new image of every upload, which drops the place where a photo was taken. Anyone who knows the address of an image can open it. Store a new one inside `storeImage`, so the file goes when the change fails.
+`src/lib/uploads.ts` makes a new image of every upload, which drops the place where a photo was taken. Anyone who knows the address of an image can open it. Store a new one inside `storeImage`, so the file goes when the change fails. Two rows never share a file, because each deletes its own: `copyUpload` makes a second one.
 
 ## Pages, dates and texts
 

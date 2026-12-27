@@ -236,6 +236,7 @@ export const event = pgTable(
     knownDetails: jsonb().$type<StoredDetails>(), // what visitors were last told, only while a change waits
     announceAt: timestamp({ withTimezone: true }), // when they hear about that change
     remindedFor: date(), // the Belgian day of the party that visitors were reminded of
+    walkIns: integer().notNull().default(0), // people who came in without a ticket, counted at the door
     createdAt,
     updatedAt,
   },
@@ -243,6 +244,7 @@ export const event = pgTable(
     index().on(t.organisationId),
     index().on(t.status, t.startsAt),
     check("event_ends_after_start", sql`${t.endsAt} > ${t.startsAt}`),
+    check("event_walk_ins_not_negative", sql`${t.walkIns} >= 0`),
   ],
 );
 
