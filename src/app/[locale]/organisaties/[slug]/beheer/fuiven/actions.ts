@@ -11,6 +11,7 @@ import { event, ticket } from "@/db/schema";
 import { localeRedirect } from "@/i18n/redirect";
 import { cancelEvent } from "@/lib/events";
 import { withinLimit } from "@/lib/rate-limit";
+import { serveEvent } from "@/lib/tickets";
 import { deleteUpload, savePoster } from "@/lib/uploads";
 import { parseEvent, slugify } from "@/lib/validation";
 import { saveImage } from "../../../form-values";
@@ -68,6 +69,7 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
     if (poster) await deleteUpload(poster);
     return { error: t("eventLocked") };
   }
+  await serveEvent(id);
   if (poster && current.poster) await deleteUpload(current.poster);
   return { saved: (await getTranslations("eventForm"))(publish ? "published" : "saved") };
 }

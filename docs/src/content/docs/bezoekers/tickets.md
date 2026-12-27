@@ -18,9 +18,13 @@ Zeg aan de deur je naam. De scanner kan je opzoeken.
 
 Deel je QR-code met niemand: wie hem eerst toont, mag binnen.
 
+## Uitverkocht
+
+Kies **Zet me op de wachtlijst**. Ben je aan de beurt als er een plaats vrijkomt, dan krijg je het ticket automatisch, met een melding en een mail. Dat kan ook kort voor de fuif. Wil je niet meer, kies dan **Ga van de wachtlijst**.
+
 ## Je kan toch niet
 
-Open het ticket en kies **Ticket teruggeven**. Je plaats komt vrij voor iemand anders.
+Open het ticket en kies **Ticket teruggeven**. Je plaats gaat naar wie eerst op de wachtlijst staat, of komt vrij voor iemand anders.
 
 ## De fuif is geannuleerd
 

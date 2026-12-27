@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/auth";
 import { sendMail } from "@/lib/mail";
 import { withinLimit } from "@/lib/rate-limit";
 import { parseCount } from "@/lib/ticket-rules";
-import { claimTickets, giveBackTicket } from "@/lib/tickets";
+import { claimTickets, giveBackTicket, joinWaitingList, leaveWaitingList } from "@/lib/tickets";
 import { isUuid } from "@/lib/validation";
 
 export type ClaimState = { error?: string };
@@ -47,4 +47,23 @@ export async function giveBack(ticketId: string): Promise<ClaimState> {
     return { error: (await getTranslations("errors"))("cannotGiveBack") };
   }
   return localeRedirect("/tickets");
+}
+
+/** Returns the error to show, if any. */
+export async function joinLine(typeId: string) {
+  const user = await requireUser();
+  const t = await getTranslations("errors");
+  if (!isUuid(typeId)) return t("ticketGone");
+  if (!(await withinLimit(`waiting-list:${user.id}`, 20, 3600))) return t("tooManyAttempts");
+  const error = await joinWaitingList(typeId, user.id);
+  refresh();
+  return error;
+}
+
+/** The refreshed page also shows it when they just got a ticket instead. */
+export async function leaveLine(typeId: string) {
+  const user = await requireUser();
+  if (isUuid(typeId)) await leaveWaitingList(typeId, user.id);
+  refresh();
+  return undefined;
 }

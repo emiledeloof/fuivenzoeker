@@ -115,10 +115,18 @@ const en: Same<typeof nl> = {
     mine: "You have {count, number}.",
     view: "View your tickets",
     maximum: "You have the maximum per person.",
-    signIn: "<link>Sign in</link> to get tickets.",
+    signIn: "<link>Sign in</link> to get tickets or join the waiting list.",
     amount: "Number of {name}",
     submit: "Get tickets",
     visible: "The organisation sees your name and username.",
+    joinHint:
+      "Join the waiting list for one ticket. When a place becomes free and it is your turn, you get the ticket automatically, even shortly before the party. You will then get an email, and the organisation sees your name and username.",
+    join: "Join the waiting list",
+    joinLabel: "Join the waiting list for {name}",
+    waiting: "You are on the waiting list, in place {place, number}.",
+    waitingHint: "When it is your turn, you automatically get a ticket and an email.",
+    leave: "Leave the waiting list",
+    leaveLabel: "Leave the waiting list for {name}",
   },
   tickets: {
     upcoming: "Coming up",
@@ -195,6 +203,7 @@ const en: Same<typeof nl> = {
     event_invite: "<b>{name}</b> invites you to <b>{event}</b>",
     event_cancelled: "<b>{event}</b> has been cancelled.",
     organisation_approved: "<b>{organisation}</b> has been approved. You can now publish parties.",
+    waiting_list_ticket: "A place became free: you have a ticket for <b>{event}</b>.",
   },
   friends: {
     incoming: "New requests",
@@ -268,7 +277,8 @@ const en: Same<typeof nl> = {
     resolve: "Resolved",
     cancelled: "This party has been cancelled.",
     cancelEvent: "Cancel party",
-    cancelEventConfirm: "Cancel {title}? Everyone who is going or has a ticket will be notified.",
+    cancelEventConfirm:
+      "Cancel {title}? Everyone who is going, has a ticket or is on the waiting list will be notified.",
     deleteOrganisation: "Delete organisation",
     deleteOrganisationConfirm: "Permanently delete {name}, with all its parties, tickets and photos?",
     deleteUser: "Delete account",
@@ -360,7 +370,7 @@ const en: Same<typeof nl> = {
     cancelled: "This party has been cancelled. Visitors can see that on the page of the party.",
     cancel: "Cancel party",
     cancelConfirm:
-      "Do you want to cancel this party? Everyone who is going or has a ticket will be notified. You cannot undo this.",
+      "Do you want to cancel this party? Everyone who is going, has a ticket or is on the waiting list will be notified. You cannot undo this.",
     deleteDraft: "Delete draft",
     deleteDraftConfirm: "Do you want to delete this draft? You cannot undo this.",
     title: "Title",
@@ -388,6 +398,7 @@ const en: Same<typeof nl> = {
     title: "Tickets",
     types: "Ticket types",
     taken: "{taken, number} of {capacity, number} taken, at most {most, number} per person",
+    waiting: "{count, plural, one {# person} other {# people}} on the waiting list",
     edit: "Edit",
     addType: "Add ticket type",
     guests: "Guest list",
@@ -516,6 +527,7 @@ const en: Same<typeof nl> = {
     claimSoldOut: "These tickets have just sold out.",
     claimTooMany: "There are not that many tickets left. Still available: {left, number}.",
     claimMaximum: "You can get at most {most, number} of these tickets. You already have {mine, number}.",
+    notSoldOut: "Tickets are available right now, so there is no waiting list.",
     cannotGiveBack: "You can no longer give this ticket back.",
     userNotFound: "We cannot find anyone with this username.",
     tooManySearches: "You have just searched a lot. Try again later.",
@@ -548,6 +560,11 @@ const en: Same<typeof nl> = {
     cancelledSubject: "Cancelled: {title}",
     cancelledBody:
       "Hi,\n\n{title} by {organisation} on {date} has been cancelled. Your ticket is no longer valid.\n\n{url}",
+    cancelledWaitingBody:
+      "Hi,\n\n{title} by {organisation} on {date} has been cancelled. You were on the waiting list, which no longer applies.\n\n{url}",
+    waitingListSubject: "You have a ticket for {title}",
+    waitingListBody:
+      "Hi {name},\n\nA place became free for {title} and it was your turn on the waiting list. Your ticket is ready:\n{url}\n\nShow the QR code at the entrance. Can't make it? Then give your ticket back through the same link, so that someone else can go.",
     invitationSubject: "Invitation from {organisation}",
     invitationBody:
       "Hi,\n\n{organisation} has invited you to Fuivenzoeker with the role of {role}. View the invitation using this link:\n{url}\n\nThe link is valid for 7 days. Don't know this organisation? Then you do not have to do anything.",
