@@ -26,6 +26,10 @@ Kies **Zet me op de wachtlijst**. Ben je aan de beurt als er een plaats vrijkomt
 
 Open het ticket en kies **Ticket teruggeven**. Je plaats gaat naar wie eerst op de wachtlijst staat, of komt vrij voor iemand anders.
 
+## De dag ervoor
+
+Vanaf 10 uur krijg je een herinnering: een melding, en met een ticket ook een mail. Verandert de datum of de plaats, dan hoor je dat op dezelfde manier.
+
 ## De fuif is geannuleerd
 
 Je krijgt een melding en een mail. Je hoeft niets te doen.

@@ -256,6 +256,7 @@ export async function exportUser(userId: string) {
         from: other.username,
         event: event.title,
         organisation: organisation.name,
+        changes: notification.changes,
         readAt: notification.readAt,
         createdAt: notification.createdAt,
       })

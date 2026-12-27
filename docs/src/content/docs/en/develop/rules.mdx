@@ -26,6 +26,7 @@ import LimitTable from "../../../../components/LimitTable.astro";
 
 - **Mail goes out after the answer, once.** A failure is only logged.
 - **Write a notification in the transaction it is about.** Its text is made when someone reads it, in their language.
+- **No cron job.** `src/lib/event-news.ts` looks every minute for changes to announce and reminders to send. Each instance does that, so claim the work in the transaction that writes the notifications.
 - **Blocking removes notifications between two people.** Think of that when you add a type.
 
 ## Limits

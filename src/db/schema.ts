@@ -3,8 +3,10 @@ import {
   bigint,
   boolean,
   check,
+  date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -14,6 +16,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { defaultLocale, locales } from "../i18n/locales.ts";
+import type { EventChange, StoredDetails } from "../lib/event-changes.ts";
 
 const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
 const updatedAt = timestamp({ withTimezone: true })
@@ -208,6 +211,9 @@ export const event = pgTable(
     city: text().notNull(),
     province: province().notNull(),
     minimumAge: integer(),
+    knownDetails: jsonb().$type<StoredDetails>(), // what visitors were last told, only while a change waits
+    announceAt: timestamp({ withTimezone: true }), // when they hear about that change
+    remindedFor: date(), // the Belgian day of the party that visitors were reminded of
     createdAt,
     updatedAt,
   },
@@ -307,6 +313,8 @@ export const notificationType = pgEnum("notification_type", [
   "organisation_approved",
   "waiting_list_ticket",
   "event_published",
+  "event_changed",
+  "event_reminder",
 ]);
 
 export const notification = pgTable(
@@ -320,6 +328,7 @@ export const notification = pgTable(
     actorId: text().references(() => user.id, cascade),
     eventId: uuid().references(() => event.id, cascade),
     organisationId: uuid().references(() => organisation.id, cascade),
+    changes: jsonb().$type<EventChange[]>(), // only for event_changed
     readAt: timestamp({ withTimezone: true }),
     createdAt,
   },

@@ -51,6 +51,7 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
 /** What each counted action is; the numbers come from the code. */
 export const limitNames: Record<string, string> = {
   "cancel-event": "Cancelling parties",
+  "change-event": "Changing the time or place of one published party, whoever does it",
   claim: "Taking tickets (attempts, not tickets)",
   "create-event": "Creating parties",
   "create-organisation": "Creating organisations",

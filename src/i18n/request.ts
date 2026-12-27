@@ -1,11 +1,8 @@
 import { headers } from "next/headers";
 import { locale as routeLocale } from "next/root-params";
 import { getRequestConfig } from "next-intl/server";
-import en from "@/messages/en";
-import nl from "@/messages/nl";
 import { defaultLocale, isLocale, LOCALE_HEADER } from "./locales";
-
-const messages = { nl, en: en as unknown as typeof nl };
+import { messages } from "./messages";
 
 function currentLocale() {
   try {

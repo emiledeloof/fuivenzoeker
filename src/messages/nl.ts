@@ -200,9 +200,18 @@ const nl = {
     friend_accepted: "<b>{name}</b> is nu je vriend.",
     event_invite: "<b>{name}</b> nodigt je uit voor <b>{event}</b>",
     event_cancelled: "<b>{event}</b> is geannuleerd.",
+    event_changed: "<b>{event}</b> is gewijzigd.",
+    event_reminder: "Vergeet niet: <b>{event}</b> begint {date}.",
     organisation_approved: "<b>{organisation}</b> is goedgekeurd. Jullie kunnen nu fuiven publiceren.",
     waiting_list_ticket: "Er kwam een plaats vrij: je hebt een ticket voor <b>{event}</b>.",
     event_published: "<b>{organisation}</b> heeft een nieuwe fuif: <b>{event}</b>",
+  },
+  eventChange: {
+    startsAt: "Begin: {to} (eerst {from})",
+    endsAt: "Einde: {to} (eerst {from})",
+    venue: "Zaal: {to} (eerst {from})",
+    address: "Adres: {to} (eerst {from})",
+    city: "Gemeente: {to} (eerst {from})",
   },
   friends: {
     incoming: "Nieuwe verzoeken",
@@ -399,6 +408,8 @@ const nl = {
     publishLater: "Publiceren kan zodra een moderator jullie organisatie heeft goedgekeurd.",
     published: "De fuif is gepubliceerd.",
     saved: "De fuif is opgeslagen.",
+    savedChange:
+      "De fuif is opgeslagen. Wie komt, een ticket heeft of op de wachtlijst staat, hoort binnen enkele minuten wat er verandert.",
   },
   manageTickets: {
     title: "Tickets",
@@ -505,6 +516,7 @@ const nl = {
     eventPast: "Deze fuif is al voorbij. Pas de datum aan om ze te publiceren.",
     eventToPast: "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
     eventLocked: "Deze fuif is geannuleerd en kan niet meer aangepast worden.",
+    tooManyChanges: "De datum of plaats van deze fuif is vandaag al vaak gewijzigd. Probeer het morgen opnieuw.",
     tooManyCancelled: "Je hebt net al veel fuiven geannuleerd. Probeer het later opnieuw.",
     cannotCancel: "Enkel een gepubliceerde fuif die nog niet voorbij is, kan je annuleren.",
     cannotDeleteEvent: "Enkel een concept zonder tickets kan je verwijderen.",
@@ -574,6 +586,14 @@ const nl = {
     waitingListSubject: "Je hebt een ticket voor {title}",
     waitingListBody:
       "Dag {name},\n\nEr kwam een plaats vrij voor {title} en jij was aan de beurt op de wachtlijst. Je ticket staat klaar:\n{url}\n\nToon de QR-code aan de ingang. Kan je niet komen? Geef je ticket dan terug via dezelfde link, zodat iemand anders kan gaan.",
+    changedSubject: "Gewijzigd: {title}",
+    changedBody:
+      "Dag,\n\nEr is iets gewijzigd aan {title}:\n\n{changes}\n\nJe ticket blijft geldig. Kan je niet meer komen? Geef je ticket dan terug via deze link:\n{url}",
+    changedWaitingBody:
+      "Dag,\n\nEr is iets gewijzigd aan {title}:\n\n{changes}\n\nJe staat nog op de wachtlijst. Wil je niet meer, ga er dan af via deze link:\n{url}",
+    reminderSubject: "Vergeet niet: {title}",
+    reminderBody:
+      "Dag,\n\n{title} begint {date}.\nPlaats: {venue}, {address}, {city}\n\nToon de QR-code van je ticket aan de ingang:\n{url}\n\nKan je niet komen? Geef je ticket dan terug via dezelfde link.",
     invitationSubject: "Uitnodiging van {organisation}",
     invitationBody:
       "Dag,\n\n{organisation} nodigt je op Fuivenzoeker uit als {role}. Bekijk de uitnodiging via deze link:\n{url}\n\nDe link blijft 7 dagen geldig. Ken je deze organisatie niet? Dan hoef je niets te doen.",

@@ -64,6 +64,13 @@
       "when": 1798385915825,
       "tag": "0008_red_blue_blade",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798386349197,
+      "tag": "0009_wakeful_mandarin",
+      "breakpoints": true
     }
   ]
 }
