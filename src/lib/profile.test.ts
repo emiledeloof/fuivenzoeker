@@ -10,9 +10,10 @@ test("a private profile gives strangers only the username", () => {
   assert.deepEqual(visibleProfile(profile, "2"), hidden);
 });
 
-test("the owner, and everyone for a public profile, sees all of it", () => {
+test("the owner, friends, and everyone for a public profile, see all of it", () => {
   const shown = { username: "lotte", name: "Lotte", image: "x.webp", isPrivate: false };
   assert.deepEqual(visibleProfile(profile, "1"), shown);
+  assert.deepEqual(visibleProfile(profile, "2", true), shown);
   assert.deepEqual(visibleProfile({ ...profile, isPublic: true }, undefined), shown);
 });
 
