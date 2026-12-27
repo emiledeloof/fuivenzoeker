@@ -10,6 +10,7 @@ import { db } from "@/db";
 import { event, ticket } from "@/db/schema";
 import { localeRedirect } from "@/i18n/redirect";
 import { cancelEvent } from "@/lib/events";
+import { notifyFollowers } from "@/lib/followers";
 import { withinLimit } from "@/lib/rate-limit";
 import { deleteUpload, savePoster } from "@/lib/uploads";
 import { parseEvent, slugify } from "@/lib/validation";
@@ -30,16 +31,20 @@ export async function createEvent(slug: string, form: FormData): Promise<ActionS
   const { image: poster, error: imageError } = await saveImage(form.get("poster"), savePoster, user.id);
   if (imageError) return { error: t(imageError) };
 
-  const [created] = await db
-    .insert(event)
-    .values({
-      ...values,
-      poster,
-      organisationId: organisation.id,
-      slug: `${slugify(values.title) || "fuif"}-${randomBytes(4).toString("hex")}`,
-      status: publish ? "published" : "draft",
-    })
-    .returning();
+  const created = await db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(event)
+      .values({
+        ...values,
+        poster,
+        organisationId: organisation.id,
+        slug: `${slugify(values.title) || "fuif"}-${randomBytes(4).toString("hex")}`,
+        status: publish ? "published" : "draft",
+      })
+      .returning();
+    if (publish) await notifyFollowers(tx, created.id);
+    return created;
+  });
   return localeRedirect(`/organisaties/${organisation.slug}/beheer/fuiven/${created.id}`);
 }
 
@@ -55,14 +60,23 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
   if (current.status === "published" && current.endsAt > new Date() && values.endsAt <= new Date()) {
     return { error: t("eventToPast") };
   }
+  if (publish && current.status === "draft" && !(await withinLimit(`publish-event:${user.id}`, 20, 3600))) {
+    return { error: t("tooManyPublished") };
+  }
   const { image: poster, error: imageError } = await saveImage(form.get("poster"), savePoster, user.id);
   if (imageError) return { error: t(imageError) };
 
-  const [updated] = await db
-    .update(event)
-    .set({ ...values, poster, status: publish ? "published" : undefined }) // undefined keeps the current value
-    .where(and(eq(event.id, id), ne(event.status, "cancelled")))
-    .returning();
+  const updated = await db.transaction(async (tx) => {
+    // Locked, so that of two editors who publish at the same moment only the first tells the followers.
+    const [before] = await tx.select({ status: event.status }).from(event).where(eq(event.id, id)).for("no key update");
+    const [updated] = await tx
+      .update(event)
+      .set({ ...values, poster, status: publish ? "published" : undefined }) // undefined keeps the current value
+      .where(and(eq(event.id, id), ne(event.status, "cancelled")))
+      .returning();
+    if (publish && updated && before.status === "draft") await notifyFollowers(tx, id);
+    return updated;
+  });
   refresh();
   if (!updated) {
     if (poster) await deleteUpload(poster);
