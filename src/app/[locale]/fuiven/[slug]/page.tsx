@@ -1,35 +1,16 @@
-import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { cache, Suspense } from "react";
+import { Suspense } from "react";
 import { EventSocial } from "@/components/event-social";
 import { EventTickets } from "@/components/event-tickets";
 import { Link } from "@/components/link";
 import { ReportButton } from "@/components/report-button";
-import { db } from "@/db";
-import { event, organisation } from "@/db/schema";
 import { languageTags, localePath } from "@/i18n/locales";
-import { getSession } from "@/lib/auth";
+import { googleCalendarLink } from "@/lib/calendar";
 import { formatDate, formatDateTime, formatTime } from "@/lib/dates";
-import { getRole } from "@/lib/organisations";
+import { findEvent } from "./find-event";
 import { ShareButton } from "./share-button";
-
-/** The event with its organisation, or null when it does not exist for this visitor. */
-const findEvent = cache(async (slug: string) => {
-  // Postgres refuses text with a NUL character.
-  if (slug.includes("\0")) return null;
-  const [found] = await db
-    .select({ event, organisation })
-    .from(event)
-    .innerJoin(organisation, eq(organisation.id, event.organisationId))
-    .where(eq(event.slug, slug));
-  if (found?.event.status === "draft") {
-    const session = await getSession();
-    if (!session || !(await getRole(found.organisation.id, session.user.id))) return null;
-  }
-  return found ?? null;
-});
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/fuiven/[slug]">): Promise<Metadata> {
   const [found, locale, t] = await Promise.all([
@@ -77,12 +58,18 @@ export default async function EventPage({ params }: PageProps<"/[locale]/fuiven/
   ]);
   if (!found) notFound();
 
-  const { id, title, status, description, poster, startsAt, endsAt, venue, address, city, province, minimumAge } =
+  const { id, slug, title, status, description, poster, startsAt, endsAt, venue, address, city, province, minimumAge } =
     found.event;
-  const notice =
-    status === "draft" ? t("draft") : status === "cancelled" ? t("cancelled") : endsAt <= new Date() ? t("over") : null;
+  const over = endsAt <= new Date();
+  const notice = status === "draft" ? t("draft") : status === "cancelled" ? t("cancelled") : over ? t("over") : null;
   // A night out ends the next morning; only a longer event needs its end date spelled out.
   const spansDays = endsAt.getTime() - startsAt.getTime() > 24 * 3_600_000;
+  const page = localePath(locale, `/fuiven/${slug}`);
+  const googleCalendar = googleCalendarLink({
+    ...found.event,
+    organiser: t("organisedBy", { organisation: found.organisation.name }),
+    url: process.env.BETTER_AUTH_URL + page,
+  });
   const map = `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${venue}, ${address}, ${city}` })}`;
 
   return (
@@ -155,6 +142,29 @@ export default async function EventPage({ params }: PageProps<"/[locale]/fuiven/
             </div>
           )}
         </dl>
+
+        {status === "published" && !over && (
+          <details>
+            <summary className="link flex min-h-11 w-fit cursor-pointer items-center">{t("addToCalendar")}</summary>
+            <ul>
+              <li>
+                <a
+                  href={googleCalendar}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link flex min-h-11 w-fit items-center"
+                >
+                  {t("googleCalendar")}
+                </a>
+              </li>
+              <li>
+                <a href={`${page}/agenda.ics`} className="link flex min-h-11 w-fit items-center">
+                  {t("otherCalendar")}
+                </a>
+              </li>
+            </ul>
+          </details>
+        )}
 
         <Suspense>
           <EventTickets eventId={id} />
