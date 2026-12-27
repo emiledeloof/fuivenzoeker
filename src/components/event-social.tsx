@@ -82,5 +82,5 @@ export async function EventSocial({ eventId }: { eventId: string }) {
   );
 }
 
-const toggle =
+export const toggle =
   "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border-2 border-ink bg-white px-5 font-bold aria-pressed:bg-ink aria-pressed:text-paper disabled:cursor-wait disabled:opacity-60";

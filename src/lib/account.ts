@@ -8,6 +8,7 @@ import {
   event,
   eventInvite,
   eventLike,
+  follower,
   friendship,
   member,
   memberInvitation,
@@ -142,6 +143,11 @@ export async function exportUser(userId: string) {
       .from(member)
       .innerJoin(organisation, eq(organisation.id, member.organisationId))
       .where(eq(member.userId, userId)),
+    organisationsFollowed: await db
+      .select({ organisation: organisation.name, createdAt: follower.createdAt })
+      .from(follower)
+      .innerJoin(organisation, eq(organisation.id, follower.organisationId))
+      .where(eq(follower.userId, userId)),
     organisationsCreated: await db
       .select({
         organisation: organisation.name,
