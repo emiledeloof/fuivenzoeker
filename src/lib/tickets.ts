@@ -1,4 +1,5 @@
 import { and, asc, count, eq, exists, gt, isNull, sql, type SQL } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { event, organisation, ticket, ticketType, user } from "@/db/schema";
 import { getRole } from "./organisations";
@@ -43,10 +44,11 @@ async function lockType(tx: Transaction, where: SQL | undefined) {
 const taken = (typeId: string) => and(eq(ticket.ticketTypeId, typeId), isNull(ticket.cancelledAt));
 
 /** Returns the title of the event, or the reason why it failed. */
-export function claimTickets(typeId: string, userId: string, amount: number) {
+export async function claimTickets(typeId: string, userId: string, amount: number) {
+  const t = await getTranslations("errors");
   return db.transaction(async (tx): Promise<{ title: string } | { error: string }> => {
     const type = await lockType(tx, eq(ticketType.id, typeId));
-    if (!type) return { error: "Dit ticket bestaat niet meer." };
+    if (!type) return { error: t("ticketGone") };
 
     const now = new Date();
     // Locked, so that cancelEvent waits for this claim and tells its owner too, or this claim sees the cancellation.
@@ -55,19 +57,19 @@ export function claimTickets(typeId: string, userId: string, amount: number) {
       .from(event)
       .where(and(eq(event.id, type.eventId), eq(event.status, "published"), gt(event.endsAt, now)))
       .for("share");
-    if (!fuif) return { error: "Voor deze fuif kan je geen tickets meer nemen." };
+    if (!fuif) return { error: t("claimClosed") };
 
     const all = await tx.$count(ticket, taken(typeId));
     const state = saleState(type, all, now);
-    if (state === "ended") return { error: "Je kan deze tickets niet meer nemen." };
-    if (state === "not_started") return { error: "Je kan deze tickets nog niet nemen." };
-    if (state === "sold_out") return { error: "Deze tickets zijn net uitverkocht." };
+    if (state === "ended") return { error: t("claimEnded") };
+    if (state === "not_started") return { error: t("claimNotStarted") };
+    if (state === "sold_out") return { error: t("claimSoldOut") };
     if (all + amount > type.capacity) {
-      return { error: `Zoveel tickets zijn er niet meer. Nog beschikbaar: ${type.capacity - all}.` };
+      return { error: t("claimTooMany", { left: type.capacity - all }) };
     }
     const mine = await tx.$count(ticket, and(taken(typeId), eq(ticket.userId, userId)));
     if (mine + amount > type.maxPerUser) {
-      return { error: `Je kan maximaal ${type.maxPerUser} van deze tickets nemen. Je hebt er al ${mine}.` };
+      return { error: t("claimMaximum", { most: type.maxPerUser, mine }) };
     }
 
     await tx
@@ -83,24 +85,26 @@ type TypeValues = Pick<
 >;
 
 /** Returns the reason why it failed, if it did. */
-export function updateTicketType(eventId: string, typeId: string, values: TypeValues) {
+export async function updateTicketType(eventId: string, typeId: string, values: TypeValues) {
+  const t = await getTranslations("errors");
   return db.transaction(async (tx) => {
     const type = await lockType(tx, and(eq(ticketType.id, typeId), eq(ticketType.eventId, eventId)));
-    if (!type) return "Dit tickettype bestaat niet meer.";
+    if (!type) return t("typeGone");
     const all = await tx.$count(ticket, taken(typeId));
-    if (values.capacity < all) return `Het aantal kan niet lager dan wat al genomen is: ${all}.`;
+    if (values.capacity < all) return t("capacityTooLow", { taken: all });
     await tx.update(ticketType).set(values).where(eq(ticketType.id, typeId));
   });
 }
 
 /** Returns the reason why it failed, if it did. */
-export function deleteTicketType(eventId: string, typeId: string) {
+export async function deleteTicketType(eventId: string, typeId: string) {
+  const t = await getTranslations("errors");
   return db.transaction(async (tx) => {
     const type = await lockType(tx, and(eq(ticketType.id, typeId), eq(ticketType.eventId, eventId)));
     if (!type) return;
     // Tickets that were given back count too: they still refer to the type.
     if (await tx.$count(ticket, eq(ticket.ticketTypeId, typeId))) {
-      return "Er zijn al tickets genomen van dit type, dus je kan het niet verwijderen.";
+      return t("typeInUse");
     }
     await tx.delete(ticketType).where(eq(ticketType.id, typeId));
   });

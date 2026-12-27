@@ -13,6 +13,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { defaultLocale, locales } from "../i18n/locales.ts";
 
 const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
 const updatedAt = timestamp({ withTimezone: true })
@@ -31,6 +32,7 @@ export const user = pgTable("user", {
   displayUsername: text(),
   isPublic: boolean().notNull().default(false),
   isModerator: boolean().notNull().default(false), // set by hand in the database
+  locale: text({ enum: locales }).notNull().default(defaultLocale), // of the mails we send
   createdAt,
   updatedAt,
 });

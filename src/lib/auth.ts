@@ -1,16 +1,27 @@
 import { betterAuth } from "better-auth";
-import { and, eq } from "drizzle-orm";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { username } from "better-auth/plugins";
+import { and, eq, ne } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { defaultLocale, isLocale, LOCALE_COOKIE, localePath, locales, type Locale } from "@/i18n/locales";
+import { localeRedirect } from "@/i18n/redirect";
 import { mailInBackground } from "./mail";
 import { parseName } from "./profile";
 import { parseText } from "./validation";
+
+// No name in these two mails: whoever filled in the address may not be its owner.
+const mailLink = (kind: "verify" | "reset", email: string, locale: Locale, url: string) =>
+  mailInBackground(kind, email, async () => {
+    const t = await getTranslations({ locale, namespace: "mail" });
+    return { subject: t(`${kind}Subject`), text: t(`${kind}Body`, { url }) };
+  });
+
+const localeOf = (user: object) => ("locale" in user && isLocale(user.locale) ? user.locale : defaultLocale);
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
@@ -21,20 +32,14 @@ export const auth = betterAuth({
     additionalFields: {
       isPublic: { type: "boolean", defaultValue: false, input: false },
       isModerator: { type: "boolean", defaultValue: false, input: false },
+      locale: { type: [...locales], defaultValue: defaultLocale },
     },
   },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
-    // No name in these two mails: whoever filled in the address may not be its owner.
-    sendResetPassword: async ({ user, url }) =>
-      mailInBackground(
-        "password-reset",
-        user.email,
-        "Kies een nieuw wachtwoord",
-        `Dag,\n\nKies een nieuw wachtwoord via deze link:\n${url}\n\nHeb je dit niet gevraagd? Dan hoef je niets te doen.`,
-      ),
+    sendResetPassword: async ({ user, url }) => mailLink("reset", user.email, localeOf(user), url),
   },
   emailVerification: {
     sendOnSignUp: true,
@@ -43,13 +48,8 @@ export const auth = betterAuth({
     autoSignInAfterVerification: false,
     sendVerificationEmail: async ({ user, url }) => {
       const link = new URL(url);
-      link.searchParams.set("callbackURL", "/aanmelden?bevestigd=1");
-      mailInBackground(
-        "confirmation",
-        user.email,
-        "Bevestig je e-mailadres",
-        `Dag,\n\nBevestig je e-mailadres via deze link:\n${link}\n\nHeb je geen account gemaakt op Fuivenzoeker? Dan hoef je niets te doen.`,
-      );
+      link.searchParams.set("callbackURL", localePath(localeOf(user), "/aanmelden?bevestigd=1"));
+      mailLink("verify", user.email, localeOf(user), link.href);
     },
   },
   hooks: {
@@ -74,11 +74,24 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // The sign-up endpoint is public: it accepts any image URL and an absent username.
+        // The sign-up endpoint is public: it accepts any image URL and language, and an absent username.
         before: async (user) => {
           const name = parseName(user.name);
           if (!name || !user.username) throw new APIError("BAD_REQUEST", { code: "INVALID_PROFILE" });
-          return { data: { ...user, name, image: null } };
+          const locale = isLocale(user.locale) ? user.locale : defaultLocale;
+          return { data: { ...user, name, image: null, locale } };
+        },
+      },
+    },
+    session: {
+      create: {
+        // A language chosen before signing in counts for the mails too.
+        after: async (session, context) => {
+          if (context?.path !== "/sign-in/email") return;
+          const locale = context.getCookie(LOCALE_COOKIE);
+          if (!isLocale(locale)) return;
+          const { user } = schema;
+          await db.update(user).set({ locale }).where(and(eq(user.id, session.userId), ne(user.locale, locale)));
         },
       },
     },
@@ -91,6 +104,6 @@ export const getSession = cache(async () => auth.api.getSession({ headers: await
 /** The signed-in user; everyone else is sent to the login page. */
 export async function requireUser() {
   const session = await getSession();
-  if (!session) redirect("/aanmelden");
+  if (!session) return localeRedirect("/aanmelden");
   return session.user;
 }

@@ -1,9 +1,10 @@
 import { and, eq } from "drizzle-orm";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { attendance, event, eventInvite, eventLike } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { getFriends } from "@/lib/friends";
+import { Link } from "./link";
 import { ActionButton } from "./action-button";
 import { Avatar } from "./avatar";
 import { setGoing, setLike } from "./event-social-actions";
@@ -28,6 +29,7 @@ export async function EventSocial({ eventId }: { eventId: string }) {
           .where(and(eq(eventInvite.eventId, eventId), eq(eventInvite.senderId, userId)))
       : [],
   ]);
+  const t = await getTranslations("social");
   const going = new Set(attendees.map((a) => a.userId));
   const invited = new Set(invites.map((i) => i.id));
   const friendsGoing = friends.filter((f) => going.has(f.id));
@@ -35,29 +37,27 @@ export async function EventSocial({ eventId }: { eventId: string }) {
   const isGoing = userId !== undefined && going.has(userId);
 
   return (
-    <section aria-label="Interesse" className="space-y-4">
-      <p>
-        {likes.length} {likes.length === 1 ? "like" : "likes"} · {going.size} {going.size === 1 ? "aanwezige" : "aanwezigen"}
-      </p>
+    <section aria-label={t("label")} className="space-y-4">
+      <p>{t("counts", { likes: likes.length, going: going.size })}</p>
       {userId ? (
         <div className="flex flex-wrap gap-3">
           <ActionButton action={setLike.bind(null, eventId, !liked)} aria-pressed={liked} className={toggle}>
-            <span aria-hidden>{liked ? "♥" : "♡"}</span> Leuk
+            <span aria-hidden>{liked ? "♥" : "♡"}</span> {t("like")}
           </ActionButton>
           {isOpen && (
             <ActionButton action={setGoing.bind(null, eventId, !isGoing)} aria-pressed={isGoing} className={toggle}>
-              {isGoing && <span aria-hidden>✓</span>} Ik ga
+              {isGoing && <span aria-hidden>✓</span>} {t("going")}
             </ActionButton>
           )}
         </div>
       ) : (
         <Link href="/aanmelden" className="link inline-flex min-h-11 items-center">
-          Meld je aan om te reageren
+          {t("signIn")}
         </Link>
       )}
       {friendsGoing.length > 0 && (
         <div className="space-y-2">
-          <h2 className="text-xl font-extrabold">Vrienden die gaan</h2>
+          <h2 className="text-xl font-extrabold">{t("friendsGoing")}</h2>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {friendsGoing.map((f) => (
               <li key={f.id}>

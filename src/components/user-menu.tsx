@@ -1,19 +1,21 @@
 import { isNull } from "drizzle-orm";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { organisation, report } from "@/db/schema";
 import { getSession } from "@/lib/auth";
+import { Link } from "./link";
 import { Avatar } from "./avatar";
 import { NotificationBell } from "./notification-bell";
 
 async function ModerationLink() {
-  const [waiting, reports] = await Promise.all([
+  const [t, waiting, reports] = await Promise.all([
+    getTranslations("site"),
     db.$count(organisation, isNull(organisation.approvedAt)),
     db.$count(report, isNull(report.resolvedAt)),
   ]);
   return (
     <Link href="/moderatie" className="link flex min-h-11 items-center whitespace-nowrap max-sm:text-sm">
-      Moderatie{waiting + reports > 0 && ` (${waiting + reports})`}
+      {t("moderation", { count: waiting + reports })}
     </Link>
   );
 }
@@ -23,7 +25,7 @@ export async function UserMenu() {
   if (!session) {
     return (
       <Link href="/aanmelden" className="link flex min-h-11 items-center">
-        Aanmelden
+        {(await getTranslations("site"))("signIn")}
       </Link>
     );
   }

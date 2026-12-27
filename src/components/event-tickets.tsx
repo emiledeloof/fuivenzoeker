@@ -1,13 +1,14 @@
 import { and, eq, gt } from "drizzle-orm";
+import { getLocale, getTranslations } from "next-intl/server";
 import { io } from "next/cache";
-import Link from "next/link";
-import { ClaimForm } from "@/app/tickets/claim-form";
+import { ClaimForm } from "@/app/[locale]/tickets/claim-form";
 import { db } from "@/db";
 import { event } from "@/db/schema";
 import { getSession } from "@/lib/auth";
-import { formatShortDate, formatTime } from "@/lib/dates";
+import { formatShortDateTime } from "@/lib/dates";
 import { saleState } from "@/lib/ticket-rules";
 import { getTicketTypes } from "@/lib/tickets";
+import { Link } from "./link";
 
 export async function EventTickets({ eventId }: { eventId: string }) {
   const session = await getSession();
@@ -21,9 +22,10 @@ export async function EventTickets({ eventId }: { eventId: string }) {
   ]);
   if (!fuif || types.length === 0) return null;
 
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("claim")]);
   return (
     <section className="space-y-4">
-      <h2 className="text-2xl font-extrabold">Tickets</h2>
+      <h2 className="text-2xl font-extrabold">{t("title")}</h2>
       <ul className="divide-y-2 divide-ink rounded-lg border-2 border-ink bg-white">
         {types.map(({ type, taken, mine }) => {
           const state = saleState(type, taken, now);
@@ -34,33 +36,36 @@ export async function EventTickets({ eventId }: { eventId: string }) {
               <div>
                 <h3 className="text-lg font-bold break-words">{type.name}</h3>
                 <p>
-                  {state === "ended" && "Niet meer beschikbaar"}
+                  {state === "ended" && t("ended")}
                   {state === "not_started" &&
-                    `Beschikbaar vanaf ${formatShortDate(type.salesStartAt!)} om ${formatTime(type.salesStartAt!)}`}
-                  {state === "sold_out" && "Uitverkocht"}
-                  {state === "open" && `Nog ${left} beschikbaar`}
+                    t("notStarted", { date: formatShortDateTime(type.salesStartAt!, locale) })}
+                  {state === "sold_out" && t("soldOut")}
+                  {state === "open" && t("left", { left })}
                 </p>
                 {mine > 0 && (
                   <p>
-                    Je hebt er {mine}.{" "}
+                    {t("mine", { count: mine })}{" "}
                     <Link href="/tickets" className="link inline-flex min-h-11 items-center">
-                      Bekijk je tickets
+                      {t("view")}
                     </Link>
                   </p>
                 )}
               </div>
               {state === "open" && session && most > 0 && <ClaimForm typeId={type.id} name={type.name} most={most} />}
-              {state === "open" && session && most <= 0 && <p>Je hebt het maximum per persoon.</p>}
+              {state === "open" && session && most <= 0 && <p>{t("maximum")}</p>}
             </li>
           );
         })}
       </ul>
       {!session && (
         <p>
-          <Link href="/aanmelden" className="link inline-flex min-h-11 items-center">
-            Meld je aan
-          </Link>{" "}
-          om tickets te nemen.
+          {t.rich("signIn", {
+            link: (text) => (
+              <Link href="/aanmelden" className="link inline-flex min-h-11 items-center">
+                {text}
+              </Link>
+            ),
+          })}
         </p>
       )}
     </section>

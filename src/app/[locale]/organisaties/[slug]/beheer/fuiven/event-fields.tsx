@@ -1,0 +1,97 @@
+import type { InferSelectModel } from "drizzle-orm";
+import { useTranslations } from "next-intl";
+import { Field } from "@/components/form";
+import { province, type event as eventTable } from "@/db/schema";
+import { toLocalInput } from "@/lib/dates";
+
+export function EventFields({ event }: { event?: InferSelectModel<typeof eventTable> }) {
+  const t = useTranslations("eventForm");
+  const provinces = useTranslations("provinces");
+  return (
+    <>
+      <Field label={t("title")} name="title" defaultValue={event?.title} maxLength={120} required />
+      <label className="block space-y-1">
+        <span className="font-semibold">{t("description")}</span>
+        <textarea
+          name="description"
+          defaultValue={event?.description}
+          maxLength={5000}
+          rows={8}
+          className="input py-2"
+        />
+      </label>
+      {event?.poster && (
+        // Already resized on upload, so next/image has nothing to add.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/uploads/${event.poster}`} alt={t("currentPoster")} className="max-h-64 rounded-lg border-2 border-ink" />
+      )}
+      <Field
+        label={event?.poster ? t("newPoster") : t("poster")}
+        name="poster"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="min-h-11 w-full text-sm"
+      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field
+          label={t("start")}
+          name="startsAt"
+          type="datetime-local"
+          defaultValue={event && toLocalInput(event.startsAt)}
+          required
+        />
+        <Field
+          label={t("end")}
+          name="endsAt"
+          type="datetime-local"
+          defaultValue={event && toLocalInput(event.endsAt)}
+          required
+        />
+      </div>
+      <Field label={t("venue")} name="venue" defaultValue={event?.venue} maxLength={120} required />
+      <Field label={t("address")} name="address" defaultValue={event?.address} maxLength={200} required />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label={t("city")} name="city" defaultValue={event?.city} maxLength={80} required />
+        <label className="block space-y-1">
+          <span className="font-semibold">{t("province")}</span>
+          <select name="province" defaultValue={event?.province ?? ""} required className="input">
+            <option value="" disabled>
+              {t("chooseProvince")}
+            </option>
+            {province.enumValues.map((value) => (
+              <option key={value} value={value}>
+                {provinces(value)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <Field
+        label={t("minimumAge")}
+        name="minimumAge"
+        type="number"
+        min={1}
+        max={99}
+        defaultValue={event?.minimumAge ?? undefined}
+        hint={t("minimumAgeHint")}
+      />
+    </>
+  );
+}
+
+/** Saving comes first in the DOM, so Enter in a field never publishes. */
+export function DraftButtons({ approved }: { approved: boolean }) {
+  const t = useTranslations("eventForm");
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <button className="button">{t("saveDraft")}</button>
+      {approved ? (
+        <button name="publish" value="yes" className="link min-h-12 cursor-pointer">
+          {t("publish")}
+        </button>
+      ) : (
+        <p>{t("publishLater")}</p>
+      )}
+    </div>
+  );
+}

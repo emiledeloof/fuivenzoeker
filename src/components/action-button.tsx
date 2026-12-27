@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, type ComponentProps } from "react";
 import { Message } from "./form";
@@ -13,12 +14,13 @@ type Props = Pick<ComponentProps<"button">, "children" | "className" | "aria-lab
 
 /** A button for one server action, disabled while it runs. */
 export function ActionButton({ action, confirm, className = "button", ...button }: Props) {
+  const t = useTranslations("site");
   const [error, run, pending] = useActionState(async () => {
     try {
       return await action();
     } catch (error) {
       unstable_rethrow(error);
-      return "Er ging iets mis. Probeer het opnieuw.";
+      return t("failed");
     }
   }, undefined);
 
