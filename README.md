@@ -33,7 +33,8 @@ What the infrastructure has to provide:
 - A Postgres database and an SMTP server
 - A persistent volume on `/data/uploads`, writable by uid 1000
 - A reverse proxy that terminates HTTPS, passes the `Host` header, **overwrites** `X-Forwarded-For`
-  with the client address (login rate limiting relies on it) and accepts request bodies up to 10 MB
+  with the client address and accepts request bodies up to 10 MB. The header must hold exactly one address,
+  without a port: with a list of addresses, or without the header, all visitors share one login rate limit
 - Health checks: `GET /api/health` for readiness (503 while the database is unreachable) and
   `GET /api/health/live` for liveness (leaves the database out, so an outage there restarts nothing).
   The app only answers once the migrations are done, so give it a startup probe or a generous first delay
