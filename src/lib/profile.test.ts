@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseName, visibleProfile } from "./profile.ts";
 
-const profile = { id: "1", name: "Lotte", username: "lotte", image: "x.webp", isPublic: false };
+const profile = { id: "1", name: "Lotte", username: "lotte", image: "x.webp", isPublic: false, bannedAt: null };
 
 test("a private profile gives strangers only the username", () => {
   const hidden = { username: "lotte", name: null, image: null, isPrivate: true };
@@ -15,6 +15,11 @@ test("the owner, friends, and everyone for a public profile, see all of it", () 
   assert.deepEqual(visibleProfile(profile, "1"), shown);
   assert.deepEqual(visibleProfile(profile, "2", true), shown);
   assert.deepEqual(visibleProfile({ ...profile, isPublic: true }, undefined), shown);
+});
+
+test("a blocked account gives friends only the username too, even when it is public", () => {
+  const blocked = visibleProfile({ ...profile, isPublic: true, bannedAt: new Date() }, "2", true);
+  assert.deepEqual(blocked, { username: "lotte", name: null, image: null, isPrivate: true });
 });
 
 test("names are trimmed and bounded", () => {
