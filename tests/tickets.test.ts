@@ -3,13 +3,26 @@ import { test } from "node:test";
 import { setTimeout } from "node:timers/promises";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { event, notification, ticket, ticketType, user } from "@/db/schema";
+import { event, notification, ticket, ticketType, user, waitingList } from "@/db/schema";
+import { deleteUser } from "@/lib/account";
 import { cancelEvent } from "@/lib/events";
-import { checkIn, claimTickets, getMyTickets, giveBackTicket, joinWaitingList, updateTicketType } from "@/lib/tickets";
+import {
+  checkIn,
+  claimTickets,
+  getMyTickets,
+  giveBackTicket,
+  joinWaitingList,
+  leaveWaitingList,
+  updateTicketType,
+} from "@/lib/tickets";
 import { taken } from "@/lib/waiting-list";
 import { newFuif, newUser, times } from "./fixtures.ts";
 
 const countTaken = (typeId: string) => db.$count(ticket, taken(typeId));
+const getHolders = async (typeId: string) => {
+  const rows = await db.select().from(ticket).where(taken(typeId));
+  return rows.map(({ userId }) => userId).sort();
+};
 const succeeded = (results: object[]) => results.filter((result) => !("error" in result)).length;
 
 test("parallel claims never pass the capacity", async () => {
@@ -119,4 +132,58 @@ test("free places go to the first in line, before anyone else can claim them", a
 
   await updateTicketType(fuif.id, type.id, { name: "Standaard", capacity: 3 });
   assert.deepEqual(await holders(), new Set([first.id, second.id, third.id]));
+});
+
+test("places that come free in several ways at once go to the line, in order", async () => {
+  const { type, event: fuif } = await newFuif(2);
+  const [owner, leaver, ...others] = await times(10, () => newUser());
+  const [first, second, third, fourth, ...outsiders] = others;
+  await claimTickets(type.id, owner.id, 2);
+  for (const { id } of [leaver, first, second, third, fourth]) await joinWaitingList(type.id, id);
+
+  const mine = await getMyTickets(owner.id);
+  await Promise.all([
+    ...outsiders.map(({ id }) => claimTickets(type.id, id, 1)),
+    ...mine.map(({ ticket }) => giveBackTicket(ticket.id, owner.id)),
+    updateTicketType(fuif.id, type.id, { name: "Standaard", capacity: 3 }),
+    leaveWaitingList(type.id, leaver.id),
+  ]);
+  const holders = await getHolders(type.id);
+  // Whoever leaves may just have been served.
+  const served = holders.includes(leaver.id) ? [leaver, first, second] : [first, second, third];
+  assert.deepEqual(holders, served.map(({ id }) => id).sort());
+});
+
+test("deleted accounts pass their places on, also when the next in line is deleted too", async () => {
+  const { type } = await newFuif(2, 1);
+  const [holder, other, gone, first, second, third] = await times(6, () => newUser());
+  for (const { id } of [holder, other]) await claimTickets(type.id, id, 1);
+  for (const { id } of [gone, first, second, third]) await joinWaitingList(type.id, id);
+
+  const [mine] = await getMyTickets(other.id);
+  await Promise.all([deleteUser(holder.id), deleteUser(gone.id), giveBackTicket(mine.ticket.id, other.id)]);
+  assert.deepEqual(await getHolders(type.id), [first.id, second.id].sort());
+  await deleteUser(first.id); // alone, so nothing else can serve the line
+  assert.deepEqual(await getHolders(type.id), [second.id, third.id].sort());
+});
+
+test("everyone in line hears once about a cancellation, also when a place comes free", async () => {
+  const { type, event: fuif } = await newFuif(1);
+  const [owner, first, second, late] = await times(4, () => newUser());
+  await claimTickets(type.id, owner.id, 1);
+  for (const { id } of [first, second]) await joinWaitingList(type.id, id);
+
+  const [mine] = await getMyTickets(owner.id);
+  const [, , refused] = await Promise.all([
+    giveBackTicket(mine.ticket.id, owner.id),
+    cancelEvent(fuif.id),
+    joinWaitingList(type.id, late.id),
+  ]);
+  const told = (userId: string) =>
+    db.$count(
+      notification,
+      and(eq(notification.userId, userId), eq(notification.eventId, fuif.id), eq(notification.type, "event_cancelled")),
+    );
+  assert.deepEqual([await told(first.id), await told(second.id), await told(late.id)], [1, 1, refused ? 0 : 1]);
+  assert.equal(await db.$count(waitingList, eq(waitingList.ticketTypeId, type.id)), 0);
 });
