@@ -72,7 +72,7 @@ export default async function FriendsPage() {
             </ActionButton>
           </Person>
         ))}
-        {friends.length === 0 && <li>Je hebt nog geen vrienden. Zoek iemand via zijn of haar gebruikersnaam.</li>}
+        {friends.length === 0 && <li>Je hebt nog geen vrienden. Zoek iemand op gebruikersnaam.</li>}
       </Section>
       <FindForm />
       {outgoing.length > 0 && (
