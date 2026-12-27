@@ -3,10 +3,10 @@ import { ActionForm } from "@/components/action-form";
 import { Avatar } from "@/components/avatar";
 import { Field } from "@/components/form";
 import { db } from "@/db";
-import { member, memberInvitation, user } from "@/db/schema";
+import { member, memberInvitation, memberRole, user } from "@/db/schema";
 import { formatShortDate } from "@/lib/dates";
 import { visibleProfile } from "@/lib/profile";
-import { roles } from "../../labels";
+import { roleDescriptions, roles } from "../../labels";
 import { changeRole, inviteMember, removeMember, withdrawInvitation } from "./actions";
 import { RoleSelect } from "./role-select";
 
@@ -30,7 +30,13 @@ export async function Members({ organisationId, slug, viewerId }: Props) {
   return (
     <section className="space-y-6">
       <h2 className="text-2xl font-extrabold">Leden</h2>
-      <p>Beheerders kunnen alles aanpassen. Scanners kunnen enkel tickets scannen.</p>
+      <ul>
+        {memberRole.enumValues.map((role) => (
+          <li key={role}>
+            <strong>{roles[role]}</strong> {roleDescriptions[role]}
+          </li>
+        ))}
+      </ul>
       <ul className="divide-y-2 divide-ink border-y-2 border-ink">
         {members.map(({ profile, role }) => {
           const { username, name, image } = visibleProfile(profile, viewerId);

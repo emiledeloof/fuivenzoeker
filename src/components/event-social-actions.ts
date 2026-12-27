@@ -59,7 +59,7 @@ export async function inviteFriends(eventId: string, form: FormData): Promise<In
   const found = await findEvent(eventId);
   if (!found) return { error: NOT_FOUND };
   if (!found.isOpen) return { error: CLOSED };
-  if (!withinLimit(`invite:${userId}`, 20, 3600)) {
+  if (!(await withinLimit(`invite:${userId}`, 20, 3600))) {
     return { error: "Je hebt te veel uitnodigingen verstuurd. Probeer het straks opnieuw." };
   }
 

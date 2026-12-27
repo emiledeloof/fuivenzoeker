@@ -15,7 +15,7 @@ export async function createOrganisation(form: FormData): Promise<ActionState> {
   const user = await requireUser();
   const { values, error } = parseOrganisation(form);
   if (!values) return { error };
-  if (!withinLimit(`create-organisation:${user.id}`, 5, 3600)) {
+  if (!(await withinLimit(`create-organisation:${user.id}`, 5, 3600))) {
     return { error: "Je hebt net al veel organisaties gemaakt. Probeer het later opnieuw." };
   }
   const logo = await saveImage(form.get("logo"), saveAvatar);

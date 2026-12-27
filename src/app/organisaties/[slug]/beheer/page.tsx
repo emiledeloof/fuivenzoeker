@@ -6,6 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { db } from "@/db";
 import { attendance, event, eventLike, ticket } from "@/db/schema";
 import { formatDate, formatTime } from "@/lib/dates";
+import { canEdit } from "@/lib/roles";
 import { roles, statuses } from "../../labels";
 import { OrganisationFields } from "../../organisation-fields";
 import { requireMember } from "./access";
@@ -18,6 +19,7 @@ export default async function ManagePage({ params }: PageProps<"/organisaties/[s
   const { user, organisation, role } = await requireMember((await params).slug);
   const { id, slug, name, description, logo } = organisation;
   const isAdmin = role === "admin";
+  const isEditor = canEdit(role);
   const events = await db
     .select({
       id: event.id,
@@ -49,7 +51,7 @@ export default async function ManagePage({ params }: PageProps<"/organisaties/[s
 
       <section className="space-y-4">
         <h2 className="text-2xl font-extrabold">Fuiven</h2>
-        {isAdmin && (
+        {isEditor && (
           <Link href={`/organisaties/${slug}/beheer/fuiven/nieuw`} className="button">
             Nieuwe fuif
           </Link>
@@ -59,7 +61,7 @@ export default async function ManagePage({ params }: PageProps<"/organisaties/[s
             {events.map((item) => (
               <li key={item.id} className="space-y-1 py-4">
                 <h3 className="text-lg font-bold break-words">
-                  {isAdmin ? (
+                  {isEditor ? (
                     <Link href={`/organisaties/${slug}/beheer/fuiven/${item.id}`} className="link inline-block py-2">
                       {item.title}
                     </Link>
@@ -70,7 +72,7 @@ export default async function ManagePage({ params }: PageProps<"/organisaties/[s
                 <p>
                   <strong>{statuses[item.status]}</strong>, {formatDate(item.startsAt)} om {formatTime(item.startsAt)}
                 </p>
-                {isAdmin && (
+                {isEditor && (
                   <p className="text-sm">
                     {item.going} aanwezig, {item.likes} {item.likes === 1 ? "like" : "likes"}, {item.tickets}{" "}
                     {item.tickets === 1 ? "ticket" : "tickets"}
