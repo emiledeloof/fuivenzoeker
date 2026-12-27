@@ -50,7 +50,9 @@ export default async function NotificationsPage() {
                 ? `/u/${profile?.username}`
                 : item.type === "organisation_approved"
                   ? `/organisaties/${organisation?.slug}/beheer`
-                  : `/fuiven/${event?.slug}`;
+                  : item.type === "waiting_list_ticket"
+                    ? "/tickets"
+                    : `/fuiven/${event?.slug}`;
           return (
             <li key={item.id}>
               <Link href={href} className="flex min-h-11 items-center gap-3 py-3">
