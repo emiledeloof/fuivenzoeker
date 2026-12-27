@@ -11,9 +11,17 @@ sidebar:
 
 ![De lijst met fuiven, met bovenaan het zoekveld](../../../assets/nl/find.webp)
 
+Met **Zet in je agenda** bewaar je de fuif in de agenda van je telefoon of computer.
+
 :::note
 **Ik ga** is geen ticket. Zijn er tickets, [neem er dan ook een](../tickets/).
 :::
+
+## Een organisatie volgen
+
+Kies **Volgen** op de pagina van een organisatie. Publiceert ze een nieuwe fuif, dan krijg je een melding bij de bel bovenaan. Niemand ziet dat je volgt, enkel het aantal volgers is zichtbaar.
+
+Stoppen kan bij **Mijn organisaties**, met **Niet meer volgen**.
 
 ## Vrienden toevoegen
 

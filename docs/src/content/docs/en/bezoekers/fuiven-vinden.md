@@ -11,9 +11,17 @@ sidebar:
 
 ![The list of parties, with the search field at the top](../../../../assets/en/find.webp)
 
+With **Add to calendar** you save the party in the calendar of your phone or computer.
+
 :::note
 **I'm going** is not a ticket. If there are tickets, [get one too](../tickets/).
 :::
+
+## Following an organisation
+
+Choose **Follow** on the page of an organisation. When it publishes a new party, you get a notification at the bell at the top. Nobody sees that you follow, only the number of followers is visible.
+
+You can stop at **My organisations**, with **Unfollow**.
 
 ## Adding friends
 

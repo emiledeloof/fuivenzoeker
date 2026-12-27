@@ -17,6 +17,13 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -27,7 +34,10 @@ jobs:
       - run: npx prettier --check .
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:all
+        env:
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/postgres
+      - run: npx knip
       - name: Migrations match the schema
         run: |
           npm run db:generate
@@ -64,16 +74,14 @@ jobs:
           POSTGRES_PASSWORD: ci
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 15
+      mailpit:
+        image: axllent/mailpit
+        ports: ["1025:1025", "8025:8025"]
     steps:
       - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/build-push-action@v7
-        with:
-          load: true
-          tags: fuivenzoeker:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-      - name: The image starts, migrates an empty database and serves pages
+      # Without a cache: storing the layers takes longer than building them.
+      - run: docker build -t fuivenzoeker:ci .
+      - name: The image starts and migrates an empty database
         run: |
           docker run -d --name app --network host \
             -e DATABASE_URL=postgres://postgres:ci@localhost:5432/postgres \
@@ -83,6 +91,22 @@ jobs:
             -e MAIL_FROM=ci@localhost \
             fuivenzoeker:ci
           curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://localhost:3000/api/health
-          curl --fail --silent --show-error --output /dev/null http://localhost:3000/
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # In the Chrome that the runner already has.
+      - run: npx playwright test
+        env:
+          BETTER_AUTH_URL: http://localhost:3000
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/postgres
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
       - if: failure()
         run: docker logs app

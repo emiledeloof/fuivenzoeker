@@ -12,11 +12,13 @@ sidebar:
 
 ![The bottom of a draft, with the buttons to save and to publish](../../../../assets/en/publish.webp)
 
-You can only publish once a moderator has approved your organisation.
+You can only publish once a moderator has approved your organisation. Everyone who follows your organisation gets one notification.
 
 ## Changing
 
-Open the party on the management page, change it and choose **Save**. Visitors are not notified, not even of a new date or place.
+Open the party on the management page, change it and choose **Save**.
+
+Do you change the start, the end or the place of a published party? Everyone who is going, has a ticket or is on the waiting list hears what changed after about five minutes. Whatever else you change in that time goes into the same message. You can do this ten times a day.
 
 ## Cancelling
 

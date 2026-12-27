@@ -112,10 +112,18 @@ const nl = {
     mine: "Je hebt er {count, number}.",
     view: "Bekijk je tickets",
     maximum: "Je hebt het maximum per persoon.",
-    signIn: "<link>Meld je aan</link> om tickets te nemen.",
+    signIn: "<link>Meld je aan</link> om tickets te nemen of op de wachtlijst te gaan.",
     amount: "Aantal {name}",
     submit: "Neem tickets",
     visible: "De organisatie ziet je naam en gebruikersnaam.",
+    joinHint:
+      "Zet je op de wachtlijst voor één ticket. Komt er een plaats vrij en ben jij aan de beurt, dan krijg je het ticket automatisch, ook kort voor de fuif. Je krijgt dan een mail en de organisatie ziet je naam en gebruikersnaam.",
+    join: "Zet me op de wachtlijst",
+    joinLabel: "Zet me op de wachtlijst voor {name}",
+    waiting: "Je staat op de wachtlijst, op plaats {place, number}.",
+    waitingHint: "Ben je aan de beurt, dan krijg je automatisch een ticket en een mail.",
+    leave: "Ga van de wachtlijst",
+    leaveLabel: "Ga van de wachtlijst voor {name}",
   },
   tickets: {
     upcoming: "Binnenkort",
@@ -197,7 +205,18 @@ const nl = {
     event_invite: "<b>{name}</b> nodigt je uit voor <b>{event}</b>",
     event_cancelled: "<b>{event}</b> is geannuleerd.",
     ticket_received: "<b>{name}</b> gaf je een ticket voor <b>{event}</b>.",
+    event_changed: "<b>{event}</b> is gewijzigd.",
+    event_reminder: "Vergeet niet: <b>{event}</b> begint {date}.",
     organisation_approved: "<b>{organisation}</b> is goedgekeurd. Jullie kunnen nu fuiven publiceren.",
+    waiting_list_ticket: "Er kwam een plaats vrij: je hebt een ticket voor <b>{event}</b>.",
+    event_published: "<b>{organisation}</b> heeft een nieuwe fuif: <b>{event}</b>",
+  },
+  eventChange: {
+    startsAt: "Begin: {to} (eerst {from})",
+    endsAt: "Einde: {to} (eerst {from})",
+    venue: "Zaal: {to} (eerst {from})",
+    address: "Adres: {to} (eerst {from})",
+    city: "Gemeente: {to} (eerst {from})",
   },
   friends: {
     incoming: "Nieuwe verzoeken",
@@ -271,7 +290,7 @@ const nl = {
     resolve: "Afgehandeld",
     cancelled: "Deze fuif is geannuleerd.",
     cancelEvent: "Fuif annuleren",
-    cancelEventConfirm: "{title} annuleren? Wie gaat of een ticket heeft, krijgt een melding.",
+    cancelEventConfirm: "{title} annuleren? Wie gaat, een ticket heeft of op de wachtlijst staat, krijgt een melding.",
     deleteOrganisation: "Organisatie verwijderen",
     deleteOrganisationConfirm: "{name} definitief verwijderen, met alle fuiven, tickets en foto's?",
     deleteUser: "Account verwijderen",
@@ -306,6 +325,12 @@ const nl = {
     manage: "Beheren",
     upcoming: "Komende fuiven",
     noneUpcoming: "Er zijn nog geen fuiven aangekondigd.",
+    follow: "Volgen",
+    followers: "{count, plural, one {# volger} other {# volgers}}",
+    signInToFollow: "Meld je aan om te volgen",
+    followed: "Organisaties die je volgt",
+    unfollow: "Niet meer volgen",
+    unfollowLabel: "{name} niet meer volgen",
   },
   manage: {
     publicPage: "Openbare pagina",
@@ -365,7 +390,7 @@ const nl = {
     cancelled: "Deze fuif is geannuleerd. Bezoekers zien dat op de pagina van de fuif.",
     cancel: "Fuif annuleren",
     cancelConfirm:
-      "Wil je deze fuif annuleren? Iedereen die komt of een ticket heeft, krijgt een melding. Je kan dit niet ongedaan maken.",
+      "Wil je deze fuif annuleren? Iedereen die komt, een ticket heeft of op de wachtlijst staat, krijgt een melding. Je kan dit niet ongedaan maken.",
     deleteDraft: "Concept verwijderen",
     deleteDraftConfirm: "Wil je dit concept verwijderen? Je kan dit niet ongedaan maken.",
     title: "Titel",
@@ -388,11 +413,14 @@ const nl = {
     publishLater: "Publiceren kan zodra een moderator jullie organisatie heeft goedgekeurd.",
     published: "De fuif is gepubliceerd.",
     saved: "De fuif is opgeslagen.",
+    savedChange:
+      "De fuif is opgeslagen. Wie komt, een ticket heeft of op de wachtlijst staat, hoort binnen enkele minuten wat er verandert.",
   },
   manageTickets: {
     title: "Tickets",
     types: "Tickettypes",
     taken: "{taken, number} van {capacity, number} genomen, maximaal {most, number} per persoon",
+    waiting: "{count, plural, one {# persoon} other {# personen}} op de wachtlijst",
     edit: "Bewerken",
     addType: "Tickettype toevoegen",
     guests: "Gastenlijst",
@@ -485,6 +513,7 @@ const nl = {
     proof: "Vertel in maximaal 200 tekens hoe een moderator kan nagaan wie jullie zijn.",
     notApproved: "Een moderator moet jullie organisatie nog goedkeuren. Bewaar de fuif intussen als concept.",
     tooManyEvents: "Je hebt net al veel fuiven gemaakt. Probeer het later opnieuw.",
+    tooManyPublished: "Je hebt net al veel fuiven gepubliceerd. Probeer het later opnieuw.",
     eventTitle: "Vul een titel in van maximaal 120 tekens.",
     eventDescription: "Hou de beschrijving onder de 5000 tekens.",
     eventTimes: "Vul een geldig begin en einde in.",
@@ -495,6 +524,7 @@ const nl = {
     eventPast: "Deze fuif is al voorbij. Pas de datum aan om ze te publiceren.",
     eventToPast: "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
     eventLocked: "Deze fuif is geannuleerd en kan niet meer aangepast worden.",
+    tooManyChanges: "De datum of plaats van deze fuif is vandaag al vaak gewijzigd. Probeer het morgen opnieuw.",
     tooManyCancelled: "Je hebt net al veel fuiven geannuleerd. Probeer het later opnieuw.",
     cannotCancel: "Enkel een gepubliceerde fuif die nog niet voorbij is, kan je annuleren.",
     cannotDeleteEvent: "Enkel een concept zonder tickets kan je verwijderen.",
@@ -529,6 +559,7 @@ const nl = {
     cannotPassOnTo: "Je kan dit ticket niet aan deze vriend geven.",
     tooManyPassedOn: "Je hebt net al veel tickets doorgegeven. Probeer het later opnieuw.",
     chooseFriend: "Kies een vriend.",
+    notSoldOut: "Er zijn nu tickets beschikbaar, dus er is geen wachtlijst.",
     cannotGiveBack: "Dit ticket kan je niet meer teruggeven.",
     userNotFound: "We vinden niemand met deze gebruikersnaam.",
     tooManySearches: "Je hebt net al veel gezocht. Probeer het later opnieuw.",
@@ -565,11 +596,27 @@ const nl = {
     cancelledSubject: "Geannuleerd: {title}",
     cancelledBody:
       "Dag,\n\n{title} van {organisation} op {date} gaat niet door. Je ticket is niet meer geldig.\n\n{url}",
+    cancelledWaitingBody:
+      "Dag,\n\n{title} van {organisation} op {date} gaat niet door. Je stond op de wachtlijst. Die vervalt.\n\n{url}",
+    waitingListSubject: "Je hebt een ticket voor {title}",
+    waitingListBody:
+      "Dag {name},\n\nEr kwam een plaats vrij voor {title} en jij was aan de beurt op de wachtlijst. Je ticket staat klaar:\n{url}\n\nToon de QR-code aan de ingang. Kan je niet komen? Geef je ticket dan terug via dezelfde link, zodat iemand anders kan gaan.",
+    changedSubject: "Gewijzigd: {title}",
+    changedBody:
+      "Dag,\n\nEr is iets gewijzigd aan {title}:\n\n{changes}\n\nJe ticket blijft geldig. Kan je niet meer komen? Geef je ticket dan terug via deze link:\n{url}",
+    changedWaitingBody:
+      "Dag,\n\nEr is iets gewijzigd aan {title}:\n\n{changes}\n\nJe staat nog op de wachtlijst. Wil je niet meer, ga er dan af via deze link:\n{url}",
+    reminderSubject: "Vergeet niet: {title}",
+    reminderBody:
+      "Dag,\n\n{title} begint {date}.\nPlaats: {venue}, {address}, {city}\n\nToon de QR-code van je ticket aan de ingang:\n{url}\n\nKan je niet komen? Geef je ticket dan terug via dezelfde link.",
     invitationSubject: "Uitnodiging van {organisation}",
     invitationBody:
       "Dag,\n\n{organisation} nodigt je op Fuivenzoeker uit als {role}. Bekijk de uitnodiging via deze link:\n{url}\n\nDe link blijft 7 dagen geldig. Ken je deze organisatie niet? Dan hoef je niets te doen.",
     waitingSubject: "Nieuwe organisatie: {organisation}",
     waitingBody: "Dag,\n\n{organisation} wacht op goedkeuring. Bekijk de aanvraag:\n{url}",
+    renamedSubject: "Nieuwe naam: {organisation}",
+    renamedBody:
+      "Dag,\n\nEen goedgekeurde organisatie heeft haar naam veranderd.\n\nOude naam: {previous}\nNieuwe naam: {organisation}\n\nBekijk de pagina:\n{url}",
     approvedSubject: "Goedgekeurd: {organisation}",
     approvedBody:
       "Dag {name},\n\nEen moderator heeft {organisation} goedgekeurd. Jullie kunnen nu fuiven publiceren en tickets aanbieden:\n{url}",

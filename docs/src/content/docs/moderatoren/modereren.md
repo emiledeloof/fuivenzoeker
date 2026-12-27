@@ -14,6 +14,8 @@ Alles staat bovenaan bij **Moderatie**. Bij een nieuwe organisatie krijg je een 
 
 Weigeren verwijdert de organisatie. Wie ze maakte, krijgt jouw reden in een mail.
 
+Verandert een goedgekeurde organisatie haar naam, dan krijg je een mail met de oude en de nieuwe naam. Ze blijft goedgekeurd.
+
 ## Een melding
 
 | Knop | Gevolg |

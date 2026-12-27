@@ -2,7 +2,7 @@
 import { readLimits } from "../lib/app.ts";
 import { limitNames } from "../lib/tables.ts";
 
-const period = (seconds: number) => (seconds === 3600 ? "hour" : `${seconds / 60} minutes`);
+const period = (seconds: number) => (seconds === 86400 ? "day" : seconds === 3600 ? "hour" : `${seconds / 60} minutes`);
 ---
 
 <table>

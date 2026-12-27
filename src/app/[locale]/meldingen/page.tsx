@@ -6,7 +6,8 @@ import { db } from "@/db";
 import { event, notification, organisation, user } from "@/db/schema";
 import { pageTitle } from "@/i18n/page-title";
 import { requireUser } from "@/lib/auth";
-import { formatShortDateTime } from "@/lib/dates";
+import { formatDateTime, formatShortDateTime } from "@/lib/dates";
+import { changeValues } from "@/lib/event-changes";
 import { getFriends } from "@/lib/friends";
 import { visibleProfile } from "@/lib/profile";
 import { MarkRead } from "./mark-read";
@@ -15,14 +16,20 @@ export const generateMetadata = pageTitle("notifications");
 
 export default async function NotificationsPage() {
   const { id } = await requireUser();
-  const [locale, t, title] = await Promise.all([
+  const [locale, t, title, change] = await Promise.all([
     getLocale(),
     getTranslations("notifications"),
     getTranslations("titles"),
+    getTranslations("eventChange"),
   ]);
   const [rows, friends] = await Promise.all([
     db
-      .select({ item: notification, actor: user, event: { slug: event.slug, title: event.title }, organisation })
+      .select({
+        item: notification,
+        actor: user,
+        event: { slug: event.slug, title: event.title, startsAt: event.startsAt },
+        organisation,
+      })
       .from(notification)
       .leftJoin(user, eq(user.id, notification.actorId))
       .leftJoin(event, eq(event.id, notification.eventId))
@@ -50,7 +57,7 @@ export default async function NotificationsPage() {
                 ? `/u/${profile?.username}`
                 : item.type === "organisation_approved"
                   ? `/organisaties/${organisation?.slug}/beheer`
-                  : item.type === "ticket_received"
+                  : item.type === "waiting_list_ticket" || item.type === "ticket_received"
                     ? "/tickets"
                     : `/fuiven/${event?.slug}`;
           return (
@@ -64,8 +71,14 @@ export default async function NotificationsPage() {
                     name: name ?? "",
                     event: event?.title ?? "",
                     organisation: organisation?.name ?? "",
+                    date: event ? formatDateTime(event.startsAt, locale) : "",
                     b: (text) => <strong>{text}</strong>,
                   })}
+                  {item.changes?.map((changed) => (
+                    <span key={changed.field} className="block">
+                      {change(changed.field, changeValues(changed, locale))}
+                    </span>
+                  ))}
                   <span className="block text-sm">{formatShortDateTime(item.createdAt, locale)}</span>
                 </span>
               </Link>

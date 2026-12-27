@@ -3,8 +3,10 @@ import {
   bigint,
   boolean,
   check,
+  date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -14,6 +16,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { defaultLocale, locales } from "../i18n/locales.ts";
+import type { EventChange, StoredDetails } from "../lib/event-changes.ts";
 
 const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
 const updatedAt = timestamp({ withTimezone: true })
@@ -158,6 +161,21 @@ export const memberInvitation = pgTable(
   (t) => [uniqueIndex().on(t.organisationId, t.email)],
 );
 
+// Who follows is shown to nobody, only how many.
+export const follower = pgTable(
+  "follower",
+  {
+    organisationId: uuid()
+      .notNull()
+      .references(() => organisation.id, cascade),
+    userId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.organisationId, t.userId] }), index().on(t.userId)],
+);
+
 export const eventStatus = pgEnum("event_status", ["draft", "published", "cancelled"]);
 
 export const province = pgEnum("province", [
@@ -193,6 +211,9 @@ export const event = pgTable(
     city: text().notNull(),
     province: province().notNull(),
     minimumAge: integer(),
+    knownDetails: jsonb().$type<StoredDetails>(), // what visitors were last told, only while a change waits
+    announceAt: timestamp({ withTimezone: true }), // when they hear about that change
+    remindedFor: date(), // the Belgian day of the party that visitors were reminded of
     createdAt,
     updatedAt,
   },
@@ -290,6 +311,10 @@ export const notificationType = pgEnum("notification_type", [
   "event_invite",
   "event_cancelled",
   "organisation_approved",
+  "waiting_list_ticket",
+  "event_published",
+  "event_changed",
+  "event_reminder",
   "ticket_received",
 ]);
 
@@ -304,6 +329,7 @@ export const notification = pgTable(
     actorId: text().references(() => user.id, cascade),
     eventId: uuid().references(() => event.id, cascade),
     organisationId: uuid().references(() => organisation.id, cascade),
+    changes: jsonb().$type<EventChange[]>(), // only for event_changed
     readAt: timestamp({ withTimezone: true }),
     createdAt,
   },
@@ -363,4 +389,20 @@ export const ticket = pgTable(
     createdAt,
   },
   (t) => [index().on(t.ticketTypeId), index().on(t.eventId), index().on(t.userId)],
+);
+
+// Everyone here gets one ticket as soon as a place is free. Rows only change while the ticket type or the event is locked.
+export const waitingList = pgTable(
+  "waiting_list",
+  {
+    ticketTypeId: uuid()
+      .notNull()
+      .references(() => ticketType.id, cascade),
+    userId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    position: bigint({ mode: "number" }).notNull().unique().generatedAlwaysAsIdentity(), // not createdAt: that is when the transaction started
+    createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.ticketTypeId, t.userId] }), index().on(t.userId)],
 );

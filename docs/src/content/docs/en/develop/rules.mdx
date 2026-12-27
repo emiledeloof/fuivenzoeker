@@ -17,15 +17,17 @@ import LimitTable from "../../../../components/LimitTable.astro";
 ## Tickets
 
 - **Free places are counted, never stored.** Lock the ticket type first, as `claimTickets` in `src/lib/tickets.ts` does. Otherwise two people both count the last place as free.
+- **A place that comes free goes to the waiting list first.** Whatever frees places runs in `changePlaces` from `src/lib/waiting-list.ts` and calls `serve` for each ticket type.
 - **Scanning is one conditional update.** So of two phones with the same ticket, only one gets VALID. That is also why there is no offline mode.
 - **Tickets that were given back stay in the table.** A type that was ever used can therefore not be deleted.
 - **Passing on makes a new ticket.** `passOnTicket` in `src/lib/pass-on.ts` cancels the old row, marks it `passed_on` and adds one for the friend in the same transaction, so no place becomes free.
-- **Lock in one order:** the friendship (`changePair`), ticket types by id, events, users, tickets. Another order can deadlock.
+- **Lock in one order:** the friendship (`changePair`), ticket types by id, events, users, tickets. Another order lets two changes wait for each other.
 
 ## Mail and notifications
 
 - **Mail goes out after the answer, once.** A failure is only logged.
 - **Write a notification in the transaction it is about.** Its text is made when someone reads it, in their language.
+- **No cron job.** `src/lib/event-news.ts` looks every minute for changes to announce and reminders to send. Each instance does that, so claim the work in the transaction that writes the notifications.
 - **Blocking removes notifications between two people.** Think of that when you add a type.
 
 ## Limits

@@ -12,11 +12,13 @@ sidebar:
 
 ![De onderkant van een concept, met de knoppen om op te slaan en te publiceren](../../../assets/nl/publish.webp)
 
-Publiceren kan pas als een moderator je organisatie heeft goedgekeurd.
+Publiceren kan pas als een moderator je organisatie heeft goedgekeurd. Wie je organisatie volgt, krijgt één keer een melding.
 
 ## Aanpassen
 
-Open de fuif op de beheerpagina, pas ze aan en kies **Opslaan**. Bezoekers krijgen geen melding, ook niet bij een nieuwe datum of plaats.
+Open de fuif op de beheerpagina, pas ze aan en kies **Opslaan**.
+
+Verander je bij een gepubliceerde fuif het begin, het einde of de plaats? Dan hoort wie gaat, een ticket heeft of op de wachtlijst staat na ongeveer vijf minuten wat er verandert. Pas je in die tijd nog iets aan, dan blijft het bij één bericht. Dat kan tien keer per dag.
 
 ## Annuleren
 

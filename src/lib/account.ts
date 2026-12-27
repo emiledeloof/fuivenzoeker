@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, desc, eq, exists, inArray, isNull, ne, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import {
@@ -8,6 +8,7 @@ import {
   event,
   eventInvite,
   eventLike,
+  follower,
   friendship,
   member,
   memberInvitation,
@@ -19,8 +20,11 @@ import {
   ticketType,
   user,
   verification,
+  waitingList,
 } from "@/db/schema";
+import { lockTypes } from "./tickets";
 import { deleteUpload } from "./uploads";
+import { changePlaces } from "./waiting-list";
 
 // The rows are gone by now, so a file that will not go must not turn the deletion into an error.
 async function deleteFiles(names: (string | null)[]) {
@@ -33,11 +37,37 @@ async function deleteFiles(names: (string | null)[]) {
  * Deletes the account with everything attached to it, unless organisations would be left without
  * an admin: then nothing happens and their names are returned.
  */
-export async function deleteUser(userId: string) {
-  const { image, orphaned } = await db.transaction(async (tx) => {
+export async function deleteUser(userId: string): Promise<string[]> {
+  const deleted = await changePlaces(async (tx, serve) => {
+    // Their places go to the people in line. Types and events are locked before users, like everywhere else.
+    const holding = or(
+      exists(
+        tx
+          .select()
+          .from(ticket)
+          .where(and(eq(ticket.ticketTypeId, ticketType.id), eq(ticket.userId, userId), isNull(ticket.cancelledAt))),
+      ),
+      exists(
+        tx
+          .select()
+          .from(waitingList)
+          .where(and(eq(waitingList.ticketTypeId, ticketType.id), eq(waitingList.userId, userId))),
+      ),
+    );
+    const types = await lockTypes(tx, holding);
+    const eventIds = types.map(({ eventId }) => eventId);
+    await tx
+      .select({ id: event.id })
+      .from(event)
+      .where(inArray(event.id, eventIds))
+      .orderBy(asc(event.id))
+      .for("share");
     // Locking the user stops new memberships, locking the organisations stops a second admin leaving meanwhile.
     const [found] = await tx.select().from(user).where(eq(user.id, userId)).for("update");
     if (!found) return { image: null, orphaned: [] };
+    // Nothing can be added now the user is locked, but a ticket may have come in just before.
+    const current = await tx.select({ id: ticketType.id }).from(ticketType).where(holding);
+    if (current.some(({ id }) => !types.some((type) => type.id === id))) return null;
     const managed = await tx
       .select({ id: organisation.id, name: organisation.name })
       .from(organisation)
@@ -65,15 +95,20 @@ export async function deleteUser(userId: string) {
     await tx.delete(memberInvitation).where(eq(memberInvitation.email, found.email));
     await tx.delete(verification).where(eq(verification.value, userId));
     await tx.delete(user).where(eq(user.id, userId));
+    for (const type of types) await serve(type);
     return { image: found.image, orphaned: [] };
   });
-  await deleteFiles([image]);
-  return orphaned;
+  if (!deleted) return deleteUser(userId);
+  await deleteFiles([deleted.image]);
+  return deleted.orphaned;
 }
 
 /** Deletes the organisation with its events, tickets and uploaded files; false when there was nothing to delete. */
 export async function deleteOrganisation(organisationId: string, onlyWaiting = false) {
   const files = await db.transaction(async (tx) => {
+    // First, like every change to tickets: otherwise this and someone giving a ticket back wait for each other.
+    const eventIds = tx.select({ id: event.id }).from(event).where(eq(event.organisationId, organisationId));
+    await lockTypes(tx, inArray(ticketType.eventId, eventIds));
     const [found] = await tx
       .select({ logo: organisation.logo })
       .from(organisation)
@@ -84,18 +119,6 @@ export async function deleteOrganisation(organisationId: string, onlyWaiting = f
       .select({ id: event.id, poster: event.poster })
       .from(event)
       .where(eq(event.organisationId, organisationId));
-    // Types before tickets, the order in which claiming and passing on lock them.
-    await tx
-      .select({ id: ticketType.id })
-      .from(ticketType)
-      .where(
-        inArray(
-          ticketType.eventId,
-          events.map(({ id }) => id),
-        ),
-      )
-      .orderBy(ticketType.id)
-      .for("update");
     // ticket_type refuses to go while it has tickets, and Postgres does not promise which cascade runs first.
     await tx.delete(ticket).where(
       inArray(
@@ -154,6 +177,11 @@ export async function exportUser(userId: string) {
       .from(member)
       .innerJoin(organisation, eq(organisation.id, member.organisationId))
       .where(eq(member.userId, userId)),
+    organisationsFollowed: await db
+      .select({ organisation: organisation.name, createdAt: follower.createdAt })
+      .from(follower)
+      .innerJoin(organisation, eq(organisation.id, follower.organisationId))
+      .where(eq(follower.userId, userId)),
     organisationsCreated: await db
       .select({
         organisation: organisation.name,
@@ -228,6 +256,7 @@ export async function exportUser(userId: string) {
         from: other.username,
         event: event.title,
         organisation: organisation.name,
+        changes: notification.changes,
         readAt: notification.readAt,
         createdAt: notification.createdAt,
       })
@@ -266,6 +295,12 @@ export async function exportUser(userId: string) {
       .innerJoin(event, eq(event.id, ticket.eventId))
       .where(eq(ticket.userId, userId))
       .orderBy(desc(ticket.createdAt)),
+    waitingLists: await db
+      .select({ ...eventColumns, type: ticketType.name, createdAt: waitingList.createdAt })
+      .from(waitingList)
+      .innerJoin(ticketType, eq(ticketType.id, waitingList.ticketTypeId))
+      .innerJoin(event, eq(event.id, ticketType.eventId))
+      .where(eq(waitingList.userId, userId)),
     ticketsScanned: await db
       .select({ event: event.title, scannedAt: ticket.scannedAt })
       .from(ticket)

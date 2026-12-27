@@ -1,12 +1,13 @@
 import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { after } from "next/server";
-import { event, notification, ticket, ticketType, user } from "@/db/schema";
+import { event, notification, ticket, ticketType } from "@/db/schema";
 import { localePath } from "@/i18n/locales";
 import { formatDate } from "./dates";
-import { changePair, getRelation } from "./friends";
+import { changePair, getRelation, lockUsers } from "./friends";
 import { sendMail } from "./mail";
-import { lockType, taken } from "./tickets";
+import { lockTypes } from "./tickets";
+import { taken } from "./waiting-list";
 
 /**
  * Replaces the giver's ticket by a new one for their friend and tells the friend. Returns the reason why it failed, if it did.
@@ -15,7 +16,7 @@ import { lockType, taken } from "./tickets";
 export async function passOnTicket(ticketId: string, giverId: string, friendId: string) {
   const result = await changePair(giverId, friendId, async (tx) => {
     const typeId = tx.select({ id: ticket.ticketTypeId }).from(ticket).where(eq(ticket.id, ticketId));
-    const type = await lockType(tx, inArray(ticketType.id, typeId));
+    const [type] = await lockTypes(tx, inArray(ticketType.id, typeId));
     if (!type) return "cannotPassOn";
     // Locked, so that cancelEvent waits and tells the new holder too, or we see the cancellation.
     const [fuif] = await tx
@@ -25,12 +26,7 @@ export async function passOnTicket(ticketId: string, giverId: string, friendId: 
       .for("share");
     if (!fuif) return "cannotPassOn";
     // Before the ticket: deleting an account locks the user and then their tickets.
-    const people = await tx
-      .select()
-      .from(user)
-      .where(inArray(user.id, [giverId, friendId]))
-      .orderBy(user.id)
-      .for("key share");
+    const people = await lockUsers(tx, [giverId, friendId]);
     const [valid] = await tx
       .select()
       .from(ticket)
