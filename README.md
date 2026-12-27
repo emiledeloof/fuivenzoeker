@@ -16,8 +16,9 @@ npm run dev
 - Site: http://localhost:3000
 - Outgoing mail lands in Mailpit: http://localhost:8025
 - Checks: `npm test`, `npm run lint`, `npm run typecheck`
+- Formatting: `npx prettier --write .`
 - After changing `src/db/schema.ts`: `npm run db:generate`, and commit the new file in `drizzle/`
-- Pull requests must pass CI (`.github/workflows/ci.yml`): lint, types, tests, migrations, and a start of the production image
+- Pull requests must pass CI (`.github/workflows/ci.yml`): formatting, lint, types, tests, migrations, and a start of the production image
 - Merge with "Merge when ready": the merge queue tests the pull request on top of the latest `main` and squashes it, so branches need no manual update
 
 ## Languages

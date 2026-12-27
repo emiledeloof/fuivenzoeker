@@ -16,16 +16,13 @@ export function SettingsForm({ name, image, isPublic }: Props) {
   const t = useTranslations("settings");
   const title = useTranslations("titles")("settings");
   const home = localePath(useLocale(), "/");
-  const [state, save, pending] = useActionState(
-    async (previous: SaveState, form: FormData): Promise<SaveState> => {
-      const photo = form.get("photo");
-      if (photo instanceof File && photo.size > MAX_PHOTO_BYTES) {
-        return { error: t("photoTooLarge") };
-      }
-      return saveProfile(previous, form);
-    },
-    {},
-  );
+  const [state, save, pending] = useActionState(async (previous: SaveState, form: FormData): Promise<SaveState> => {
+    const photo = form.get("photo");
+    if (photo instanceof File && photo.size > MAX_PHOTO_BYTES) {
+      return { error: t("photoTooLarge") };
+    }
+    return saveProfile(previous, form);
+  }, {});
 
   return (
     <div className="mx-auto max-w-sm space-y-8">
@@ -41,11 +38,22 @@ export function SettingsForm({ name, image, isPublic }: Props) {
       >
         <div className="flex items-center gap-4">
           <Avatar name={name} image={image} className="size-20 text-3xl" />
-          <Field label={t("photo")} name="photo" type="file" accept="image/jpeg,image/png,image/webp" className="w-full text-sm" />
+          <Field
+            label={t("photo")}
+            name="photo"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="w-full text-sm"
+          />
         </div>
         <Field label={t("name")} name="name" defaultValue={name} autoComplete="name" maxLength={80} required />
         <label className="flex items-start gap-3">
-          <input type="checkbox" name="isPublic" defaultChecked={isPublic} className="mt-1 size-5 shrink-0 accent-ink" />
+          <input
+            type="checkbox"
+            name="isPublic"
+            defaultChecked={isPublic}
+            className="mt-1 size-5 shrink-0 accent-ink"
+          />
           <span>
             <span className="block font-semibold">{t("public")}</span>
             <span className="text-sm">{t("publicHint")}</span>

@@ -33,9 +33,7 @@ export default async function TicketPage({ params }: PageProps<"/[locale]/ticket
         </p>
       </div>
       {cancelled ? (
-        <p className="rounded-lg bg-stamp p-4 text-lg font-bold text-white">
-          {t("invalid")}
-        </p>
+        <p className="rounded-lg bg-stamp p-4 text-lg font-bold text-white">{t("invalid")}</p>
       ) : (
         <div
           role="img"
@@ -48,9 +46,7 @@ export default async function TicketPage({ params }: PageProps<"/[locale]/ticket
         <p className="text-xl font-bold break-words">{typeName}</p>
         <p className="break-words">{user.name}</p>
         {ticket.scannedAt && (
-          <p className="font-semibold">
-            {t("scannedAt", { date: formatShortDateTime(ticket.scannedAt, locale) })}
-          </p>
+          <p className="font-semibold">{t("scannedAt", { date: formatShortDateTime(ticket.scannedAt, locale) })}</p>
         )}
         {ended && !cancelled && <p className="font-semibold">{tEvent("over")}</p>}
       </div>

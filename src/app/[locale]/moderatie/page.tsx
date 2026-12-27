@@ -64,9 +64,7 @@ export default async function ModerationPage() {
               <Avatar name={name} image={logo} className="size-14 text-2xl" />
               <h3 className="min-w-0 text-xl font-extrabold break-words">{name}</h3>
             </div>
-            <p className="text-sm">
-              {t("waitingSince", { date: formatDateTime(createdAt, locale) })}
-            </p>
+            <p className="text-sm">{t("waitingSince", { date: formatDateTime(createdAt, locale) })}</p>
             {description && <p className="break-words whitespace-pre-wrap">{description}</p>}
             <p className="break-words">
               <strong>{t("proof")}</strong> {proof}
@@ -116,10 +114,20 @@ export default async function ModerationPage() {
         {reports.map(({ report: { id, reason, createdAt }, reporter, user, event, organisation }) => (
           <li key={id} className="space-y-3 rounded-lg border-2 border-ink bg-white p-4">
             <h3 className="text-xl font-extrabold break-words">
-              {user && <Link className="link" href={`/u/${user.username}`}>{t("user", { username: user.username })}</Link>}
-              {event && <Link className="link" href={`/fuiven/${event.slug}`}>{t("event", { title: event.title })}</Link>}
+              {user && (
+                <Link className="link" href={`/u/${user.username}`}>
+                  {t("user", { username: user.username })}
+                </Link>
+              )}
+              {event && (
+                <Link className="link" href={`/fuiven/${event.slug}`}>
+                  {t("event", { title: event.title })}
+                </Link>
+              )}
               {organisation && (
-                <Link className="link" href={`/organisaties/${organisation.slug}`}>{t("organisation", { name: organisation.name })}</Link>
+                <Link className="link" href={`/organisaties/${organisation.slug}`}>
+                  {t("organisation", { name: organisation.name })}
+                </Link>
               )}
             </h3>
             <p className="text-sm">

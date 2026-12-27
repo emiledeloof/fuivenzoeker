@@ -47,13 +47,15 @@ async function Feed({ searchParams }: Pick<PageProps<"/[locale]">, "searchParams
         until ? lt(event.startsAt, until) : undefined,
         where && eq(event.province, where),
         // Every word has to match somewhere, so "ksa leuven" finds a KSA in Leuven.
-        ...q.split(/\s+/).map((word) =>
-          or(
-            ilike(event.title, containing(word)),
-            ilike(organisation.name, containing(word)),
-            ilike(event.city, containing(word)),
+        ...q
+          .split(/\s+/)
+          .map((word) =>
+            or(
+              ilike(event.title, containing(word)),
+              ilike(organisation.name, containing(word)),
+              ilike(event.city, containing(word)),
+            ),
           ),
-        ),
       ),
     )
     .orderBy(asc(event.startsAt), asc(event.id))
@@ -129,9 +131,7 @@ async function Feed({ searchParams }: Pick<PageProps<"/[locale]">, "searchParams
         </section>
       ) : (
         <div className="space-y-3 rounded-lg border-2 border-dashed border-ink p-6">
-          <h2 className="text-2xl font-extrabold">
-            {isFiltered || page > 1 ? t("noneFound") : t("nonePlanned")}
-          </h2>
+          <h2 className="text-2xl font-extrabold">{isFiltered || page > 1 ? t("noneFound") : t("nonePlanned")}</h2>
           {isFiltered || page > 1 ? (
             <Link href="/" className="link inline-flex min-h-11 items-center">
               {t("showAll")}

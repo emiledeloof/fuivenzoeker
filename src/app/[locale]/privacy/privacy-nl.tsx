@@ -10,8 +10,7 @@ export function PrivacyNl() {
       <Section title="Wie is verantwoordelijk?">
         {/* TODO before launch: fill in the operator's name and contact address. */}
         <p>
-          <mark>[IN TE VULLEN: naam van de beheerder]</mark>, bereikbaar via{" "}
-          <mark>[IN TE VULLEN: contactadres]</mark>.
+          <mark>[IN TE VULLEN: naam van de beheerder]</mark>, bereikbaar via <mark>[IN TE VULLEN: contactadres]</mark>.
         </p>
       </Section>
 
@@ -20,16 +19,16 @@ export function PrivacyNl() {
           <li>Je account: naam, gebruikersnaam, e-mailadres, taal en of je profiel openbaar is.</li>
           <li>Je wachtwoord, enkel als hash. Niemand kan het daaruit aflezen.</li>
           <li>
-            Je profielfoto, als je er een kiest. We verkleinen ze en halen verborgen gegevens zoals de
-            plaats en het toestel eruit.
+            Je profielfoto, als je er een kiest. We verkleinen ze en halen verborgen gegevens zoals de plaats en het
+            toestel eruit.
           </li>
           <li>Per keer dat je je aanmeldt: het tijdstip, je IP-adres en welke browser je gebruikt.</li>
           <li>Je vrienden, vriendschapsverzoeken en wie je blokkeert.</li>
           <li>Welke fuiven je leuk vindt, waar je naartoe gaat en welke uitnodigingen je stuurt of krijgt.</li>
           <li>Je tickets, ook die je teruggeeft, en wanneer en door wie ze gescand zijn.</li>
           <li>
-            Van welke organisaties je lid bent, met je rol, en openstaande uitnodigingen daarvoor die je
-            kreeg of verstuurde.
+            Van welke organisaties je lid bent, met je rol, en openstaande uitnodigingen daarvoor die je kreeg of
+            verstuurde.
           </li>
           <li>
             Welke organisaties je maakte en, tot een moderator beslist, wat je invulde om te laten nagaan wie jullie
@@ -43,28 +42,28 @@ export function PrivacyNl() {
       <Section title="Wie ziet wat?">
         <ul>
           <li>
-            Je profiel is privé tot je het zelf openbaar zet. Anderen zien dan enkel je gebruikersnaam.
-            Je vrienden zien ook je naam en foto.
+            Je profiel is privé tot je het zelf openbaar zet. Anderen zien dan enkel je gebruikersnaam. Je vrienden zien
+            ook je naam en foto.
           </li>
           <li>
-            Zet je je profiel openbaar, dan kan iedereen je naam en foto zien. Wie het webadres van je
-            foto kent, kan ze altijd openen, ook als je profiel privé is.
+            Zet je je profiel openbaar, dan kan iedereen je naam en foto zien. Wie het webadres van je foto kent, kan ze
+            altijd openen, ook als je profiel privé is.
           </li>
           <li>Enkel je vrienden zien naar welke fuiven je gaat. Anderen zien alleen aantallen.</li>
           <li>
-            Neem je een ticket, dan zien de beheerders van de organisatie op de gastenlijst je naam,
-            gebruikersnaam, soort ticket en wanneer je het nam en gescand werd, ook als je profiel
-            privé is. Ze kunnen die lijst downloaden. Redacteurs en scanners krijgen de lijst niet, maar
-            kunnen aan de deur wel een gast op naam opzoeken.
+            Neem je een ticket, dan zien de beheerders van de organisatie op de gastenlijst je naam, gebruikersnaam,
+            soort ticket en wanneer je het nam en gescand werd, ook als je profiel privé is. Ze kunnen die lijst
+            downloaden. Redacteurs en scanners krijgen de lijst niet, maar kunnen aan de deur wel een gast op naam
+            opzoeken.
           </li>
           <li>
-            Ben je lid van een organisatie, dan zien de beheerders je gebruikersnaam en je rol. Nodigen
-            ze je uit, dan zien ze het e-mailadres dat ze daarvoor invulden.
+            Ben je lid van een organisatie, dan zien de beheerders je gebruikersnaam en je rol. Nodigen ze je uit, dan
+            zien ze het e-mailadres dat ze daarvoor invulden.
           </li>
           <li>
-            Maak je een organisatie, dan zien moderatoren je naam, gebruikersnaam, e-mailadres en sinds wanneer je
-            een account hebt, tot ze de organisatie goedkeuren of weigeren. Wat je voor hen invulde, zien ook de
-            andere beheerders van de organisatie.
+            Maak je een organisatie, dan zien moderatoren je naam, gebruikersnaam, e-mailadres en sinds wanneer je een
+            account hebt, tot ze de organisatie goedkeuren of weigeren. Wat je voor hen invulde, zien ook de andere
+            beheerders van de organisatie.
           </li>
           <li>Moderatoren lezen meldingen en zien wie ze stuurde.</li>
           <li>Wie de site technisch beheert, kan bij de databank en de bestanden.</li>
@@ -73,38 +72,37 @@ export function PrivacyNl() {
 
       <Section title="Cookies">
         <p>
-          We gebruiken enkel een cookie om je aangemeld te houden en een om de taal te onthouden die je
-          kiest. Er zijn geen trackers, advertenties of statistieken van derden.
+          We gebruiken enkel een cookie om je aangemeld te houden en een om de taal te onthouden die je kiest. Er zijn
+          geen trackers, advertenties of statistieken van derden.
         </p>
       </Section>
 
       <Section title="Hoelang?">
         <p>
-          We bewaren je gegevens zolang je account bestaat. Verwijder je je account, dan wissen we je
-          profiel, foto, vrienden, tickets en aanmeldingen meteen. Een melding die je deed, blijft
-          bestaan zonder je naam. Een organisatie die je maakte en die nog een andere beheerder heeft, blijft
-          ook bestaan, zonder link met jou. Wacht ze nog op goedkeuring, dan blijft ook de tekst voor de moderator
-          staan. Die tekst wissen we zodra een moderator de organisatie goedkeurt. Weigert een moderator ze, dan wissen
-          we de hele organisatie meteen. Een gastenlijst die een organisatie al downloadde, kunnen wij niet
-          wissen. In back-ups kunnen gegevens nog een tijd blijven staan:{" "}
-          <mark>[IN TE VULLEN: hoelang back-ups bewaard worden]</mark>.
+          We bewaren je gegevens zolang je account bestaat. Verwijder je je account, dan wissen we je profiel, foto,
+          vrienden, tickets en aanmeldingen meteen. Een melding die je deed, blijft bestaan zonder je naam. Een
+          organisatie die je maakte en die nog een andere beheerder heeft, blijft ook bestaan, zonder link met jou.
+          Wacht ze nog op goedkeuring, dan blijft ook de tekst voor de moderator staan. Die tekst wissen we zodra een
+          moderator de organisatie goedkeurt. Weigert een moderator ze, dan wissen we de hele organisatie meteen. Een
+          gastenlijst die een organisatie al downloadde, kunnen wij niet wissen. In back-ups kunnen gegevens nog een
+          tijd blijven staan: <mark>[IN TE VULLEN: hoelang back-ups bewaard worden]</mark>.
         </p>
       </Section>
 
       <Section title="Jonger dan 18?">
         <p>
-          Daarom staat elk profiel standaard op privé. In België kan je vanaf 13 jaar zelf toestemming
-          geven voor het gebruik van je gegevens op een site als deze. Ben je jonger, vraag dan eerst
-          een ouder of voogd om toestemming.
+          Daarom staat elk profiel standaard op privé. In België kan je vanaf 13 jaar zelf toestemming geven voor het
+          gebruik van je gegevens op een site als deze. Ben je jonger, vraag dan eerst een ouder of voogd om
+          toestemming.
         </p>
       </Section>
 
       <Section title="Jouw rechten">
         <p>
-          Bij je instellingen kan je je gegevens aanpassen, downloaden en je account verwijderen. In de
-          download staan geen meldingen van anderen over jou en ook niet wie jou blokkeert, om hen te
-          beschermen. Heb je daar een vraag over, wil je bezwaar maken of lukt iets niet, gebruik dan
-          het contactadres hierboven. Je kan ook een klacht indienen bij de{" "}
+          Bij je instellingen kan je je gegevens aanpassen, downloaden en je account verwijderen. In de download staan
+          geen meldingen van anderen over jou en ook niet wie jou blokkeert, om hen te beschermen. Heb je daar een vraag
+          over, wil je bezwaar maken of lukt iets niet, gebruik dan het contactadres hierboven. Je kan ook een klacht
+          indienen bij de{" "}
           <a className="link" href="https://www.gegevensbeschermingsautoriteit.be">
             Gegevensbeschermingsautoriteit
           </a>

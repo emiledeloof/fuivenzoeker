@@ -88,8 +88,7 @@ const nl = {
   },
   social: {
     label: "Interesse",
-    counts:
-      "{likes, plural, one {# like} other {# likes}} · {going, plural, one {# aanwezige} other {# aanwezigen}}",
+    counts: "{likes, plural, one {# like} other {# likes}} · {going, plural, one {# aanwezige} other {# aanwezigen}}",
     like: "Leuk",
     going: "Ik ga",
     signIn: "Meld je aan om te reageren",
@@ -412,7 +411,7 @@ const nl = {
     add: "Toevoegen",
     remove: "Verwijderen",
     removeLabel: "{name} verwijderen",
-    removeConfirm: "\"{name}\" verwijderen?",
+    removeConfirm: '"{name}" verwijderen?',
   },
   guestList: {
     fileName: "gastenlijst.csv",
@@ -482,8 +481,7 @@ const nl = {
     eventProvince: "Kies een provincie.",
     eventAge: "Vul een minimumleeftijd in tussen 1 en 99, of laat het veld leeg.",
     eventPast: "Deze fuif is al voorbij. Pas de datum aan om ze te publiceren.",
-    eventToPast:
-      "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
+    eventToPast: "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
     eventLocked: "Deze fuif is geannuleerd en kan niet meer aangepast worden.",
     tooManyCancelled: "Je hebt net al veel fuiven geannuleerd. Probeer het later opnieuw.",
     cannotCancel: "Enkel een gepubliceerde fuif die nog niet voorbij is, kan je annuleren.",

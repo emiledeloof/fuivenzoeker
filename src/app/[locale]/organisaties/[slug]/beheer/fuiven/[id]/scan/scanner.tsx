@@ -82,9 +82,7 @@ export function Scanner({ eventId, countUrl, initialCount }: Props) {
             <p>{explanations(shown.status)}</p>
           )}
         </div>
-        <p className="text-center text-lg font-bold">
-          {t("count", count)}
-        </p>
+        <p className="text-center text-lg font-bold">{t("count", count)}</p>
       </div>
 
       <Camera onCode={(code) => check({ code })} />

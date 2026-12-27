@@ -12,11 +12,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/[locale]/a
     <div className="space-y-6">
       {bevestigd && (
         <div className="mx-auto max-w-sm">
-          {error ? (
-            <Message error>{t("notConfirmed")}</Message>
-          ) : (
-            <Message>{t("confirmed")}</Message>
-          )}
+          {error ? <Message error>{t("notConfirmed")}</Message> : <Message>{t("confirmed")}</Message>}
         </div>
       )}
       <LoginForm />

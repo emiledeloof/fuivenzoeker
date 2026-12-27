@@ -16,8 +16,14 @@ test("the weekend runs from Friday to Sunday night, also on those days", () => {
 });
 
 test("the month ends at Belgian midnight, also in December and in summer", () => {
-  assert.deepEqual(range({ wanneer: "maand" }, new Date("2026-12-27T12:00:00Z")), [undefined, "2026-12-31T23:00:00.000Z"]);
-  assert.deepEqual(range({ wanneer: "maand" }, new Date("2027-06-05T12:00:00Z")), [undefined, "2027-06-30T22:00:00.000Z"]);
+  assert.deepEqual(range({ wanneer: "maand" }, new Date("2026-12-27T12:00:00Z")), [
+    undefined,
+    "2026-12-31T23:00:00.000Z",
+  ]);
+  assert.deepEqual(range({ wanneer: "maand" }, new Date("2027-06-05T12:00:00Z")), [
+    undefined,
+    "2027-06-30T22:00:00.000Z",
+  ]);
 });
 
 test("a chosen date wins from a period", () => {
@@ -27,10 +33,7 @@ test("a chosen date wins from a period", () => {
 });
 
 test("invalid parameters are ignored", () => {
-  const filters = parseFilters(
-    { q: ["a", "b"], vanaf: "2027-02-31", wanneer: "ooit", pagina: "-1" },
-    saturday,
-  );
+  const filters = parseFilters({ q: ["a", "b"], vanaf: "2027-02-31", wanneer: "ooit", pagina: "-1" }, saturday);
   assert.deepEqual(filters, { q: "", page: 1, when: "", date: "", from: null, until: null });
   assert.equal(parseFilters({ q: ` ksa\0${"x".repeat(200)}` }, saturday).q.length, 80);
 });

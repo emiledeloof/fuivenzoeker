@@ -15,8 +15,7 @@ export function proxy(request: NextRequest) {
     const wanted = isLocale(cookie) ? cookie : preferredLocale(request.headers.get("accept-language"));
     // Only when someone opens a page: not for a form, nor for what the router and fetch load inside a page.
     const isVisit =
-      ["GET", "HEAD"].includes(request.method) &&
-      (request.headers.get("sec-fetch-dest") ?? "document") === "document";
+      ["GET", "HEAD"].includes(request.method) && (request.headers.get("sec-fetch-dest") ?? "document") === "document";
     if (isVisit && wanted !== defaultLocale) return redirectTo(localePath(wanted, path), request);
   }
 
