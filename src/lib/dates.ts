@@ -1,6 +1,6 @@
 import { languageTags, type Locale } from "../i18n/locales.ts";
 
-const ZONE = "Europe/Brussels"; // the server itself runs in UTC
+export const ZONE = "Europe/Brussels"; // the server itself runs in UTC
 
 const format = (options: Intl.DateTimeFormatOptions) => {
   const formatter = (locale: Locale) => new Intl.DateTimeFormat(languageTags[locale], { ...options, timeZone: ZONE });
@@ -11,6 +11,7 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 export const formatDate = format({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
 export const formatShortDate = format({ weekday: "short", day: "numeric", month: "short" });
 export const formatTime = format({ hour: "2-digit", minute: "2-digit" });
+export const formatTimeWithZone = format({ hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
 
 const at = { nl: "om", en: "at" };
 export const formatDateTime = (date: Date, locale: Locale) =>
