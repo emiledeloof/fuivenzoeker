@@ -31,7 +31,7 @@ import LimitTable from "../../../../components/LimitTable.astro";
 
 ## Mail and notifications
 
-- **Queue a mail in the transaction it is about,** with `queueMail` from `src/lib/mail.ts`. It goes out within seconds and is tried nine times, over 17 hours.
+- **Queue a mail in the transaction it is about,** with `queueMail` from `src/lib/mail.ts`. It normally goes out within seconds and is tried nine times, over 17 hours. Messages from organisers and reminders `canWait`: all other mail goes first.
 - **Mails with a secret link go out once.** `mailInBackground` sends these after the answer and does not store them: people can ask for a new one.
 - **Write a notification in the transaction it is about.** Its text is made when someone reads it, in their language.
 - **No cron job.** `src/lib/jobs.ts` announces changes, sends reminders and mail, and deletes old data. Each instance does that, so claim the work in the transaction that writes the notifications.

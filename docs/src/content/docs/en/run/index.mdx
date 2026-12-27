@@ -34,6 +34,12 @@ No quotes: `docker run --env-file` makes them part of the value.
 - Accepts bodies up to 10 MB.
 - Sends `Strict-Transport-Security`.
 
+## Limits of the mail server
+
+Each instance of the app sends up to 5 mails at the same time. Does your provider allow less? Add it to the end of `SMTP_URL`: `?maxConnections=2` for two at a time, `?rateLimit=10` for at most 10 per second, or `?maxConnections=2&rateLimit=10` for both. With several instances, each one has these limits for itself.
+
+Also check how many mails you may send per hour and per day. A message or a cancellation goes to every visitor of a party.
+
 ## The address it listens on
 
 The image listens on `0.0.0.0`. Leave `HOSTNAME` alone: with `127.0.0.1` pages end in endless redirects. To keep port 3000 closed, use the firewall or publish it only to the proxy.
