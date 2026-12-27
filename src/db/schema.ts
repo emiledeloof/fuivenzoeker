@@ -126,6 +126,7 @@ export const memberInvitation = pgTable(
       .notNull()
       .references(() => organisation.id, cascade),
     email: text().notNull(), // lower case
+    invitedById: text().references(() => user.id, cascade), // null: sent before this was recorded
     role: memberRole().notNull(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     createdAt,

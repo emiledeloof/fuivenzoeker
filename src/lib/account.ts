@@ -141,6 +141,17 @@ export async function exportUser(userId: string) {
       .from(memberInvitation)
       .innerJoin(organisation, eq(organisation.id, memberInvitation.organisationId))
       .where(eq(memberInvitation.email, found.email)),
+    organisationInvitationsSent: await db
+      .select({
+        organisation: organisation.name,
+        email: memberInvitation.email,
+        role: memberInvitation.role,
+        createdAt: memberInvitation.createdAt,
+        expiresAt: memberInvitation.expiresAt,
+      })
+      .from(memberInvitation)
+      .innerJoin(organisation, eq(organisation.id, memberInvitation.organisationId))
+      .where(eq(memberInvitation.invitedById, userId)),
     likes: await db
       .select({ ...eventColumns, createdAt: eventLike.createdAt })
       .from(eventLike)

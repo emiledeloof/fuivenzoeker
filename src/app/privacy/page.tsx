@@ -38,7 +38,10 @@ export default function PrivacyPage() {
           <li>Je vrienden, vriendschapsverzoeken en wie je blokkeert.</li>
           <li>Welke fuiven je leuk vindt, waar je naartoe gaat en welke uitnodigingen je stuurt of krijgt.</li>
           <li>Je tickets, ook die je teruggeeft, en wanneer en door wie ze gescand zijn.</li>
-          <li>Van welke organisaties je lid bent, met je rol, en uitnodigingen daarvoor op jouw e-mailadres.</li>
+          <li>
+            Van welke organisaties je lid bent, met je rol, en openstaande uitnodigingen daarvoor die je
+            kreeg of verstuurde.
+          </li>
           <li>Je berichten in de app, en meldingen die je over iets of iemand doet.</li>
         </ul>
         <p>We gebruiken dit om de site te laten werken en misbruik tegen te gaan. We verkopen niets door.</p>
