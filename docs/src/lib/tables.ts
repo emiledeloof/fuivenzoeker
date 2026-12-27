@@ -23,6 +23,7 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
       event: "A party. It goes from draft to published, and possibly to cancelled, never back.",
       ticket_type: "A kind of ticket for one party, with its capacity and the maximum per person.",
       ticket: "One place for one person. Giving it back sets cancelled_at, checking in sets scanned_at; the row stays.",
+      waiting_list: "Someone waits for a place in a sold-out ticket type. The row goes when they get a ticket.",
       event_like: "Someone likes a party.",
       attendance: "Someone pressed that they are going. Separate from having a ticket.",
     },
@@ -60,4 +61,5 @@ export const limitNames: Record<string, string> = {
   "invite-member": "Inviting members to an organisation",
   mail: "Mails to one address, for each kind: confirmation, new password and invitation",
   report: "Reports",
+  "waiting-list": "Joining a waiting list",
 };
