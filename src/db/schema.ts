@@ -99,7 +99,8 @@ export const organisation = pgTable("organisation", {
   updatedAt,
 });
 
-export const memberRole = pgEnum("member_role", ["admin", "scanner"]);
+// From most to least access: accepting an invitation compares them in this order.
+export const memberRole = pgEnum("member_role", ["admin", "editor", "scanner"]);
 
 export const member = pgTable(
   "member",
@@ -125,6 +126,7 @@ export const memberInvitation = pgTable(
       .notNull()
       .references(() => organisation.id, cascade),
     email: text().notNull(), // lower case
+    invitedById: text().references(() => user.id, cascade), // null: sent before this was recorded
     role: memberRole().notNull(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     createdAt,

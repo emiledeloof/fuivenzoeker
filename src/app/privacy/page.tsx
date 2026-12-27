@@ -38,7 +38,10 @@ export default function PrivacyPage() {
           <li>Je vrienden, vriendschapsverzoeken en wie je blokkeert.</li>
           <li>Welke fuiven je leuk vindt, waar je naartoe gaat en welke uitnodigingen je stuurt of krijgt.</li>
           <li>Je tickets, ook die je teruggeeft, en wanneer en door wie ze gescand zijn.</li>
-          <li>Van welke organisaties je lid bent, met je rol, en uitnodigingen daarvoor op jouw e-mailadres.</li>
+          <li>
+            Van welke organisaties je lid bent, met je rol, en openstaande uitnodigingen daarvoor die je
+            kreeg of verstuurde.
+          </li>
           <li>Je berichten in de app, en meldingen die je over iets of iemand doet.</li>
         </ul>
         <p>We gebruiken dit om de site te laten werken en misbruik tegen te gaan. We verkopen niets door.</p>
@@ -58,7 +61,8 @@ export default function PrivacyPage() {
           <li>
             Neem je een ticket, dan zien de beheerders van de organisatie op de gastenlijst je naam,
             gebruikersnaam, soort ticket en wanneer je het nam en gescand werd, ook als je profiel
-            privé is. Ze kunnen die lijst downloaden. Wie aan de deur scant, kan er ook in zoeken.
+            privé is. Ze kunnen die lijst downloaden. Redacteurs en scanners krijgen de lijst niet, maar
+            kunnen aan de deur wel een gast op naam opzoeken.
           </li>
           <li>
             Ben je lid van een organisatie, dan zien de beheerders je gebruikersnaam en je rol. Nodigen
