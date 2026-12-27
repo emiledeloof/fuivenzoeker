@@ -27,7 +27,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </nav>
         </header>
         <main className="mx-auto max-w-4xl px-4 py-10">{children}</main>
-        <footer className="mx-auto max-w-4xl px-4 pb-6 text-sm">
+        <footer className="mx-auto flex max-w-4xl flex-wrap gap-x-6 px-4 pb-6 text-sm">
+          <Link href="/organisaties" className="link inline-flex min-h-11 items-center">
+            Organiseer een fuif
+          </Link>
           <Link href="/privacy" className="link inline-flex min-h-11 items-center">
             Privacy
           </Link>

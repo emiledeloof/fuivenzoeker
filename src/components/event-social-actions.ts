@@ -34,9 +34,19 @@ export async function setGoing(eventId: string, on: boolean) {
   const found = await findEvent(eventId);
   if (!found) return NOT_FOUND;
   if (!found.isOpen) return CLOSED;
-  if (on) await db.insert(attendance).values({ eventId, userId }).onConflictDoNothing();
-  else await db.delete(attendance).where(and(eq(attendance.eventId, eventId), eq(attendance.userId, userId)));
+  const error = await db.transaction(async (tx) => {
+    // The lock makes this and cancelling the event wait for each other, so nobody misses that notification.
+    const [open] = await tx
+      .select({ id: event.id })
+      .from(event)
+      .where(and(eq(event.id, eventId), eq(event.status, "published")))
+      .for("share");
+    if (!open) return CLOSED;
+    if (on) await tx.insert(attendance).values({ eventId, userId }).onConflictDoNothing();
+    else await tx.delete(attendance).where(and(eq(attendance.eventId, eventId), eq(attendance.userId, userId)));
+  });
   refresh();
+  return error;
 }
 
 export type InviteState = { error?: string; sent?: boolean };
