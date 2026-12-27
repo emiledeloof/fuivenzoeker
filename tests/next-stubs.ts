@@ -18,9 +18,17 @@ export function redirect(url: string) {
   throw new Redirect(url);
 }
 export function refresh() {}
-export function after() {}
+const background: (() => unknown)[] = [];
+export function after(work: () => unknown) {
+  background.push(work);
+}
+/** Runs what the actions so far left for after the response, such as mail. */
+export async function runBackground() {
+  for (const work of background.splice(0)) await work();
+}
 export const getLocale = async () => "nl";
-export const getTranslations = async () => (key: string) => key;
+export const getTranslations = async () => (key: string, values?: object) =>
+  values ? key + JSON.stringify(values) : key;
 
 /** Runs a server action as this user. An action refuses with a text, with { error } or with a 404. */
 export async function as(user: User, action: () => Promise<unknown>) {

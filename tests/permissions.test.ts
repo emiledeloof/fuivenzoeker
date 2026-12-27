@@ -24,20 +24,9 @@ import { db } from "@/db";
 import { event, member, memberInvitation } from "@/db/schema";
 import { deleteUser } from "@/lib/account";
 import { getRole } from "@/lib/organisations";
-import { form, newEvent, newOrganisation, newType, newUser, times } from "./fixtures.ts";
+import { eventForm, form, newEvent, newOrganisation, newType, newUser, times } from "./fixtures.ts";
 import { as } from "./next-stubs.ts";
 
-const eventForm = {
-  title: "Winterfuif",
-  description: "",
-  startsAt: "2099-12-27T21:00",
-  endsAt: "2099-12-28T03:00",
-  venue: "Zaal",
-  address: "Kerkstraat 1",
-  city: "Gent",
-  province: "oost-vlaanderen",
-  minimumAge: "",
-};
 const typeForm = { name: "Standaard", capacity: "10", maxPerUser: "4" };
 
 test("what each role may do", async () => {
