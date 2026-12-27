@@ -10,6 +10,7 @@ import { db } from "@/db";
 import { follower, member, organisation } from "@/db/schema";
 import { localeRedirect } from "@/i18n/redirect";
 import { requireUser } from "@/lib/auth";
+import { flagTexts } from "@/lib/flags";
 import type { Transaction } from "@/lib/friends";
 import { mailModerators } from "@/lib/moderators";
 import { isUuid, parseText, slugify } from "@/lib/validation";
@@ -42,6 +43,7 @@ export async function createOrganisation(form: FormData): Promise<ActionState> {
     let [created] = base === "nieuw" ? [] : await insert(base);
     if (!created) [created] = await insert(`${base}-${randomBytes(3).toString("hex")}`);
     await tx.insert(member).values({ organisationId: created.id, userId: user.id, role: "admin" });
+    await flagTexts(tx, { organisationId: created.id }, [created.name, created.description]);
     await mailModerators(tx, "waiting", { organisation: values.name, path: "/moderatie" });
     return created.slug;
   };

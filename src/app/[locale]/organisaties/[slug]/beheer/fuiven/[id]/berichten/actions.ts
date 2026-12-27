@@ -16,8 +16,8 @@ export async function sendEventMessage(slug: string, eventId: string, form: Form
   // A browser sends each line break as two characters, but counts one.
   const text = parseText(String(form.get("text") ?? "").replaceAll("\r\n", "\n"), 1000);
   if (!text) return { error: t("messageText") };
-  const error = await sendMessage({ id, eventId, senderId: user.id, text });
+  const { error, state } = await sendMessage({ id, eventId, senderId: user.id, text });
   if (error) return { error: t(error) };
   refresh();
-  return { saved: (await getTranslations("eventMessages"))("done") };
+  return { saved: (await getTranslations("eventMessages"))(state === "sent" ? "done" : "held") };
 }

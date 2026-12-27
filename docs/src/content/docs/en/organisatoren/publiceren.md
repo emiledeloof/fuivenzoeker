@@ -32,6 +32,8 @@ Open the party, choose **Messages** and write, for example, that the entrance is
 
 You first see how many people will get it, not who. You cannot take a message back. You can send three per party in 24 hours.
 
+Does it contain a word from our word list, such as a slur or a threat? Then a moderator checks the message first. At **Messages** you see whether it is still waiting, sent or refused.
+
 ## Copying
 
 Do you throw the same party every year? Open the last one on the management page and choose **Copy**. This also works for a party that is over or cancelled.

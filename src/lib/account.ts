@@ -280,7 +280,12 @@ export async function exportUser(userId: string) {
       .leftJoin(eventMessage, eq(eventMessage.id, notification.messageId))
       .where(eq(notification.userId, userId)),
     eventMessagesSent: await db
-      .select({ ...eventColumns, text: eventMessage.text, createdAt: eventMessage.createdAt })
+      .select({
+        ...eventColumns,
+        text: eventMessage.text,
+        state: eventMessage.state,
+        createdAt: eventMessage.createdAt,
+      })
       .from(eventMessage)
       .innerJoin(event, eq(event.id, eventMessage.eventId))
       .where(eq(eventMessage.senderId, userId)),
@@ -299,6 +304,10 @@ export async function exportUser(userId: string) {
       .leftJoin(event, eq(event.id, report.eventId))
       .leftJoin(organisation, eq(organisation.id, report.organisationId))
       .where(eq(report.reporterId, userId)),
+    textsFoundAutomatically: await db
+      .select({ text: report.reason, createdAt: report.createdAt, resolvedAt: report.resolvedAt })
+      .from(report)
+      .where(and(eq(report.userId, userId), eq(report.automatic, true))),
     decisionsAsModerator: await db
       .select({
         decision: moderatorDecision.decision,

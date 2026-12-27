@@ -11,6 +11,7 @@ import { localePath } from "@/i18n/locales";
 import { localeRedirect } from "@/i18n/redirect";
 import { deleteOrganisation } from "@/lib/account";
 import { isUuid, parseText } from "@/lib/validation";
+import { flagTexts } from "@/lib/flags";
 import type { Transaction } from "@/lib/friends";
 import { mailInBackground } from "@/lib/mail";
 import { mailModerators } from "@/lib/moderators";
@@ -47,6 +48,10 @@ export async function updateOrganisation(slug: string, form: FormData): Promise<
       .update(organisation)
       .set({ ...values, logo }) // undefined keeps the current logo
       .where(eq(organisation.id, current.id));
+    if (locked) {
+      const { id: organisationId, name, description } = locked;
+      await flagTexts(tx, { organisationId }, [values.name, values.description], [name, description]);
+    }
     if (locked?.approvedAt && locked.name !== values.name) {
       await mailModerators(tx, "renamed", {
         organisation: values.name,

@@ -1,21 +1,22 @@
-import { isNull } from "drizzle-orm";
+import { eq, isNull } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
-import { organisation, report } from "@/db/schema";
+import { eventMessage, organisation, report } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { Link } from "./link";
 import { Avatar } from "./avatar";
 import { NotificationBell } from "./notification-bell";
 
 async function ModerationLink() {
-  const [t, waiting, reports] = await Promise.all([
+  const [t, waiting, reports, held] = await Promise.all([
     getTranslations("site"),
     db.$count(organisation, isNull(organisation.approvedAt)),
     db.$count(report, isNull(report.resolvedAt)),
+    db.$count(eventMessage, eq(eventMessage.state, "waiting")),
   ]);
   return (
     <Link href="/moderatie" className="link flex min-h-11 items-center whitespace-nowrap max-sm:text-sm">
-      {t("moderation", { count: waiting + reports })}
+      {t("moderation", { count: waiting + reports + held })}
     </Link>
   );
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gt, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
@@ -10,10 +10,11 @@ import { event, notification, organisation, report, session, user } from "@/db/s
 import { translator } from "@/i18n/messages";
 import { deleteOrganisation } from "@/lib/account";
 import { requireUser } from "@/lib/auth";
+import { decideMessage } from "@/lib/event-messages";
 import { cancelEvent } from "@/lib/events";
 import type { Transaction } from "@/lib/friends";
 import { queueMail, siteUrl } from "@/lib/mail";
-import { recordDecision } from "@/lib/moderators";
+import { mailModerators, recordDecision } from "@/lib/moderators";
 import { withinLimit } from "@/lib/rate-limit";
 import { isUuid, parseText } from "@/lib/validation";
 
@@ -44,11 +45,18 @@ export async function createReport(target: unknown, form: FormData): Promise<Rep
   }
 
   const added = await db.transaction(async (tx) => {
-    // One at a time per reporter, so a double click cannot slip past the check below.
-    await tx.select({ id: user.id }).from(user).where(eq(user.id, reporterId)).for("no key update");
-    const open = and(eq(report.reporterId, reporterId), eq(report[kind], id), isNull(report.resolvedAt));
-    if (await tx.$count(report, open)) return false;
+    // One at a time per target, so a double click cannot slip past the check below and only the first one mails.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`report:${id}`}, 0))`);
+    const open = await tx
+      .select({ reporterId: report.reporterId })
+      .from(report)
+      .where(and(eq(report[kind], id), eq(report.automatic, false), isNull(report.resolvedAt)));
+    if (open.some((other) => other.reporterId === reporterId)) return false;
     await tx.insert(report).values({ reporterId, [kind]: id, reason });
+    // Without a mail the report is still on the moderation page.
+    if (open.length === 0 && (await withinLimit(`report-mail:all`, 10, 3600, tx))) {
+      await mailModerators(tx, "reported", { path: "/moderatie" });
+    }
     return true;
   });
   return added ? { done: true } : { error: t("alreadyReported") };
@@ -124,6 +132,14 @@ export async function refuseOrganisation(id: string, form: FormData): Promise<Ac
   if (!refused) return { error: t("alreadyDecided") };
   refresh();
   return {};
+}
+
+export async function decideHeldMessage(id: string, state: "sent" | "refused") {
+  const { id: moderatorId } = await requireModerator(id);
+  if (state !== "sent" && state !== "refused") notFound();
+  const error = await decideMessage(id, moderatorId, state);
+  if (error) return (await getTranslations("errors"))(error);
+  refresh();
 }
 
 export async function resolveReport(reportId: string) {
