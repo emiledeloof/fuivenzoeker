@@ -209,13 +209,25 @@ const eventId = uuid()
 
 export const eventLike = pgTable(
   "event_like",
-  { eventId, userId: text().notNull().references(() => user.id, cascade), createdAt },
+  {
+    eventId,
+    userId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    createdAt,
+  },
   (t) => [primaryKey({ columns: [t.eventId, t.userId] }), index().on(t.userId)],
 );
 
 export const attendance = pgTable(
   "attendance",
-  { eventId, userId: text().notNull().references(() => user.id, cascade), createdAt },
+  {
+    eventId,
+    userId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    createdAt,
+  },
   (t) => [primaryKey({ columns: [t.eventId, t.userId] }), index().on(t.userId)],
 );
 
@@ -223,21 +235,26 @@ export const eventInvite = pgTable(
   "event_invite",
   {
     eventId,
-    senderId: text().notNull().references(() => user.id, cascade),
-    recipientId: text().notNull().references(() => user.id, cascade),
+    senderId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    recipientId: text()
+      .notNull()
+      .references(() => user.id, cascade),
     createdAt,
   },
-  (t) => [
-    primaryKey({ columns: [t.eventId, t.senderId, t.recipientId] }),
-    index().on(t.recipientId),
-  ],
+  (t) => [primaryKey({ columns: [t.eventId, t.senderId, t.recipientId] }), index().on(t.recipientId)],
 );
 
 export const friendship = pgTable(
   "friendship",
   {
-    requesterId: text().notNull().references(() => user.id, cascade),
-    addresseeId: text().notNull().references(() => user.id, cascade),
+    requesterId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    addresseeId: text()
+      .notNull()
+      .references(() => user.id, cascade),
     acceptedAt: timestamp({ withTimezone: true }), // null: still a request
     createdAt,
   },
@@ -256,8 +273,12 @@ export const friendship = pgTable(
 export const block = pgTable(
   "block",
   {
-    blockerId: text().notNull().references(() => user.id, cascade),
-    blockedId: text().notNull().references(() => user.id, cascade),
+    blockerId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    blockedId: text()
+      .notNull()
+      .references(() => user.id, cascade),
     createdAt,
   },
   (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] }), index().on(t.blockedId)],
@@ -275,7 +296,9 @@ export const notification = pgTable(
   "notification",
   {
     id,
-    userId: text().notNull().references(() => user.id, cascade),
+    userId: text()
+      .notNull()
+      .references(() => user.id, cascade),
     type: notificationType().notNull(),
     actorId: text().references(() => user.id, cascade),
     eventId: uuid().references(() => event.id, cascade),
@@ -317,10 +340,7 @@ export const ticketType = pgTable(
     salesEndAt: timestamp({ withTimezone: true }), // null: until the event ends
     createdAt,
   },
-  (t) => [
-    index().on(t.eventId),
-    check("ticket_type_positive", sql`${t.capacity} > 0 and ${t.maxPerUser} > 0`),
-  ],
+  (t) => [index().on(t.eventId), check("ticket_type_positive", sql`${t.capacity} > 0 and ${t.maxPerUser} > 0`)],
 );
 
 export const ticket = pgTable(
@@ -332,7 +352,9 @@ export const ticket = pgTable(
       .notNull()
       .references(() => ticketType.id), // no cascade: a type with tickets cannot be deleted
     eventId,
-    userId: text().notNull().references(() => user.id, cascade),
+    userId: text()
+      .notNull()
+      .references(() => user.id, cascade),
     cancelledAt: timestamp({ withTimezone: true }),
     scannedAt: timestamp({ withTimezone: true }),
     scannedById: text().references(() => user.id, { onDelete: "set null" }),

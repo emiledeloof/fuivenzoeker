@@ -29,10 +29,7 @@ export const betweenFriends = (a: string, b: string) =>
   );
 
 const betweenBlocks = (a: string, b: string) =>
-  or(
-    and(eq(block.blockerId, a), eq(block.blockedId, b)),
-    and(eq(block.blockerId, b), eq(block.blockedId, a)),
-  );
+  or(and(eq(block.blockerId, a), eq(block.blockedId, b)), and(eq(block.blockerId, b), eq(block.blockedId, a)));
 
 /** Joins `user` as the other person in each of the user's friendships and requests. */
 export const otherPerson = (userId: string) =>

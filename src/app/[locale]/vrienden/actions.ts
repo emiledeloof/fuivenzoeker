@@ -89,12 +89,7 @@ export async function removeFriend(otherId: string) {
     await tx.delete(friendship).where(betweenFriends(id, otherId));
     await tx
       .delete(notification)
-      .where(
-        and(
-          betweenNotifications(id, otherId),
-          inArray(notification.type, ["friend_request", "friend_accepted"]),
-        ),
-      );
+      .where(and(betweenNotifications(id, otherId), inArray(notification.type, ["friend_request", "friend_accepted"])));
   });
   refresh();
 }

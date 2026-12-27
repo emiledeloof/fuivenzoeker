@@ -68,7 +68,8 @@ export const auth = betterAuth({
     }),
     after: createAuthMiddleware(async (ctx) => {
       // The user in the normal answer differs in details between a new and a known address.
-      if (ctx.path === "/sign-up/email" && !(ctx.context.returned instanceof APIError)) return ctx.json({ status: true });
+      if (ctx.path === "/sign-up/email" && !(ctx.context.returned instanceof APIError))
+        return ctx.json({ status: true });
     }),
   },
   databaseHooks: {
@@ -91,7 +92,10 @@ export const auth = betterAuth({
           const locale = context.getCookie(LOCALE_COOKIE);
           if (!isLocale(locale)) return;
           const { user } = schema;
-          await db.update(user).set({ locale }).where(and(eq(user.id, session.userId), ne(user.locale, locale)));
+          await db
+            .update(user)
+            .set({ locale })
+            .where(and(eq(user.id, session.userId), ne(user.locale, locale)));
         },
       },
     },

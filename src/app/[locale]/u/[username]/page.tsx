@@ -92,11 +92,7 @@ async function Actions({ userId, relation }: { userId: string; relation: Relatio
   const remove = removeFriend.bind(null, userId);
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-      {relation === "none" && (
-        <ActionButton action={requestFriend.bind(null, userId)}>
-          {t("request")}
-        </ActionButton>
-      )}
+      {relation === "none" && <ActionButton action={requestFriend.bind(null, userId)}>{t("request")}</ActionButton>}
       {relation === "requested" && (
         <ActionButton action={remove} className={quiet}>
           {t("withdraw")}
@@ -104,9 +100,7 @@ async function Actions({ userId, relation }: { userId: string; relation: Relatio
       )}
       {relation === "received" && (
         <>
-          <ActionButton action={acceptFriend.bind(null, userId)}>
-            {tFriends("accept")}
-          </ActionButton>
+          <ActionButton action={acceptFriend.bind(null, userId)}>{tFriends("accept")}</ActionButton>
           <ActionButton action={remove} className={quiet}>
             {tFriends("decline")}
           </ActionButton>
@@ -118,15 +112,9 @@ async function Actions({ userId, relation }: { userId: string; relation: Relatio
         </ActionButton>
       )}
       {relation === "blocked" ? (
-        <ActionButton action={unblockUser.bind(null, userId)}>
-          {tFriends("unblock")}
-        </ActionButton>
+        <ActionButton action={unblockUser.bind(null, userId)}>{tFriends("unblock")}</ActionButton>
       ) : (
-        <ActionButton
-          action={blockUser.bind(null, userId)}
-          className={quiet}
-          confirm={t("blockConfirm")}
-        >
+        <ActionButton action={blockUser.bind(null, userId)} className={quiet} confirm={t("blockConfirm")}>
           {t("block")}
         </ActionButton>
       )}

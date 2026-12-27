@@ -42,7 +42,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/fuiven/[
   const cancelled = status === "cancelled" ? t("metaCancelled") : "";
   const description =
     cancelled +
-    t("metaDescription", { date: formatDateTime(startsAt, locale), venue, city, organisation: found.organisation.name });
+    t("metaDescription", {
+      date: formatDateTime(startsAt, locale),
+      venue,
+      city,
+      organisation: found.organisation.name,
+    });
   const address = localePath(locale, `/fuiven/${slug}`);
   return {
     title,
@@ -75,13 +80,7 @@ export default async function EventPage({ params }: PageProps<"/[locale]/fuiven/
   const { id, title, status, description, poster, startsAt, endsAt, venue, address, city, province, minimumAge } =
     found.event;
   const notice =
-    status === "draft"
-      ? t("draft")
-      : status === "cancelled"
-        ? t("cancelled")
-        : endsAt <= new Date()
-          ? t("over")
-          : null;
+    status === "draft" ? t("draft") : status === "cancelled" ? t("cancelled") : endsAt <= new Date() ? t("over") : null;
   // A night out ends the next morning; only a longer event needs its end date spelled out.
   const spansDays = endsAt.getTime() - startsAt.getTime() > 24 * 3_600_000;
   const map = `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${venue}, ${address}, ${city}` })}`;

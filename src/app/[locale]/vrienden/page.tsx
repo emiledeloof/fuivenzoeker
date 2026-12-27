@@ -47,7 +47,10 @@ export default async function FriendsPage() {
         <Section title={t("incoming")}>
           {incoming.map((p) => (
             <Person key={p.id} {...p}>
-              <ActionButton action={acceptFriend.bind(null, p.id)} aria-label={t("acceptLabel", { username: p.username })}>
+              <ActionButton
+                action={acceptFriend.bind(null, p.id)}
+                aria-label={t("acceptLabel", { username: p.username })}
+              >
                 {t("accept")}
               </ActionButton>
               <ActionButton

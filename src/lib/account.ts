@@ -50,7 +50,10 @@ export async function deleteUser(userId: string) {
       .from(member)
       .where(
         and(
-          inArray(member.organisationId, managed.map(({ id }) => id)),
+          inArray(
+            member.organisationId,
+            managed.map(({ id }) => id),
+          ),
           eq(member.role, "admin"),
           ne(member.userId, userId),
         ),
@@ -82,7 +85,12 @@ export async function deleteOrganisation(organisationId: string, onlyWaiting = f
       .from(event)
       .where(eq(event.organisationId, organisationId));
     // ticket_type refuses to go while it has tickets, and Postgres does not promise which cascade runs first.
-    await tx.delete(ticket).where(inArray(ticket.eventId, events.map(({ id }) => id)));
+    await tx.delete(ticket).where(
+      inArray(
+        ticket.eventId,
+        events.map(({ id }) => id),
+      ),
+    );
     await tx.delete(organisation).where(eq(organisation.id, organisationId));
     return [found.logo, ...events.map(({ poster }) => poster)];
   });

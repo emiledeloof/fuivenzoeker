@@ -287,8 +287,7 @@ const en: Same<typeof nl> = {
     view: "View<sr>: invitation from {name}</sr>",
     none: "You do not belong to an organisation yet. Create one to announce your parties.",
     create: "Create organisation",
-    approval:
-      "A moderator looks at every new organisation once. After that you can publish parties and offer tickets.",
+    approval: "A moderator looks at every new organisation once. After that you can publish parties and offer tickets.",
     proof: "How can a moderator check who you are?",
     proofHint:
       "For example your website, a social media page, or your parish and town. Only moderators and the admins of the organisation see this.",
@@ -412,7 +411,7 @@ const en: Same<typeof nl> = {
     add: "Add",
     remove: "Delete",
     removeLabel: "Delete {name}",
-    removeConfirm: "Delete \"{name}\"?",
+    removeConfirm: 'Delete "{name}"?',
   },
   guestList: {
     fileName: "guest-list.csv",
@@ -530,8 +529,7 @@ const en: Same<typeof nl> = {
     onlyAdmin: "Only admin of {names}. Arrange another admin first or delete the organisation.",
     tooManyDeletions: "Too many attempts. Try again in fifteen minutes.",
     password: "Your password is incorrect.",
-    youAreOnlyAdmin:
-      "You are the only admin of {names}. Make someone else an admin first or delete the organisation.",
+    youAreOnlyAdmin: "You are the only admin of {names}. Make someone else an admin first or delete the organisation.",
   },
   mail: {
     verifySubject: "Confirm your email address",

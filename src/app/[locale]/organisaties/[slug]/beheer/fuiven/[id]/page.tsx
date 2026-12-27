@@ -9,7 +9,9 @@ import { DraftButtons, EventFields } from "../event-fields";
 
 export const generateMetadata = pageTitle("manageEvent");
 
-export default async function ManageEventPage({ params }: PageProps<"/[locale]/organisaties/[slug]/beheer/fuiven/[id]">) {
+export default async function ManageEventPage({
+  params,
+}: PageProps<"/[locale]/organisaties/[slug]/beheer/fuiven/[id]">) {
   const { slug, id } = await params;
   const { organisation, event, role } = await requireEvent(slug, id);
   const [locale, t, statuses] = await Promise.all([
@@ -53,18 +55,12 @@ export default async function ManageEventPage({ params }: PageProps<"/[locale]/o
       )}
 
       {role === "admin" && event.status === "published" && event.endsAt > new Date() && (
-        <ActionForm
-          action={cancelPublishedEvent.bind(null, slug, id)}
-          confirm={t("cancelConfirm")}
-        >
+        <ActionForm action={cancelPublishedEvent.bind(null, slug, id)} confirm={t("cancelConfirm")}>
           <button className="link min-h-11 cursor-pointer text-stamp">{t("cancel")}</button>
         </ActionForm>
       )}
       {role === "admin" && event.status === "draft" && (
-        <ActionForm
-          action={deleteEvent.bind(null, slug, id)}
-          confirm={t("deleteDraftConfirm")}
-        >
+        <ActionForm action={deleteEvent.bind(null, slug, id)} confirm={t("deleteDraftConfirm")}>
           <button className="link min-h-11 cursor-pointer text-stamp">{t("deleteDraft")}</button>
         </ActionForm>
       )}

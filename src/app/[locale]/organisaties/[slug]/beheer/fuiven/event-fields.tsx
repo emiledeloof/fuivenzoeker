@@ -23,7 +23,11 @@ export function EventFields({ event }: { event?: InferSelectModel<typeof eventTa
       {event?.poster && (
         // Already resized on upload, so next/image has nothing to add.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/uploads/${event.poster}`} alt={t("currentPoster")} className="max-h-64 rounded-lg border-2 border-ink" />
+        <img
+          src={`/uploads/${event.poster}`}
+          alt={t("currentPoster")}
+          className="max-h-64 rounded-lg border-2 border-ink"
+        />
       )}
       <Field
         label={event?.poster ? t("newPoster") : t("poster")}

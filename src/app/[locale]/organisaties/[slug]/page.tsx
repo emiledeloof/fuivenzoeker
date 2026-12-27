@@ -50,9 +50,7 @@ export default async function OrganisationPage({ params }: PageProps<"/[locale]/
           )}
         </div>
       </header>
-      {found.description && (
-        <p className="max-w-prose break-words whitespace-pre-line">{found.description}</p>
-      )}
+      {found.description && <p className="max-w-prose break-words whitespace-pre-line">{found.description}</p>}
       <section className="space-y-4">
         <h2 className="text-2xl font-extrabold">{t("upcoming")}</h2>
         {events.length > 0 ? (
