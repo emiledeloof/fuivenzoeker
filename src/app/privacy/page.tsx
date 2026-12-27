@@ -58,7 +58,8 @@ export default function PrivacyPage() {
           <li>
             Neem je een ticket, dan zien de beheerders van de organisatie op de gastenlijst je naam,
             gebruikersnaam, soort ticket en wanneer je het nam en gescand werd, ook als je profiel
-            privé is. Ze kunnen die lijst downloaden. Wie aan de deur scant, kan er ook in zoeken.
+            privé is. Ze kunnen die lijst downloaden. Redacteurs en scanners krijgen de lijst niet, maar
+            kunnen aan de deur wel een gast op naam opzoeken.
           </li>
           <li>
             Ben je lid van een organisatie, dan zien de beheerders je gebruikersnaam en je rol. Nodigen

@@ -5,21 +5,20 @@ import { refresh } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import type { ActionState } from "@/components/action-form";
 import { db } from "@/db";
-import { event, member, memberInvitation, organisation } from "@/db/schema";
+import { event, member, memberInvitation, memberRole, organisation } from "@/db/schema";
 import { deleteOrganisation } from "@/lib/account";
 import { isUuid, parseText } from "@/lib/validation";
 import { sendMail } from "@/lib/mail";
 import { withinLimit } from "@/lib/rate-limit";
+import type { Role } from "@/lib/roles";
 import { deleteUpload, saveAvatar } from "@/lib/uploads";
 import { BAD_IMAGE, parseOrganisation, saveImage } from "../../form-values";
 import { roles } from "../../labels";
 import { requireAdmin, requireMember } from "./access";
 
-type Role = keyof typeof roles;
-
 function parseRole(form: FormData): Role {
-  const role = form.get("role");
-  if (role !== "admin" && role !== "scanner") notFound();
+  const role = memberRole.enumValues.find((value) => value === form.get("role"));
+  if (!role) notFound();
   return role;
 }
 

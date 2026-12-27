@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { formatShortDate, formatTime, toLocalInput } from "@/lib/dates";
+import { canEdit } from "@/lib/roles";
 import { getGuests, getManagedEvent, getScanCount, getTicketTypes } from "@/lib/tickets";
 import { parseText } from "@/lib/validation";
 import { RemoveType, TypeForm } from "./type-form";
@@ -18,12 +19,12 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
   const [{ slug, id }, { zoek }] = await Promise.all([params, searchParams]);
   const user = await requireUser();
   const managed = await getManagedEvent(id, user.id);
-  if (managed?.role !== "admin" || managed.organisationSlug !== slug) notFound();
+  if (!managed || !canEdit(managed.role) || managed.organisationSlug !== slug) notFound();
 
   const search = parseText(zoek, 80) ?? "";
   const [types, guests, counts] = await Promise.all([
     getTicketTypes(id),
-    getGuests(id, search, MOST_GUESTS + 1),
+    managed.role === "admin" ? getGuests(id, search, MOST_GUESTS + 1) : null,
     getScanCount(id),
   ]);
   const base = `/organisaties/${slug}/beheer/fuiven/${id}`;
@@ -73,7 +74,7 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-extrabold">Gastenlijst</h2>
+        <h2 className="text-2xl font-extrabold">{guests ? "Gastenlijst" : "Aan de deur"}</h2>
         <p>
           {counts.scanned} van {counts.total} gescand
         </p>
@@ -81,48 +82,54 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
           <Link href={`${base}/scan`} className="link flex min-h-11 items-center">
             Tickets scannen
           </Link>
-          <a href={`${base}/tickets/gastenlijst`} download className="link flex min-h-11 items-center">
-            Downloaden als CSV
-          </a>
+          {guests && (
+            <a href={`${base}/tickets/gastenlijst`} download className="link flex min-h-11 items-center">
+              Downloaden als CSV
+            </a>
+          )}
         </div>
-        <Form action={`${base}/tickets`} className="flex gap-3">
-          <input
-            type="search"
-            name="zoek"
-            defaultValue={search}
-            maxLength={80}
-            aria-label="Zoek een gast op naam"
-            placeholder="Naam"
-            className="input"
-          />
-          <button className="button">Zoeken</button>
-        </Form>
-        {guests.length === 0 && <p>{search ? "Geen gasten gevonden." : "Nog niemand heeft een ticket."}</p>}
-        <ul className="divide-y">
-          {guests.slice(0, MOST_GUESTS).map((guest) => (
-            <li key={guest.ticketId} className="flex items-center justify-between gap-4 py-3">
-              <div className="min-w-0">
-                <p className="font-semibold break-words">{guest.name}</p>
-                <p className="text-sm break-words">
-                  @{guest.username}, {guest.typeName}
-                </p>
-              </div>
-              <p className="shrink-0 text-right text-sm">
-                {guest.scannedAt ? (
-                  <>
-                    Gescand
-                    <br />
-                    {formatShortDate(guest.scannedAt)} {formatTime(guest.scannedAt)}
-                  </>
-                ) : (
-                  "Niet gescand"
-                )}
-              </p>
-            </li>
-          ))}
-        </ul>
-        {guests.length > MOST_GUESTS && (
-          <p>Je ziet de eerste {MOST_GUESTS} tickets. Zoek op naam om de rest te vinden.</p>
+        {guests && (
+          <>
+            <Form action={`${base}/tickets`} className="flex gap-3">
+              <input
+                type="search"
+                name="zoek"
+                defaultValue={search}
+                maxLength={80}
+                aria-label="Zoek een gast op naam"
+                placeholder="Naam"
+                className="input"
+              />
+              <button className="button">Zoeken</button>
+            </Form>
+            {guests.length === 0 && <p>{search ? "Geen gasten gevonden." : "Nog niemand heeft een ticket."}</p>}
+            <ul className="divide-y">
+              {guests.slice(0, MOST_GUESTS).map((guest) => (
+                <li key={guest.ticketId} className="flex items-center justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold break-words">{guest.name}</p>
+                    <p className="text-sm break-words">
+                      @{guest.username}, {guest.typeName}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-right text-sm">
+                    {guest.scannedAt ? (
+                      <>
+                        Gescand
+                        <br />
+                        {formatShortDate(guest.scannedAt)} {formatTime(guest.scannedAt)}
+                      </>
+                    ) : (
+                      "Niet gescand"
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            {guests.length > MOST_GUESTS && (
+              <p>Je ziet de eerste {MOST_GUESTS} tickets. Zoek op naam om de rest te vinden.</p>
+            )}
+          </>
         )}
       </section>
     </div>
