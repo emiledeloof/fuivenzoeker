@@ -44,6 +44,9 @@ export default async function ManageEventPage({
             {t("messages")}
           </Link>
         )}
+        <Link href={`${base}/fuiven/${id}/statistieken`} className="link py-3">
+          {t("statistics")}
+        </Link>
         <Link href={`${base}/fuiven/nieuw?kopie=${id}`} className="link py-3">
           {t("copy")}
         </Link>

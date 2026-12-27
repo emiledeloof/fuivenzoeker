@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { and, eq } from "drizzle-orm";
-import { requireMember } from "@/app/[locale]/organisaties/[slug]/beheer/access";
+import { requireEvent, requireMember } from "@/app/[locale]/organisaties/[slug]/beheer/access";
 import {
   changeRole,
   inviteMember,
@@ -42,6 +42,7 @@ test("what each role may do", async () => {
     "add a ticket type": "editor",
     "remove a ticket type": "editor",
     "send a message": "editor",
+    "see the statistics": "editor",
     "cancel an event": "admin",
     "delete a draft": "admin",
     "edit the organisation": "admin",
@@ -76,6 +77,7 @@ test("what each role may do", async () => {
       "add a ticket type": () => saveType(eventId, null, {}, form(typeForm)),
       "remove a ticket type": () => removeType(eventId, typeId),
       "send a message": () => sendEventMessage(slug, eventId, form({ id: randomUUID(), text: "Hoi" })),
+      "see the statistics": async () => void (await requireEvent(slug, eventId)),
       "cancel an event": () => cancelPublishedEvent(slug, eventId),
       "delete a draft": () => deleteEvent(slug, draftId),
       "edit the organisation": () => updateOrganisation(slug, form({ name: "Scouts", description: "" })),
