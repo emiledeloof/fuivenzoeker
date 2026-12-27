@@ -13,14 +13,21 @@ import { readUpload, savePoster } from "@/lib/uploads";
 import { newEvent, newFuif, newOrganisation, newType, newUser, times } from "./fixtures.ts";
 
 const upload = async () =>
-  (await savePoster(await sharp({ create: { width: 9, height: 9, channels: 3, background: "red" } }).png().toBuffer()))!;
+  (await savePoster(
+    await sharp({ create: { width: 9, height: 9, channels: 3, background: "red" } })
+      .png()
+      .toBuffer(),
+  ))!;
 
 /** The tables with a row that mentions one of the values in any column, so a new table is checked too. */
 async function tablesWith(...values: string[]) {
   const found: string[] = [];
   for (const table of Object.values(schema)) {
     if (!is(table, PgTable)) continue;
-    const mentions = sql.join(values.map((value) => sql`strpos(${table}::text, ${value}) > 0`), sql` or `);
+    const mentions = sql.join(
+      values.map((value) => sql`strpos(${table}::text, ${value}) > 0`),
+      sql` or `,
+    );
     if (await db.$count(table, mentions)) found.push(getTableName(table));
   }
   return found.sort();
@@ -63,7 +70,9 @@ test("deleting an account leaves nothing of it behind", async () => {
   ]);
   await db.update(schema.organisation).set({ createdById: id }).where(eq(schema.organisation.id, organisation.id));
   // Of all tables only these have nothing to do with a user. A new table must be added above or here.
-  const all = Object.values(schema).filter((table) => is(table, PgTable)).map((table) => getTableName(table));
+  const all = Object.values(schema)
+    .filter((table) => is(table, PgTable))
+    .map((table) => getTableName(table));
   // action_limit keeps the id in its keys until the next clean-up: by then it is a random id without a person behind it.
   const without = ["action_limit", "event", "rate_limit", "ticket_type"];
   assert.deepEqual(await tablesWith(id, email), all.filter((name) => !without.includes(name)).sort());

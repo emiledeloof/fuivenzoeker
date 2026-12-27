@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { and, eq } from "drizzle-orm";
-import { acceptFriend, blockUser, findUser, removeFriend, requestFriend, unblockUser } from "@/app/vrienden/actions";
+import {
+  acceptFriend,
+  blockUser,
+  findUser,
+  removeFriend,
+  requestFriend,
+  unblockUser,
+} from "@/app/[locale]/vrienden/actions";
 import { inviteFriends } from "@/components/event-social-actions";
 import { db } from "@/db";
 import { eventInvite, notification } from "@/db/schema";
@@ -33,7 +40,10 @@ test("only the person who was asked can accept a friend request", async () => {
   assert.equal(await as(c, () => acceptFriend(a.id)), "refused");
   assert.deepEqual(await getFriends(a.id), []);
   assert.equal(await as(b, () => acceptFriend(a.id)), "ok");
-  assert.deepEqual((await getFriends(a.id)).map(({ id }) => id), [b.id]);
+  assert.deepEqual(
+    (await getFriends(a.id)).map(({ id }) => id),
+    [b.id],
+  );
   await as(b, () => removeFriend(a.id));
   assert.equal(await getRelation(a.id, b.id), "none");
 });
@@ -74,5 +84,8 @@ test("invitations for an event only reach friends", async () => {
   both.append("friend", stranger.id);
   await as(a, () => inviteFriends(event.id, both));
   const invited = await db.select().from(eventInvite).where(eq(eventInvite.senderId, a.id));
-  assert.deepEqual(invited.map(({ recipientId }) => recipientId), [b.id]);
+  assert.deepEqual(
+    invited.map(({ recipientId }) => recipientId),
+    [b.id],
+  );
 });

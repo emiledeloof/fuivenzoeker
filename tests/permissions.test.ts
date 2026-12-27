@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { and, eq } from "drizzle-orm";
-import { requireMember } from "@/app/organisaties/[slug]/beheer/access";
+import { requireMember } from "@/app/[locale]/organisaties/[slug]/beheer/access";
 import {
   changeRole,
   inviteMember,
@@ -9,17 +9,17 @@ import {
   removeMember,
   removeOrganisation,
   updateOrganisation,
-} from "@/app/organisaties/[slug]/beheer/actions";
+} from "@/app/[locale]/organisaties/[slug]/beheer/actions";
 import {
   cancelPublishedEvent,
   createEvent,
   deleteEvent,
   updateEvent,
-} from "@/app/organisaties/[slug]/beheer/fuiven/actions";
-import { scan } from "@/app/organisaties/[slug]/beheer/fuiven/[id]/scan/actions";
-import { removeType, saveType } from "@/app/organisaties/[slug]/beheer/fuiven/[id]/tickets/actions";
-import { approveOrganisation } from "@/app/moderatie/actions";
-import { acceptInvitation } from "@/app/uitnodiging/[id]/actions";
+} from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/actions";
+import { scan } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/scan/actions";
+import { removeType, saveType } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/tickets/actions";
+import { approveOrganisation } from "@/app/[locale]/moderatie/actions";
+import { acceptInvitation } from "@/app/[locale]/uitnodiging/[id]/actions";
 import { db } from "@/db";
 import { event, member, memberInvitation } from "@/db/schema";
 import { deleteUser } from "@/lib/account";

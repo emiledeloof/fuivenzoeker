@@ -19,7 +19,8 @@ export function redirect(url: string) {
 }
 export function refresh() {}
 export function after() {}
-export async function sendMail() {}
+export const getLocale = async () => "nl";
+export const getTranslations = async () => (key: string) => key;
 
 /** Runs a server action as this user. An action refuses with a text, with { error } or with a 404. */
 export async function as(user: User, action: () => Promise<unknown>) {

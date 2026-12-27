@@ -54,7 +54,10 @@ export async function newEvent(organisationId: string, values: Partial<typeof ev
 }
 
 export async function newType(eventId: string, capacity: number, maxPerUser = capacity) {
-  const [created] = await db.insert(ticketType).values({ eventId, name: "Standaard", capacity, maxPerUser }).returning();
+  const [created] = await db
+    .insert(ticketType)
+    .values({ eventId, name: "Standaard", capacity, maxPerUser })
+    .returning();
   return created;
 }
 
