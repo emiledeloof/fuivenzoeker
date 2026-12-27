@@ -1,0 +1,39 @@
+---
+title: Configuration
+description: What the platform needs, and a form that writes the settings.
+sidebar:
+  order: 1
+---
+
+import EnvBuilder from "../../../../components/EnvBuilder.astro";
+import EnvTable from "../../../../components/EnvTable.astro";
+
+You need Postgres, an SMTP server, a volume for images and a proxy with HTTPS. Fill in the form, then continue with [containers](containers/) or [Kubernetes](kubernetes/).
+
+<EnvBuilder />
+
+## The settings
+
+<EnvTable />
+
+```ini title="fuivenzoeker.env (example)"
+DATABASE_URL=postgres://fuivenzoeker:PASSWORD@postgres:5432/fuivenzoeker
+BETTER_AUTH_URL=https://parties.example.org
+BETTER_AUTH_SECRET=OUTPUT_OF_openssl_rand_-base64_32
+SMTP_URL=smtp://USER:PASSWORD@smtp.example.org:587
+MAIL_FROM=Fuivenzoeker <noreply@example.org>
+UPLOAD_DIR=/data/uploads
+```
+
+No quotes: `docker run --env-file` makes them part of the value.
+
+## The proxy
+
+- Terminates HTTPS and forwards to port 3000, with the original `Host`.
+- **Overwrites** `X-Forwarded-For` with exactly one address, without a port. Otherwise all visitors share one limit on signing in.
+- Accepts bodies up to 10 MB.
+- Sends `Strict-Transport-Security`.
+
+## The privacy page
+
+Fill in the marked placeholders before you build the image: `src/app/[locale]/privacy/privacy-nl.tsx` and `src/app/[locale]/privacy/privacy-en.tsx`.

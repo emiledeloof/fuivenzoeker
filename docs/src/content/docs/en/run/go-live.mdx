@@ -1,0 +1,48 @@
+---
+title: Go-live checklist
+description: The last checks, including the first moderator.
+sidebar:
+  order: 5
+---
+
+import Checklist from "../../../../components/Checklist.astro";
+
+- [ ] The placeholders on the privacy page are filled in
+- [ ] HTTP redirects to HTTPS, and port 3000 and the database are closed to the internet
+- [ ] A confirmation mail arrives at another provider, and not as spam
+- [ ] Two moderators are appointed (see below)
+- [ ] The app sees the address of the visitor (see below)
+- [ ] A backup runs every day, and you restored one
+- [ ] You published a party with a poster and scanned a ticket with a phone
+- [ ] Something warns you when /api/health does not answer 200
+
+<Checklist />
+
+## Appoint a moderator
+
+Without one, no organisation can publish. The person first creates an account, then you run:
+
+```sh
+docker compose exec postgres psql -U fuivenzoeker -c "update \"user\" set is_moderator = true where username = 'their-username'"
+```
+
+`UPDATE 0` means that the username is wrong. Use `false` to undo it.
+
+## Check the visitor address
+
+Sign in with a made-up address:
+
+```sh
+curl -i https://parties.example.org/api/auth/sign-in/email \
+  -H 'Content-Type: application/json' -H 'Origin: https://parties.example.org' \
+  -H 'X-Forwarded-For: 203.0.113.9' \
+  -d '{"email":"you@example.org","password":"YOUR_PASSWORD"}'
+```
+
+Then look at the newest session:
+
+```sh
+docker compose exec postgres psql -U fuivenzoeker -c "select ip_address from session order by created_at desc limit 1"
+```
+
+It must be your own public address. If it is `203.0.113.9` or the address of the proxy, fix [the proxy](../#the-proxy).

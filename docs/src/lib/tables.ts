@@ -1,0 +1,64 @@
+/** What each table is for, by area. The checks compare the names with the database. */
+export const areas: { name: string; tables: Record<string, string> }[] = [
+  {
+    name: "Accounts",
+    tables: {
+      user: "Someone with an account. The username is public; name and photo only when the profile is public or the viewer is a friend.",
+      session: "One row per browser that is signed in. Better Auth reads and writes it.",
+      account: "How someone signs in. For now always a password, stored as a hash.",
+      verification: "Short-lived tokens, such as the one in a password reset link.",
+    },
+  },
+  {
+    name: "Organisations",
+    tables: {
+      organisation: "A youth group. It can publish once approved_at is set by a moderator.",
+      member: "Who belongs to an organisation, with exactly one role.",
+      member_invitation: "An open invitation to become a member. Its id is the secret in the mailed link, and it goes when it is accepted.",
+    },
+  },
+  {
+    name: "Parties and tickets",
+    tables: {
+      event: "A party. It goes from draft to published, and possibly to cancelled, never back.",
+      ticket_type: "A kind of ticket for one party, with its capacity and the maximum per person.",
+      ticket: "One place for one person. Giving it back sets cancelled_at, checking in sets scanned_at; the row stays.",
+      event_like: "Someone likes a party.",
+      attendance: "Someone pressed that they are going. Separate from having a ticket.",
+    },
+  },
+  {
+    name: "Friends and messages",
+    tables: {
+      friendship: "A friend request, or a friendship once accepted_at is set. One row per pair, whoever asked first.",
+      block: "Someone blocked someone. Blocking removes the friendship and their invitations to each other.",
+      event_invite: "Someone invited a friend to a party.",
+      notification: "A message in the app. Its type says which of actor, event and organisation it is about.",
+    },
+  },
+  {
+    name: "Safety",
+    tables: {
+      report: "A report about exactly one user, party or organisation.",
+      action_limit: "Counters of withinLimit, the limits on actions of the app itself.",
+      rate_limit: "Counters of Better Auth for its own endpoints, such as signing in.",
+    },
+  },
+];
+
+/** What each counted action is; the numbers come from the code. */
+export const limitNames: Record<string, string> = {
+  "cancel-event": "Cancelling parties",
+  "change-event": "Changing the time or place of one published party, whoever does it",
+  claim: "Taking tickets (attempts, not tickets)",
+  "create-event": "Creating parties",
+  "create-organisation": "Creating organisations",
+  "delete-account": "Attempts to delete the account, because it asks for the password",
+  "find-user": "Looking up a username",
+  friend: "Friend requests",
+  image: "Uploading images",
+  invite: "Inviting friends to a party (one submit, whatever the number of friends)",
+  "invite-member": "Inviting members to an organisation",
+  mail: "Mails to one address, for each kind: confirmation, new password and invitation",
+  report: "Reports",
+};

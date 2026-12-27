@@ -57,7 +57,7 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
     return { error: t("eventToPast") };
   }
   const isNews = current.status === "published" && findChanges(storeDetails(current), values).length > 0;
-  if (isNews && !(await withinLimit(`change-event:${id}`, 10, 24 * 3600))) {
+  if (isNews && !(await withinLimit(`change-event:${id}`, 10, 86400))) {
     return { error: t("tooManyChanges") };
   }
   const { image: poster, error: imageError } = await saveImage(form.get("poster"), savePoster, user.id);

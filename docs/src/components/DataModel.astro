@@ -1,0 +1,182 @@
+---
+import { readDatabase } from "../lib/app.ts";
+import { areas } from "../lib/tables.ts";
+
+const { enums, tables } = readDatabase();
+const get = (name: string) => tables.find((table) => table.name === name);
+const pointingAt = (name: string) => [
+  ...new Set(tables.filter(({ columns }) => columns.some(({ to }) => to === name)).map((table) => table.name)),
+];
+const meaning: Record<string, string> = {
+  cascade: "goes along when that row is deleted",
+  "set null": "becomes empty when that row is deleted",
+  "no action": "blocks deleting that row",
+};
+---
+
+<data-model>
+  <nav class="tables not-content" aria-label="Tables">
+    {
+      areas.map((area) => (
+        <div>
+          <strong>{area.name}</strong>
+          <ul>
+            {Object.keys(area.tables).map((name) => (
+              <li>
+                <a href={`#table-${name}`}>{name}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </nav>
+  {
+    areas.flatMap((area) =>
+      Object.entries(area.tables).map(([name, description]) => {
+        const table = get(name);
+        if (!table) return null; // the checks report this
+        const points = [...new Set(table.columns.flatMap(({ to }) => to ?? []))];
+        const pointed = pointingAt(name);
+        return (
+          <section class="table not-content" id={`table-${name}`} aria-label={name} tabindex="-1">
+            <h3>{name}</h3>
+            <p>{description}</p>
+            <div class="neighbours">
+              <p>
+                Points at:{" "}
+                {points.length ? points.map((to) => <a href={`#table-${to}`}>{to}</a>) : "nothing"}
+              </p>
+              <p>
+                Pointed at by:{" "}
+                {pointed.length ? pointed.map((from) => <a href={`#table-${from}`}>{from}</a>) : "nothing"}
+              </p>
+            </div>
+            <ul class="columns">
+              {table.columns.map((column) => (
+                <li>
+                  <code>{column.name}</code> <span>{column.type}</span>
+                  {column.primaryKey && <span class="tag">key</span>}
+                  {!column.notNull && <span class="tag">may be empty</span>}
+                  {column.to && (
+                    <small>
+                      → <a href={`#table-${column.to}`}>{column.to}</a>, {meaning[column.onDelete!] ?? column.onDelete}
+                    </small>
+                  )}
+                  {enums[column.type] && <small>{enums[column.type].join(", ")}</small>}
+                </li>
+              ))}
+            </ul>
+            {table.unique.length > 0 && <p>Unique: {table.unique.map((columns, i) => <>{i > 0 && "; "}<code>{columns}</code></>)}</p>}
+          </section>
+        );
+      }),
+    )
+  }
+</data-model>
+
+<style>
+  data-model {
+    display: block;
+  }
+  .tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1rem;
+    margin-block: 1.5rem;
+  }
+  .tables ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .tables a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  a {
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+  .tables a[aria-current] {
+    background: var(--flyer);
+    color: var(--ink);
+    padding-inline: 0.5rem;
+    border-radius: 0.5rem;
+  }
+  .table {
+    border: 2px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--card);
+    padding: 1rem;
+    margin-block: 1rem;
+    overflow-wrap: anywhere;
+    scroll-margin-top: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height) + 1rem);
+  }
+  .table[hidden] {
+    display: none;
+  }
+  .table > * + * {
+    margin-top: 0.75rem;
+  }
+  .table h3 {
+    font-size: 1.4rem;
+  }
+  .neighbours a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-right: 0.75rem;
+  }
+  .columns {
+    list-style: none;
+    padding: 0;
+  }
+  .columns li {
+    padding: 0.4rem 0;
+    border-top: 1px solid var(--sl-color-gray-5);
+  }
+  .columns small {
+    display: block;
+  }
+  .columns span {
+    font-size: 0.9rem;
+  }
+  .tag {
+    border: 1px solid currentColor;
+    border-radius: 0.3rem;
+    padding: 0 0.3rem;
+    margin-left: 0.4rem;
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  // Every table is on the page. This shows one at a time and follows the address, so links and the back button work.
+  customElements.define(
+    "data-model",
+    class extends HTMLElement {
+      connectedCallback() {
+        const tables = [...this.querySelectorAll<HTMLElement>("section.table")];
+        const show = (isFirst = false) => {
+          const chosen = tables.find(({ id }) => id === location.hash.slice(1));
+          if (!chosen && !isFirst) return;
+          const visible = chosen ?? tables[0];
+          for (const table of tables) table.hidden = table !== visible;
+          for (const link of this.querySelectorAll(".tables a")) {
+            if (link.getAttribute("href") === `#${visible.id}`) link.setAttribute("aria-current", "true");
+            else link.removeAttribute("aria-current");
+          }
+          if (chosen) {
+            chosen.focus({ preventScroll: true });
+            chosen.scrollIntoView({ block: "nearest" });
+          }
+        };
+        addEventListener("hashchange", () => show());
+        show(true);
+      }
+    },
+  );
+</script>

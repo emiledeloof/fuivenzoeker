@@ -1,0 +1,27 @@
+---
+title: Een fuif publiceren
+description: Een fuif online zetten, aanpassen of annuleren.
+sidebar:
+  order: 3
+---
+
+1. Kies op de beheerpagina **Nieuwe fuif** en vul alles in.
+2. Kies **Opslaan als concept**. Enkel leden zien een concept.
+3. Werk je met tickets? [Voeg ze nu toe](../tickets/).
+4. Kies **Opslaan en publiceren**.
+
+![De onderkant van een concept, met de knoppen om op te slaan en te publiceren](../../../assets/nl/publish.webp)
+
+Publiceren kan pas als een moderator je organisatie heeft goedgekeurd.
+
+## Aanpassen
+
+Open de fuif op de beheerpagina, pas ze aan en kies **Opslaan**.
+
+Verander je bij een gepubliceerde fuif het begin, het einde of de plaats? Dan hoort wie gaat of een ticket heeft na ongeveer vijf minuten wat er verandert. Pas je in die tijd nog iets aan, dan blijft het bij één bericht. Dat kan tien keer per dag.
+
+## Annuleren
+
+Een beheerder kiest **Fuif annuleren** onderaan de fuif. Dat kan je niet ongedaan maken.
+
+Wie gaat of een ticket heeft, krijgt een melding. Wie een ticket heeft, krijgt ook een mail.
