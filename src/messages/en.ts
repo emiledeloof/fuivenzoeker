@@ -412,6 +412,10 @@ const en: Same<typeof nl> = {
     tickets: "Tickets",
     scan: "Scan",
     messages: "Messages",
+    copy: "Copy",
+    copyOf: "This is a copy of {title}. Choose a new start and end. Nothing has been saved yet.",
+    copyTypes:
+      "The ticket types come along: {types}. The times from and until which they are available do not: set those under Tickets after saving.",
     cancelled: "This party has been cancelled. Visitors can see that on the page of the party.",
     cancel: "Cancel party",
     cancelConfirm:
@@ -588,6 +592,7 @@ const en: Same<typeof nl> = {
       "Choose how visitors can pay. Cloakroom can be at most 100 characters long, getting there and home at most 500.",
     eventPast: "This party is already over. Change the date to publish it.",
     eventToPast: "You cannot move a published party to the past. Only an admin can cancel it.",
+    eventCopyGone: "The party you are copying no longer exists. Nothing has been saved. Create a new party.",
     eventLocked: "This party has been cancelled and can no longer be changed.",
     tooManyChanges:
       "The date, place or minimum age of this party has already changed many times today. Try again tomorrow.",

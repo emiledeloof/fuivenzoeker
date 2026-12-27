@@ -32,6 +32,12 @@ Open the party, choose **Messages** and write, for example, that the entrance is
 
 You first see how many people will get it, not who. You cannot take a message back. You can send three per party in 24 hours.
 
+## Copying
+
+Do you throw the same party every year? Open the last one on the management page and choose **Copy**. This also works for a party that is over or cancelled.
+
+The form is already filled in, with the poster. You only choose the start and the end, and change what you like. The ticket types come along, without the times when they are available. Guests, tickets and waiting lists do not come along.
+
 ## Cancelling
 
 An admin chooses **Cancel party** at the bottom of the party. You cannot undo this.
