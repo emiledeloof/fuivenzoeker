@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { getSession } from "@/lib/auth";
+import { Link } from "./link";
 import { Avatar } from "./avatar";
 import { NotificationBell } from "./notification-bell";
 
@@ -8,7 +9,7 @@ export async function UserMenu() {
   if (!session) {
     return (
       <Link href="/aanmelden" className="link flex min-h-11 items-center">
-        Aanmelden
+        {(await getTranslations("site"))("signIn")}
       </Link>
     );
   }

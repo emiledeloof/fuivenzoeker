@@ -1,9 +1,11 @@
 import { and, count, eq, isNull } from "drizzle-orm";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { notification } from "@/db/schema";
+import { Link } from "./link";
 
 export async function NotificationBell({ userId }: { userId: string }) {
+  const t = await getTranslations("notifications");
   const [{ unread }] = await db
     .select({ unread: count() })
     .from(notification)
@@ -11,7 +13,7 @@ export async function NotificationBell({ userId }: { userId: string }) {
   return (
     <Link
       href="/meldingen"
-      aria-label={unread > 0 ? `Meldingen, ${unread} ongelezen` : "Meldingen"}
+      aria-label={t("label", { unread })}
       className="relative grid size-11 place-items-center"
     >
       <svg aria-hidden viewBox="0 0 24 24" className="size-7 fill-none stroke-current stroke-2">

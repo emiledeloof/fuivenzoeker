@@ -1,8 +1,10 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { union } from "drizzle-orm/pg-core";
+import { getTranslations } from "next-intl/server";
 import { after } from "next/server";
 import { db } from "@/db";
 import { attendance, event, notification, organisation, ticket, user } from "@/db/schema";
+import { localePath } from "@/i18n/locales";
 import { formatDate } from "./dates";
 import { sendMail } from "./mail";
 
@@ -30,7 +32,7 @@ export async function cancelEvent(eventId: string) {
     }
 
     const holders = await tx
-      .selectDistinct({ email: user.email })
+      .selectDistinct({ email: user.email, locale: user.locale })
       .from(ticket)
       .innerJoin(user, eq(user.id, ticket.userId))
       .where(validTicket);
@@ -45,11 +47,17 @@ export async function cancelEvent(eventId: string) {
   const { title, slug, startsAt } = cancelled.event;
   // shortcut: mails not sent yet are lost when the server stops, use a queue when events get big
   after(async () => {
-    for (const { email } of cancelled.holders) {
+    for (const { email, locale } of cancelled.holders) {
+      const t = await getTranslations({ locale, namespace: "mail" });
       await sendMail(
         email,
-        `Geannuleerd: ${title}`,
-        `Dag,\n\n${title} van ${cancelled.organiser.name} op ${formatDate(startsAt)} gaat niet door. Je ticket is niet meer geldig.\n\n${process.env.BETTER_AUTH_URL}/fuiven/${slug}`,
+        t("cancelledSubject", { title }),
+        t("cancelledBody", {
+          title,
+          organisation: cancelled.organiser.name,
+          date: formatDate(startsAt, locale),
+          url: process.env.BETTER_AUTH_URL + localePath(locale, `/fuiven/${slug}`),
+        }),
       ).catch((error) => console.error("Sending mail failed", error));
     }
   });

@@ -1,12 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useId, useRef } from "react";
-import { createReport, type ReportState } from "@/app/moderatie/actions";
+import { createReport, type ReportState } from "@/app/[locale]/moderatie/actions";
 import { Message } from "./form";
 
 type Props = { target: { userId: string } | { eventId: string } | { organisationId: string } };
 
 export function ReportDialog({ target }: Props) {
+  const t = useTranslations("report");
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [state, send, pending] = useActionState(
@@ -17,7 +19,7 @@ export function ReportDialog({ target }: Props) {
   return (
     <>
       <button className="link min-h-11 cursor-pointer text-sm" onClick={() => dialog.current?.showModal()}>
-        Melden
+        {t("open")}
       </button>
       <dialog
         ref={dialog}
@@ -33,25 +35,25 @@ export function ReportDialog({ target }: Props) {
           className="space-y-4"
         >
           <h2 id={titleId} className="text-2xl font-extrabold">
-            Melden
+            {t("open")}
           </h2>
           {state.done ? (
-            <Message>Bedankt voor je melding. Een moderator bekijkt ze.</Message>
+            <Message>{t("done")}</Message>
           ) : (
             <>
               <label className="block space-y-1">
-                <span className="font-semibold">Wat is er mis?</span>
+                <span className="font-semibold">{t("reason")}</span>
                 <textarea name="reason" className="input py-2" rows={4} maxLength={1000} required />
-                <span className="block text-sm">Enkel moderatoren lezen dit.</span>
+                <span className="block text-sm">{t("reasonHint")}</span>
               </label>
               {state.error && <Message error>{state.error}</Message>}
               <button className="button w-full" disabled={pending}>
-                Melding versturen
+                {t("submit")}
               </button>
             </>
           )}
           <button type="button" className="link min-h-11 cursor-pointer" onClick={() => dialog.current?.close()}>
-            Sluiten
+            {t("close")}
           </button>
         </form>
       </dialog>

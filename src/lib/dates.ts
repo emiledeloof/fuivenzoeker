@@ -1,13 +1,22 @@
+import { languageTags, type Locale } from "../i18n/locales.ts";
+
 const ZONE = "Europe/Brussels"; // the server itself runs in UTC
 
 const format = (options: Intl.DateTimeFormatOptions) => {
-  const formatter = new Intl.DateTimeFormat("nl-BE", { ...options, timeZone: ZONE });
-  return (date: Date) => formatter.format(date);
+  const formatter = (locale: Locale) => new Intl.DateTimeFormat(languageTags[locale], { ...options, timeZone: ZONE });
+  const formatters = { nl: formatter("nl"), en: formatter("en") };
+  return (date: Date, locale: Locale) => formatters[locale].format(date);
 };
 
 export const formatDate = format({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
 export const formatShortDate = format({ weekday: "short", day: "numeric", month: "short" });
 export const formatTime = format({ hour: "2-digit", minute: "2-digit" });
+
+const at = { nl: "om", en: "at" };
+export const formatDateTime = (date: Date, locale: Locale) =>
+  `${formatDate(date, locale)} ${at[locale]} ${formatTime(date, locale)}`;
+export const formatShortDateTime = (date: Date, locale: Locale) =>
+  `${formatShortDate(date, locale)} ${at[locale]} ${formatTime(date, locale)}`;
 
 /** The value for an <input type="datetime-local">, in Belgian time. */
 export function toLocalInput(date: Date) {

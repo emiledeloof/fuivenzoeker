@@ -104,6 +104,7 @@ export async function exportUser(userId: string) {
       displayUsername: user.displayUsername,
       isPublic: user.isPublic,
       isModerator: user.isModerator,
+      language: user.locale,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     })
