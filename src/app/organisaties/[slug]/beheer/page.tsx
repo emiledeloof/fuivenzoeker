@@ -9,7 +9,7 @@ import { formatDate, formatTime } from "@/lib/dates";
 import { roles, statuses } from "../../labels";
 import { OrganisationFields } from "../../organisation-fields";
 import { requireMember } from "./access";
-import { leaveOrganisation, updateOrganisation } from "./actions";
+import { leaveOrganisation, removeOrganisation, updateOrganisation } from "./actions";
 import { Members } from "./members";
 
 export const metadata: Metadata = { title: "Organisatie beheren" };
@@ -108,6 +108,14 @@ export default async function ManagePage({ params }: PageProps<"/organisaties/[s
       <ActionForm action={leaveOrganisation.bind(null, slug)} confirm={`Wil je ${name} verlaten?`}>
         <button className="link min-h-11 cursor-pointer text-stamp">Organisatie verlaten</button>
       </ActionForm>
+      {isAdmin && (
+        <ActionForm
+          action={removeOrganisation.bind(null, slug)}
+          confirm={`Wil je ${name} definitief verwijderen, met alle fuiven, tickets en gastenlijsten? Je kan dit niet ongedaan maken.`}
+        >
+          <button className="link min-h-11 cursor-pointer text-stamp">Organisatie verwijderen</button>
+        </ActionForm>
+      )}
     </div>
   );
 }
