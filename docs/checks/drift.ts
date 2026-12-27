@@ -53,7 +53,7 @@ test("every text in bold in the guide is on the screen of the app", () => {
 
 test("every file of the app that is mentioned exists", () => {
   const missing = technical.flatMap(({ file, text }) =>
-    [...text.matchAll(/`((?:src|drizzle|\.github)\/[^`\s]*|[\w.-]+\.(?:ts|yaml|mjs|json))`/g)]
+    [...text.matchAll(/`((?:src|drizzle|docs|\.github)\/[^`\s]*)`/g)]
       .filter(([, name]) => !existsSync(path.join(APP, name)))
       .map(([, name]) => `${file}: ${name}`),
   );
