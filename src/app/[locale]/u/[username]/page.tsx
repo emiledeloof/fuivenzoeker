@@ -26,7 +26,7 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/u/[us
     db.query.user.findFirst({ where: eq(user.username, username.toLowerCase()) }),
   ]);
   // An unconfirmed address may belong to someone else, so that account is not shown yet.
-  if (!found?.emailVerified) notFound();
+  if (!found?.emailVerified || found.bannedAt) notFound();
 
   const viewerId = session?.user.id;
   const relation = viewerId ? await getRelation(viewerId, found.id) : "none";

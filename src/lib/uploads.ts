@@ -50,4 +50,10 @@ export async function readUpload(name: string) {
   });
 }
 
-export const deleteUpload = (name: string) => rm(filePath(name), { force: true });
+/** For files that no row mentions any more, so one that will not go must not turn the change into an error. */
+export async function deleteUploads(...names: (string | null | undefined)[]) {
+  for (const name of names) {
+    if (!name) continue;
+    await rm(filePath(name), { force: true }).catch((error) => console.error("Deleting upload failed", name, error));
+  }
+}

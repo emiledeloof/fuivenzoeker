@@ -164,12 +164,13 @@ const en: Same<typeof nl> = {
     newLink: "Request a new link",
     resetTitle: "Choose a new password",
     resetSubmit: "Save password",
-    confirmed: "Your email address has been confirmed. You can now sign in.",
-    notConfirmed: "This link no longer works. Sign in and we will send you a new one.",
+    confirm: "Sign in with the password you chose to confirm your email address.",
   },
   authErrors: {
     INVALID_EMAIL_OR_PASSWORD: "Incorrect email address or password.",
     EMAIL_NOT_VERIFIED: "Confirm your email address first. We have sent you a new link.",
+    ACCOUNT_BLOCKED:
+      "A moderator has blocked this account. Do you disagree? You will find the contact address under Privacy.",
     USERNAME_IS_ALREADY_TAKEN: "This username is already taken.",
     INVALID_USERNAME: "Use only letters, digits, full stops and underscores in your username.",
     USERNAME_TOO_SHORT: "Your username must be at least 3 characters long.",
@@ -184,6 +185,7 @@ const en: Same<typeof nl> = {
   },
   settings: {
     photo: "Profile photo",
+    removePhoto: "Remove my photo",
     photoTooLarge: "This photo is too large. Choose one of at most 9 MB.",
     name: "Name",
     public: "Public profile",
@@ -219,6 +221,8 @@ const en: Same<typeof nl> = {
     venue: "Venue: {to} (was {from})",
     address: "Address: {to} (was {from})",
     city: "Town: {to} (was {from})",
+    minimumAge:
+      "Minimum age: {to, select, none {none} other {{to} years}} (was {from, select, none {none} other {{from} years}})",
   },
   friends: {
     incoming: "New requests",
@@ -295,9 +299,12 @@ const en: Same<typeof nl> = {
     cancelEventConfirm:
       "Cancel {title}? Everyone who is going, has a ticket or is on the waiting list will be notified.",
     deleteOrganisation: "Delete organisation",
-    deleteOrganisationConfirm: "Permanently delete {name}, with all its parties, tickets and photos?",
-    deleteUser: "Delete account",
-    deleteUserConfirm: "Permanently delete the account @{username}, with its photo, friends and tickets?",
+    deleteOrganisationConfirm:
+      "Permanently delete {name}, with all its parties, tickets and photos? Upcoming parties are cancelled first: everyone who has a ticket or is on the waiting list gets an email.",
+    blocked: "This account has been blocked.",
+    blockUser: "Block account",
+    blockUserConfirm:
+      "Block the account @{username}? They can no longer sign in and others can no longer see the profile. Nothing is deleted.",
   },
   invitation: {
     invalid: "This invitation is not valid",
@@ -324,6 +331,7 @@ const en: Same<typeof nl> = {
     description: "Description",
     logo: "Logo",
     logoHint: "A square image works best.",
+    removeLogo: "Remove the logo",
     manage: "Manage",
     upcoming: "Upcoming parties",
     noneUpcoming: "No parties have been announced yet.",
@@ -399,6 +407,7 @@ const en: Same<typeof nl> = {
     currentPoster: "Current poster",
     newPoster: "New poster",
     poster: "Poster",
+    removePoster: "Remove the poster",
     start: "Start",
     end: "End",
     venue: "Venue",
@@ -508,6 +517,7 @@ const en: Same<typeof nl> = {
     tooManyImages: "You have just uploaded a lot of images. Try again later.",
     image: "We cannot read this image. Choose a JPG, PNG or WebP.",
     imageTooLarge: "This image is too large. Choose one of at most 9 MB.",
+    tooManyRenames: "The name has already changed many times just now. Try again later.",
     organisationDescription: "Keep the description under 2000 characters.",
     tooManyOrganisations: "You have just created a lot of organisations. Try again later.",
     proof: "Tell us in at most 200 characters how a moderator can check who you are.",
@@ -524,7 +534,8 @@ const en: Same<typeof nl> = {
     eventPast: "This party is already over. Change the date to publish it.",
     eventToPast: "You cannot move a published party to the past. Only an admin can cancel it.",
     eventLocked: "This party has been cancelled and can no longer be changed.",
-    tooManyChanges: "The date or place of this party has already changed many times today. Try again tomorrow.",
+    tooManyChanges:
+      "The date, place or minimum age of this party has already changed many times today. Try again tomorrow.",
     tooManyCancelled: "You have just cancelled a lot of parties. Try again later.",
     cannotCancel: "You can only cancel a published party that is not over yet.",
     cannotDeleteEvent: "You can only delete a draft without tickets.",
@@ -573,8 +584,7 @@ const en: Same<typeof nl> = {
     reportGone: "This report no longer exists. Reload the page.",
     alreadyDecided: "This organisation has already been decided on. Reload the page.",
     refusalReason: "Give a reason in at most 1000 characters.",
-    cannotDeleteModerator: "You cannot delete a moderator here.",
-    onlyAdmin: "Only admin of {names}. Arrange another admin first or delete the organisation.",
+    cannotBlockModerator: "You cannot block a moderator here.",
     tooManyDeletions: "Too many attempts. Try again in fifteen minutes.",
     password: "Your password is incorrect.",
     youAreOnlyAdmin: "You are the only admin of {names}. Make someone else an admin first or delete the organisation.",
@@ -582,7 +592,7 @@ const en: Same<typeof nl> = {
   mail: {
     verifySubject: "Confirm your email address",
     verifyBody:
-      "Hi,\n\nConfirm your email address using this link:\n{url}\n\nDid you not create an account on Fuivenzoeker? Then you do not have to do anything.",
+      "Hi,\n\nConfirm your email address: open this link and sign in with the password you chose.\n{url}\n\nDid you not create an account on Fuivenzoeker? Then you do not have to do anything.",
     resetSubject: "Choose a new password",
     resetBody:
       "Hi,\n\nChoose a new password using this link:\n{url}\n\nDid you not ask for this? Then you do not have to do anything.",

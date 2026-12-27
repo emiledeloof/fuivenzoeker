@@ -3,7 +3,7 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
   {
     name: "Accounts",
     tables: {
-      user: "Someone with an account. The username is public; name and photo only when the profile is public or the viewer is a friend.",
+      user: "Someone with an account, blocked when banned_at is set. The username is public; name and photo only when the profile is public or the viewer is a friend.",
       session: "One row per browser that is signed in. Better Auth reads and writes it.",
       account: "How someone signs in. For now always a password, stored as a hash.",
       verification: "Short-lived tokens, such as the one in a password reset link.",
@@ -23,7 +23,7 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
     tables: {
       event: "A party. It goes from draft to published, and possibly to cancelled, never back.",
       ticket_type: "A kind of ticket for one party, with its capacity and the maximum per person.",
-      ticket: "One place for one person. Giving it back sets cancelled_at, checking in sets scanned_at; the row stays.",
+      ticket: "One place for one person. Giving it back sets cancelled_at, checking in sets scanned_at; the row stays. Without a user: scanned, and the account was deleted.",
       waiting_list: "Someone waits for a place in a sold-out ticket type. The row goes when they get a ticket.",
       event_like: "Someone likes a party.",
       attendance: "Someone pressed that they are going. Separate from having a ticket.",
@@ -36,12 +36,14 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
       block: "Someone blocked someone. Blocking removes the friendship and their invitations to each other.",
       event_invite: "Someone invited a friend to a party.",
       notification: "A message in the app. Its type says which of actor, event and organisation it is about.",
+      mail_outbox: "Mails that still have to go out. The row goes when the mail has been sent.",
     },
   },
   {
     name: "Safety",
     tables: {
       report: "A report about exactly one user, party or organisation.",
+      moderator_decision: "Which moderator decided what. It stays when its target is deleted.",
       action_limit: "Counters of withinLimit, the limits on actions of the app itself.",
       rate_limit: "Counters of Better Auth for its own endpoints, such as signing in.",
     },
@@ -51,7 +53,7 @@ export const areas: { name: string; tables: Record<string, string> }[] = [
 /** What each counted action is; the numbers come from the code. */
 export const limitNames: Record<string, string> = {
   "cancel-event": "Cancelling parties",
-  "change-event": "Changing the time or place of one published party, whoever does it",
+  "change-event": "Changing the time, place or minimum age of one published party, whoever does it",
   claim: "Taking tickets (attempts, not tickets)",
   "create-event": "Creating parties",
   "create-organisation": "Creating organisations",
@@ -64,7 +66,8 @@ export const limitNames: Record<string, string> = {
   mail: "Mails to one address, for each kind: confirmation, new password and invitation",
   "pass-on": "Passing tickets on to friends (attempts)",
   "publish-event": "Publishing drafts",
-  "rename-organisation": "Mails to the moderators about a new name, per organisation; the change itself always goes through",
+  "rename-organisation": "Changing the name of an approved organisation, per organisation",
   report: "Reports",
+  "sign-in": "Signing in with one email address, from wherever",
   "waiting-list": "Joining a waiting list",
 };

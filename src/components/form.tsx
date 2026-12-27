@@ -13,6 +13,16 @@ export function Field({ label, hint, ...input }: ComponentProps<"input"> & { lab
   );
 }
 
+/** Goes with the file field `field`: saveImage reads it. */
+export function RemoveImage({ field, label }: { field: "photo" | "logo" | "poster"; label: string }) {
+  return (
+    <label className="flex min-h-11 items-center gap-3">
+      <input type="checkbox" name={`remove-${field}`} className="size-5 shrink-0 accent-ink" />
+      {label}
+    </label>
+  );
+}
+
 export function Message({ error, children }: { error?: boolean; children: ReactNode }) {
   return (
     <p role={error ? "alert" : "status"} className={`font-semibold ${error ? "text-stamp" : ""}`}>

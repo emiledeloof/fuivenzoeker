@@ -1,7 +1,9 @@
 import { useTranslations } from "next-intl";
-import { Field } from "@/components/form";
+import { Field, RemoveImage } from "@/components/form";
 
-export function OrganisationFields({ name, description }: { name?: string; description?: string }) {
+type Props = { name?: string; description?: string; hasLogo?: boolean };
+
+export function OrganisationFields({ name, description, hasLogo }: Props) {
   const t = useTranslations("organisations");
   return (
     <>
@@ -18,6 +20,7 @@ export function OrganisationFields({ name, description }: { name?: string; descr
         className="min-h-11 w-full text-sm"
         hint={t("logoHint")}
       />
+      {hasLogo && <RemoveImage field="logo" label={t("removeLogo")} />}
     </>
   );
 }

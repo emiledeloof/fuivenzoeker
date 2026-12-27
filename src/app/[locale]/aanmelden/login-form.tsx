@@ -6,7 +6,7 @@ import { Link } from "@/components/link";
 import { localePath } from "@/i18n/locales";
 import { authClient, useAuthError } from "@/lib/auth-client";
 
-export function LoginForm() {
+export function LoginForm({ token }: { token?: string }) {
   const t = useTranslations("auth");
   const title = useTranslations("titles")("signIn");
   const errorMessage = useAuthError();
@@ -16,7 +16,7 @@ export function LoginForm() {
       title={title}
       submit={title}
       onSubmit={async ({ email, password }) => {
-        const { error } = await authClient.signIn.email({ email, password, callbackURL: home });
+        const { error } = await authClient.signIn.email({ email, password, callbackURL: home, ...{ token } });
         if (error) return errorMessage(error);
         // A full page load: client navigation keeps this form, password included, alive in the background.
         window.location.assign(home);

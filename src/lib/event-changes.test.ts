@@ -10,6 +10,7 @@ const party = {
   venue: "Zaal A",
   address: "Kerkstraat 1",
   city: "Gent",
+  minimumAge: null as number | null,
 };
 const published = { ...party, status: "published", knownDetails: null, announceAt: null };
 const nothing = { knownDetails: null, announceAt: null };
@@ -50,4 +51,12 @@ test("dates are written in Belgian time and in the language of the reader", () =
     to: "vrijdag 9 juli 2027 om 22:00",
   });
   assert.match(changeValues(change, "en").to, /9 July 2027 at 22:00/);
+});
+
+test("a new minimum age is news, also when the known details are from before it was kept", () => {
+  const change = findChanges(storeDetails(party), { ...party, minimumAge: 16 });
+  assert.deepEqual(change, [{ field: "minimumAge", from: "", to: "16" }]);
+  assert.deepEqual(changeValues(change[0], "nl"), { from: "none", to: "16" });
+  const older = { ...storeDetails(party), minimumAge: undefined };
+  assert.deepEqual(findChanges(older, { ...party, minimumAge: 16 }), []);
 });

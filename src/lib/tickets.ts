@@ -3,6 +3,8 @@ import { alias } from "drizzle-orm/pg-core";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { event, organisation, ticket, ticketType, user, waitingList } from "@/db/schema";
+import { translator } from "@/i18n/messages";
+import { queueMail, siteUrl } from "./mail";
 import { getRole } from "./organisations";
 import { saleState } from "./ticket-rules";
 import { isUuid } from "./validation";
@@ -92,7 +94,18 @@ export async function claimTickets(typeId: string, userId: string, amount: numbe
     await tx
       .insert(ticket)
       .values(Array.from({ length: amount }, () => ({ ticketTypeId: typeId, eventId: type.eventId, userId })));
-    return { title: fuif.title };
+    const [holder] = await tx.select().from(user).where(eq(user.id, userId));
+    const { title } = fuif;
+    const mail = translator(holder.locale, "mail");
+    const url = siteUrl(holder.locale, "/tickets");
+    await queueMail(tx, [
+      {
+        to: holder.email,
+        subject: mail("ticketsSubject", { title }),
+        text: mail("ticketsBody", { name: holder.name, title, url }),
+      },
+    ]);
+    return { title };
   });
 }
 
@@ -261,12 +274,13 @@ export async function checkIn(eventId: string, by: { code: string } | { ticketId
     .select({ ticket, typeName: ticketType.name, name: user.name })
     .from(ticket)
     .innerJoin(ticketType, eq(ticketType.id, ticket.ticketTypeId))
-    .innerJoin(user, eq(user.id, ticket.userId))
+    .leftJoin(user, eq(user.id, ticket.userId))
     .where(isTicket);
   if (!found) return { status: "unknown" } as const;
   // No name: the guest of another organisation is none of this scanner's business.
   if (found.ticket.eventId !== eventId) return { status: "wrong_event" } as const;
-  const { name, typeName } = found;
+  const { typeName } = found;
+  const name = found.name ?? undefined; // none when the account was deleted after the scan
   if (rowCount === 1) return { status: "valid", name, typeName } as const;
   if (found.ticket.scannedAt) return { status: "already", name, typeName, at: found.ticket.scannedAt } as const;
   // No name: the organisation only sees who holds the ticket now.

@@ -1,11 +1,9 @@
 import { and, eq, gt, inArray, isNull } from "drizzle-orm";
-import { getTranslations } from "next-intl/server";
-import { after } from "next/server";
 import { event, notification, ticket, ticketType } from "@/db/schema";
-import { localePath } from "@/i18n/locales";
+import { translator } from "@/i18n/messages";
 import { formatDate } from "./dates";
 import { changePair, getRelation, lockUsers } from "./friends";
-import { sendMail } from "./mail";
+import { queueMail, siteUrl } from "./mail";
 import { lockTypes } from "./tickets";
 import { taken } from "./waiting-list";
 
@@ -13,8 +11,8 @@ import { taken } from "./waiting-list";
  * Replaces the giver's ticket by a new one for their friend and tells the friend. Returns the reason why it failed, if it did.
  * The old row stays, so the scanner can tell what happened to its code.
  */
-export async function passOnTicket(ticketId: string, giverId: string, friendId: string) {
-  const result = await changePair(giverId, friendId, async (tx) => {
+export function passOnTicket(ticketId: string, giverId: string, friendId: string) {
+  return changePair(giverId, friendId, async (tx) => {
     const typeId = tx.select({ id: ticket.ticketTypeId }).from(ticket).where(eq(ticket.id, ticketId));
     const [type] = await lockTypes(tx, inArray(ticketType.id, typeId));
     if (!type) return "cannotPassOn";
@@ -48,24 +46,19 @@ export async function passOnTicket(ticketId: string, giverId: string, friendId: 
     await tx
       .insert(notification)
       .values({ userId: friendId, actorId: giverId, eventId: fuif.id, type: "ticket_received" });
-    return { giver, friend, fuif };
-  });
-  if (typeof result === "string") return result;
-
-  const { giver, friend, fuif } = result;
-  after(async () => {
-    const { locale } = friend;
-    const t = await getTranslations({ locale, namespace: "mail" });
-    await sendMail(
-      friend.email,
-      t("ticketReceivedSubject", { title: fuif.title }),
-      t("ticketReceivedBody", {
-        name: friend.name,
-        giver: giver.name,
-        title: fuif.title,
-        date: formatDate(fuif.startsAt, locale),
-        url: process.env.BETTER_AUTH_URL + localePath(locale, "/tickets"),
-      }),
-    ).catch((error) => console.error("Sending mail failed", error));
+    const t = translator(friend.locale, "mail");
+    await queueMail(tx, [
+      {
+        to: friend.email,
+        subject: t("ticketReceivedSubject", { title: fuif.title }),
+        text: t("ticketReceivedBody", {
+          name: friend.name,
+          giver: giver.name,
+          title: fuif.title,
+          date: formatDate(fuif.startsAt, friend.locale),
+          url: siteUrl(friend.locale, "/tickets"),
+        }),
+      },
+    ]);
   });
 }

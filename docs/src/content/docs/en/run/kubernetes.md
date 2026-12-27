@@ -77,8 +77,8 @@ spec:
 
 - **Every pod** needs the same `BETTER_AUTH_SECRET` and the same uploads volume.
 - **Connections:** 10 per pod, and twice that during a rolling update. Keep pods × 20 below `max_connections`.
-- **Stop time:** mails still waiting go out one by one after SIGTERM. What is not sent in time is lost, so give more than 120 seconds when parties have many ticket holders.
-- **Reminders and changed parties:** the pods send these by themselves, never twice, and catch up after downtime. Stopping does not wait for these mails: what is not sent yet is lost, the notifications in the app are not.
+- **Stop time:** only mails with a link (confirmation, new password, invitation) go out after SIGTERM. All others wait in the database for another pod.
+- **Reminders and other mail:** the pods share this work and catch up after downtime. Only when a pod stops right after sending one mail can that mail go out twice.
 - **One pod:** `ReadWriteOnce` is enough, with `strategy: { type: Recreate }`.
 - **File system:** the app only writes to `/data/uploads`, so the rest can be read-only.
 - **Liveness** leaves the database out on purpose: a restart does not repair a database.

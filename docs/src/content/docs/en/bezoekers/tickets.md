@@ -30,7 +30,7 @@ Or choose **Pass on to a friend**. Your friend gets a new QR code and yours stop
 
 ## The day before
 
-From 10 am you get a reminder: a notification, and an email too if you have a ticket. You hear about a new date or place in the same way.
+From 10 am you get a reminder: a notification, and an email too if you have a ticket. You hear about a new date, place or minimum age in the same way.
 
 ## The party has been cancelled
 

@@ -22,7 +22,9 @@ Verandert een goedgekeurde organisatie haar naam, dan krijg je een mail met de o
 | --- | --- |
 | **Afgehandeld** | De melding verdwijnt, verder verandert er niets. |
 | **Fuif annuleren** | Bezoekers krijgen bericht. De melding blijft open tot je **Afgehandeld** kiest. |
-| **Organisatie verwijderen** | Alle fuiven en tickets verdwijnen, zonder bericht aan bezoekers. |
-| **Account verwijderen** | Foto, vrienden en tickets verdwijnen ook. |
+| **Organisatie verwijderen** | Alle fuiven en tickets verdwijnen. Wie een ticket heeft voor een komende fuif of op de wachtlijst staat, krijgt een mail. |
+| **Account blokkeren** | Aanmelden kan niet meer en het profiel is weg voor anderen. Er wordt niets verwijderd, ook geen organisatie. |
+
+Een blokkade opheffen kan enkel wie de server beheert. Van elke beslissing wordt bewaard wie ze nam.
 
 Vertel nooit wie iets meldde.

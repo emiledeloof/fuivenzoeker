@@ -30,7 +30,7 @@ Of kies **Doorgeven aan een vriend**. Je vriend krijgt een nieuwe QR-code en de 
 
 ## De dag ervoor
 
-Vanaf 10 uur krijg je een herinnering: een melding, en met een ticket ook een mail. Verandert de datum of de plaats, dan hoor je dat op dezelfde manier.
+Vanaf 10 uur krijg je een herinnering: een melding, en met een ticket ook een mail. Verandert de datum, de plaats of de minimumleeftijd, dan hoor je dat op dezelfde manier.
 
 ## De fuif is geannuleerd
 

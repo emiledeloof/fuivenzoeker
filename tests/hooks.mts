@@ -5,7 +5,14 @@ import { registerHooks } from "node:module";
 
 const src = new URL("../src/", import.meta.url);
 const stubs = new URL("next-stubs.ts", import.meta.url).href;
-const stubbed = ["next/cache", "next/navigation", "next/server", "next-intl/server", new URL("lib/auth", src).href];
+const stubbed = [
+  "next/cache",
+  "next/headers",
+  "next/navigation",
+  "next/server",
+  "next-intl/server",
+  new URL("lib/auth", src).href,
+];
 
 registerHooks({
   resolve(specifier, context, nextResolve) {

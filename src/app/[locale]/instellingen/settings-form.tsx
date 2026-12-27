@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { startTransition, useActionState } from "react";
 import { Avatar } from "@/components/avatar";
-import { Field, Message } from "@/components/form";
+import { Field, Message, RemoveImage } from "@/components/form";
 import { localePath } from "@/i18n/locales";
 import { authClient } from "@/lib/auth-client";
 import { saveProfile, type SaveState } from "./actions";
@@ -46,6 +46,7 @@ export function SettingsForm({ name, image, isPublic }: Props) {
             className="w-full text-sm"
           />
         </div>
+        {image && <RemoveImage field="photo" label={t("removePhoto")} />}
         <Field label={t("name")} name="name" defaultValue={name} autoComplete="name" maxLength={80} required />
         <label className="flex items-start gap-3">
           <input

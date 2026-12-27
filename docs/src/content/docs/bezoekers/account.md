@@ -7,7 +7,7 @@ sidebar:
 
 1. Kies **Aanmelden** en dan **Maak een account**.
 2. Kies een gebruikersnaam. Iedereen ziet die en je kan hem niet meer wijzigen.
-3. Klik binnen het uur op de link in de mail en meld je aan.
+3. Klik binnen het uur op de link in de mail en meld je aan met het wachtwoord dat je koos. Zo bevestig je je adres.
 
 Geen mail? Kijk bij je spam, of meld je aan: dan krijg je een nieuwe.
 
@@ -17,7 +17,7 @@ Kies bij het aanmelden **Wachtwoord vergeten?**. Je wordt daarna overal afgemeld
 
 ## Je naam of foto aanpassen
 
-Klik bovenaan op je naam of foto en kies **Profiel bewerken**.
+Klik bovenaan op je naam of foto en kies **Profiel bewerken**. Een foto haal je weg met **Verwijder mijn foto**.
 
 ## Een andere taal
 

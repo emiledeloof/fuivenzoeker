@@ -8,11 +8,11 @@ test("signing up, signing in and what strangers see", async ({ browser }) => {
   await test.step("only a confirmed address and the right password get in", async () => {
     await signIn(page, lotte.email);
     await expect(page.getByText("Bevestig eerst je e-mailadres.")).toBeVisible();
-    await page.goto(linkIn(await mail(lotte.email, "Bevestig je e-mailadres")));
-    await expect(page.getByText("Je e-mailadres is bevestigd.")).toBeVisible();
-    await signIn(page, lotte.email, "verkeerd-wachtwoord");
+    const link = linkIn(await mail(lotte.email, "Bevestig je e-mailadres"));
+    await signIn(page, lotte.email, "verkeerd-wachtwoord", link);
+    await expect(page.getByText("Zo bevestig je je e-mailadres.")).toBeVisible();
     await expect(page.getByText("E-mailadres of wachtwoord klopt niet.")).toBeVisible();
-    await signIn(page, lotte.email);
+    await signIn(page, lotte.email, undefined, link);
     await expect(page.getByRole("link", { name: lotte.name })).toBeVisible();
   });
 

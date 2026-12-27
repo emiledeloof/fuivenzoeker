@@ -37,6 +37,8 @@ export function PrivacyNl() {
             zijn.
           </li>
           <li>Je berichten in de app, en meldingen die je over iets of iemand doet.</li>
+          <li>Mails aan jou die nog moeten vertrekken.</li>
+          <li>Of een moderator je account blokkeerde en wanneer. Ben je zelf moderator, dan ook wat je beslist.</li>
         </ul>
         <p>We gebruiken dit om de site te laten werken en misbruik tegen te gaan. We verkopen niets door.</p>
       </Section>
@@ -79,6 +81,10 @@ export function PrivacyNl() {
             beheerders van de organisatie.
           </li>
           <li>Moderatoren lezen meldingen en zien wie ze stuurde.</li>
+          <li>
+            Blokkeert een moderator je account, dan ziet niemand je profiel nog. Een organisatie ziet je wel nog op de
+            gastenlijst als je een ticket hebt.
+          </li>
           <li>Wie de site technisch beheert, kan bij de databank en de bestanden.</li>
         </ul>
       </Section>
@@ -92,13 +98,19 @@ export function PrivacyNl() {
 
       <Section title="Hoelang?">
         <p>
-          We bewaren je gegevens zolang je account bestaat. Verwijder je je account, dan wissen we je profiel, foto,
-          vrienden, tickets, plaatsen op wachtlijsten en aanmeldingen meteen. Een melding die je deed, blijft bestaan
-          zonder je naam. Een organisatie die je maakte en die nog een andere beheerder heeft, blijft ook bestaan,
-          zonder link met jou. Wacht ze nog op goedkeuring, dan blijft ook de tekst voor de moderator staan. Die tekst
-          wissen we zodra een moderator de organisatie goedkeurt. Weigert een moderator ze, dan wissen we de hele
-          organisatie meteen. Een gastenlijst die een organisatie al downloadde, kunnen wij niet wissen. In back-ups
-          kunnen gegevens nog een tijd blijven staan: <mark>[IN TE VULLEN: hoelang back-ups bewaard worden]</mark>.
+          We bewaren je gegevens zolang je account bestaat, met enkele uitzonderingen. Een account waarvan het
+          e-mailadres na 7 dagen niet bevestigd is, wissen we. Berichten in de app wissen we na een jaar, en
+          aanmeldingen en uitnodigingen voor een organisatie binnen een dag nadat ze verlopen. Een mail wissen we zodra
+          hij vertrokken is, of na een dag als dat niet lukt. Verwijder je je account, dan wissen we je profiel, foto,
+          vrienden, tickets, plaatsen op wachtlijsten en aanmeldingen meteen. Was je ticket al gescand, dan blijft je
+          plaats bezet, zonder je naam. Een melding die je deed, blijft bestaan zonder je naam, net als wat je als
+          moderator besliste. Blokkeert een moderator je account, dan blijven je gegevens bewaard, zodat je met
+          hetzelfde adres geen nieuw account kan maken. Wil je ze laten wissen, gebruik dan het contactadres hierboven.
+          Een organisatie die je maakte en die nog een andere beheerder heeft, blijft ook bestaan, zonder link met jou.
+          Wacht ze nog op goedkeuring, dan blijft ook de tekst voor de moderator staan. Die tekst wissen we zodra een
+          moderator de organisatie goedkeurt. Weigert een moderator ze, dan wissen we de hele organisatie meteen. Een
+          gastenlijst die een organisatie al downloadde, kunnen wij niet wissen. In back-ups kunnen gegevens nog een
+          tijd blijven staan: <mark>[IN TE VULLEN: hoelang back-ups bewaard worden]</mark>.
         </p>
       </Section>
 

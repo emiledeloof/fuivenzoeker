@@ -7,7 +7,7 @@ sidebar:
 
 1. Choose **Sign in** and then **Create an account**.
 2. Choose a username. Everyone sees it and you cannot change it later.
-3. Click the link in the email within the hour and sign in.
+3. Click the link in the email within the hour and sign in with the password you chose. That confirms your address.
 
 No email? Check your spam folder, or sign in: you then get a new one.
 
@@ -17,7 +17,7 @@ When signing in, choose **Forgot your password?**. After that you are signed out
 
 ## Changing your name or photo
 
-Click your name or photo at the top and choose **Edit profile**.
+Click your name or photo at the top and choose **Edit profile**. To take a photo away, use **Remove my photo**.
 
 ## Another language
 
