@@ -1,0 +1,314 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
+const updatedAt = timestamp({ withTimezone: true })
+  .notNull()
+  .defaultNow()
+  .$onUpdate(() => new Date());
+
+// These four tables are read and written by Better Auth: keep the property names.
+export const user = pgTable("user", {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  email: text().notNull().unique(),
+  emailVerified: boolean().notNull().default(false),
+  image: text(), // file name in UPLOAD_DIR
+  username: text().notNull().unique(),
+  displayUsername: text(),
+  isPublic: boolean().notNull().default(false),
+  isModerator: boolean().notNull().default(false), // set by hand in the database
+  createdAt,
+  updatedAt,
+});
+
+export const session = pgTable(
+  "session",
+  {
+    id: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    token: text().notNull().unique(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    ipAddress: text(),
+    userAgent: text(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [index().on(t.userId)],
+);
+
+export const account = pgTable(
+  "account",
+  {
+    id: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accountId: text().notNull(),
+    providerId: text().notNull(),
+    accessToken: text(),
+    refreshToken: text(),
+    idToken: text(),
+    accessTokenExpiresAt: timestamp({ withTimezone: true }),
+    refreshTokenExpiresAt: timestamp({ withTimezone: true }),
+    scope: text(),
+    password: text(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [index().on(t.userId)],
+);
+
+export const verification = pgTable(
+  "verification",
+  {
+    id: text().primaryKey(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [index().on(t.identifier)],
+);
+
+const id = uuid().primaryKey().defaultRandom();
+const cascade = { onDelete: "cascade" } as const;
+
+export const organisation = pgTable("organisation", {
+  id,
+  slug: text().notNull().unique(),
+  name: text().notNull(),
+  description: text().notNull().default(""),
+  logo: text(), // file name in UPLOAD_DIR
+  createdAt,
+  updatedAt,
+});
+
+export const memberRole = pgEnum("member_role", ["admin", "scanner"]);
+
+export const member = pgTable(
+  "member",
+  {
+    organisationId: uuid()
+      .notNull()
+      .references(() => organisation.id, cascade),
+    userId: text()
+      .notNull()
+      .references(() => user.id, cascade),
+    role: memberRole().notNull(),
+    createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.organisationId, t.userId] }), index().on(t.userId)],
+);
+
+// The id is the secret in the invitation link that is mailed to `email`.
+export const memberInvitation = pgTable(
+  "member_invitation",
+  {
+    id,
+    organisationId: uuid()
+      .notNull()
+      .references(() => organisation.id, cascade),
+    email: text().notNull(), // lower case
+    role: memberRole().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt,
+  },
+  (t) => [uniqueIndex().on(t.organisationId, t.email)],
+);
+
+export const eventStatus = pgEnum("event_status", ["draft", "published", "cancelled"]);
+
+export const province = pgEnum("province", [
+  "antwerpen",
+  "brussel",
+  "henegouwen",
+  "limburg",
+  "luik",
+  "luxemburg",
+  "namen",
+  "oost-vlaanderen",
+  "vlaams-brabant",
+  "waals-brabant",
+  "west-vlaanderen",
+]);
+
+export const event = pgTable(
+  "event",
+  {
+    id,
+    slug: text().notNull().unique(),
+    organisationId: uuid()
+      .notNull()
+      .references(() => organisation.id, cascade),
+    status: eventStatus().notNull().default("draft"),
+    title: text().notNull(),
+    description: text().notNull().default(""),
+    poster: text(), // file name in UPLOAD_DIR
+    startsAt: timestamp({ withTimezone: true }).notNull(),
+    endsAt: timestamp({ withTimezone: true }).notNull(),
+    venue: text().notNull(),
+    address: text().notNull(),
+    city: text().notNull(),
+    province: province().notNull(),
+    minimumAge: integer(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    index().on(t.organisationId),
+    index().on(t.status, t.startsAt),
+    check("event_ends_after_start", sql`${t.endsAt} > ${t.startsAt}`),
+  ],
+);
+
+const eventId = uuid()
+  .notNull()
+  .references(() => event.id, cascade);
+
+export const eventLike = pgTable(
+  "event_like",
+  { eventId, userId: text().notNull().references(() => user.id, cascade), createdAt },
+  (t) => [primaryKey({ columns: [t.eventId, t.userId] }), index().on(t.userId)],
+);
+
+export const attendance = pgTable(
+  "attendance",
+  { eventId, userId: text().notNull().references(() => user.id, cascade), createdAt },
+  (t) => [primaryKey({ columns: [t.eventId, t.userId] }), index().on(t.userId)],
+);
+
+export const eventInvite = pgTable(
+  "event_invite",
+  {
+    eventId,
+    senderId: text().notNull().references(() => user.id, cascade),
+    recipientId: text().notNull().references(() => user.id, cascade),
+    createdAt,
+  },
+  (t) => [
+    primaryKey({ columns: [t.eventId, t.senderId, t.recipientId] }),
+    index().on(t.recipientId),
+  ],
+);
+
+export const friendship = pgTable(
+  "friendship",
+  {
+    requesterId: text().notNull().references(() => user.id, cascade),
+    addresseeId: text().notNull().references(() => user.id, cascade),
+    acceptedAt: timestamp({ withTimezone: true }), // null: still a request
+    createdAt,
+  },
+  (t) => [
+    primaryKey({ columns: [t.requesterId, t.addresseeId] }),
+    // One row per pair, whoever asked first.
+    uniqueIndex("friendship_pair_unique").on(
+      sql`least(${t.requesterId}, ${t.addresseeId})`,
+      sql`greatest(${t.requesterId}, ${t.addresseeId})`,
+    ),
+    index().on(t.addresseeId),
+    check("friendship_not_self", sql`${t.requesterId} <> ${t.addresseeId}`),
+  ],
+);
+
+export const block = pgTable(
+  "block",
+  {
+    blockerId: text().notNull().references(() => user.id, cascade),
+    blockedId: text().notNull().references(() => user.id, cascade),
+    createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] }), index().on(t.blockedId)],
+);
+
+export const notificationType = pgEnum("notification_type", [
+  "friend_request",
+  "friend_accepted",
+  "event_invite",
+  "event_cancelled",
+]);
+
+export const notification = pgTable(
+  "notification",
+  {
+    id,
+    userId: text().notNull().references(() => user.id, cascade),
+    type: notificationType().notNull(),
+    actorId: text().references(() => user.id, cascade),
+    eventId: uuid().references(() => event.id, cascade),
+    readAt: timestamp({ withTimezone: true }),
+    createdAt,
+  },
+  (t) => [index().on(t.userId, t.createdAt)],
+);
+
+export const report = pgTable(
+  "report",
+  {
+    id,
+    reporterId: text().references(() => user.id, { onDelete: "set null" }),
+    userId: text().references(() => user.id, cascade),
+    eventId: uuid().references(() => event.id, cascade),
+    organisationId: uuid().references(() => organisation.id, cascade),
+    reason: text().notNull(),
+    resolvedAt: timestamp({ withTimezone: true }),
+    createdAt,
+  },
+  (t) => [
+    index().on(t.resolvedAt, t.createdAt),
+    check("report_one_target", sql`num_nonnulls(${t.userId}, ${t.eventId}, ${t.organisationId}) = 1`),
+  ],
+);
+
+// All tickets are free for now: price and payment columns arrive together with Mollie.
+export const ticketType = pgTable(
+  "ticket_type",
+  {
+    id,
+    eventId,
+    name: text().notNull(),
+    capacity: integer().notNull(),
+    maxPerUser: integer().notNull().default(4),
+    salesStartAt: timestamp({ withTimezone: true }), // null: from publication
+    salesEndAt: timestamp({ withTimezone: true }), // null: until the event ends
+    createdAt,
+  },
+  (t) => [
+    index().on(t.eventId),
+    check("ticket_type_positive", sql`${t.capacity} > 0 and ${t.maxPerUser} > 0`),
+  ],
+);
+
+export const ticket = pgTable(
+  "ticket",
+  {
+    id,
+    code: uuid().notNull().unique().defaultRandom(), // the secret in the QR code
+    ticketTypeId: uuid()
+      .notNull()
+      .references(() => ticketType.id), // no cascade: a type with tickets cannot be deleted
+    eventId,
+    userId: text().notNull().references(() => user.id, cascade),
+    cancelledAt: timestamp({ withTimezone: true }),
+    scannedAt: timestamp({ withTimezone: true }),
+    scannedById: text().references(() => user.id, { onDelete: "set null" }),
+    createdAt,
+  },
+  (t) => [index().on(t.ticketTypeId), index().on(t.eventId), index().on(t.userId)],
+);

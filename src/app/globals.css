@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-bricolage);
+  --color-ink: #17130f;
+  --color-paper: #fffdf5;
+  --color-flyer: #ffd21f;
+  --color-stamp: #c8321f;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink;
+  }
+  h1 {
+    @apply text-4xl leading-none font-extrabold tracking-tight text-balance;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-ink;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg bg-ink px-5 font-bold text-paper hover:bg-ink/85 disabled:cursor-wait disabled:opacity-60;
+  }
+  .input {
+    @apply min-h-12 w-full rounded-lg border-2 border-ink bg-white px-3 text-base;
+  }
+  .link {
+    @apply font-semibold underline underline-offset-4;
+  }
+}

@@ -1,0 +1,36 @@
+# Fuivenzoeker
+
+Eén platform voor fuiven van jeugdverenigingen. Next.js, Postgres (Drizzle) and Better Auth.
+
+## Development
+
+Needs Node 26 and Docker.
+
+```sh
+npm install
+cp .env.example .env.local   # then fill in BETTER_AUTH_SECRET
+docker compose -f compose.dev.yaml up -d
+npm run dev
+```
+
+- Site: http://localhost:3000
+- Outgoing mail lands in Mailpit: http://localhost:8025
+- Checks: `npm test`, `npm run lint`, `npm run typecheck`
+- After changing `src/db/schema.ts`: `npm run db:generate`, and commit the new file in `drizzle/`
+- Pull requests must pass CI (`.github/workflows/ci.yml`): lint, types, tests, migrations, and a start of the production image
+
+## Production image
+
+```sh
+docker build -t fuivenzoeker .
+```
+
+The image serves plain HTTP on port 3000 and applies database migrations on startup.
+What the infrastructure has to provide:
+
+- The environment variables in `.env.example`
+- A Postgres database and an SMTP server
+- A persistent volume on `/data/uploads`, writable by uid 1000
+- A reverse proxy that terminates HTTPS, passes the `Host` header, **overwrites** `X-Forwarded-For`
+  with the client address (login rate limiting relies on it) and accepts request bodies up to 10 MB
+- Optional health check: `GET /api/health`
