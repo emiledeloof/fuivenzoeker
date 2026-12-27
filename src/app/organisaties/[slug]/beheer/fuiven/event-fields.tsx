@@ -78,13 +78,17 @@ export function EventFields({ event }: { event?: InferSelectModel<typeof schema.
 }
 
 /** Saving comes first in the DOM, so Enter in a field never publishes. */
-export function DraftButtons() {
+export function DraftButtons({ approved }: { approved: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
       <button className="button">Opslaan als concept</button>
-      <button name="publish" value="yes" className="link min-h-12 cursor-pointer">
-        Opslaan en publiceren
-      </button>
+      {approved ? (
+        <button name="publish" value="yes" className="link min-h-12 cursor-pointer">
+          Opslaan en publiceren
+        </button>
+      ) : (
+        <p>Publiceren kan zodra een moderator jullie organisatie heeft goedgekeurd.</p>
+      )}
     </div>
   );
 }
