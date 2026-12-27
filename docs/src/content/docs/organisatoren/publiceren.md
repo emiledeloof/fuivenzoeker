@@ -14,11 +14,17 @@ sidebar:
 
 Publiceren kan pas als een moderator je organisatie heeft goedgekeurd. Wie je organisatie volgt, krijgt één keer een melding.
 
+## Praktische info
+
+Onderaan het formulier vul je in wat de inkom aan de deur kost, hoe bezoekers er kunnen betalen, wat de vestiaire kost en hoe ze heen en terug geraken. Alles is optioneel: bezoekers zien enkel wat je invult. Vul `0` in voor gratis inkom.
+
+De prijs is enkel informatie. Bezoekers betalen aan de deur, de tickets in Fuivenzoeker zijn gratis.
+
 ## Aanpassen
 
 Open de fuif op de beheerpagina, pas ze aan en kies **Opslaan**.
 
-Verander je bij een gepubliceerde fuif het begin, het einde of de plaats? Dan hoort wie gaat, een ticket heeft of op de wachtlijst staat na ongeveer vijf minuten wat er verandert. Pas je in die tijd nog iets aan, dan blijft het bij één bericht. Dat kan tien keer per dag.
+Verander je bij een gepubliceerde fuif het begin, het einde of de plaats? Dan hoort wie gaat, een ticket heeft of op de wachtlijst staat na ongeveer vijf minuten wat er verandert. Pas je in die tijd nog iets aan, dan blijft het bij één bericht. Dat kan tien keer per dag. Over andere aanpassingen, zoals de inkomprijs, krijgt niemand bericht.
 
 ## Iedereen die komt een bericht sturen
 

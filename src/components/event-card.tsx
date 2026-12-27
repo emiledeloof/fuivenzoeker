@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { event } from "@/db/schema";
 import { formatShortDate, formatTime } from "@/lib/dates";
 import { Link } from "./link";
+import { DoorPrice } from "./practical-details";
 
 type Props = { event: InferSelectModel<typeof event>; organisationName: string };
 
@@ -58,6 +59,11 @@ export function EventCard({ event, organisationName }: Props) {
         <p className="font-semibold break-words">
           {event.city}, {formatTime(event.startsAt, locale)}
         </p>
+        {event.doorPrice !== null && (
+          <p className="text-sm">
+            <DoorPrice price={event.doorPrice} />
+          </p>
+        )}
         <p className="text-sm break-words">{organisationName}</p>
       </div>
     </Link>

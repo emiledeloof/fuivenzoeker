@@ -1,5 +1,5 @@
 {
-  "id": "584267bd-7635-47f2-b29d-10feadf31fe0",
+  "id": "853bcf5c-78c4-4918-8f79-34393c5f6e79",
   "prevId": "1f87cd4c-0074-4601-a476-51c583b8712a",
   "version": "7",
   "dialect": "postgresql",
@@ -433,6 +433,33 @@
           "primaryKey": false,
           "notNull": false
         },
+        "door_price": {
+          "name": "door_price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "door_payment": {
+          "name": "door_payment",
+          "type": "door_payment",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cloakroom": {
+          "name": "cloakroom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "transport": {
+          "name": "transport",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
         "known_details": {
           "name": "known_details",
           "type": "jsonb",
@@ -719,99 +746,6 @@
           ]
         }
       },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.event_message": {
-      "name": "event_message",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "event_id": {
-          "name": "event_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sender_id": {
-          "name": "sender_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "text": {
-          "name": "text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "event_message_event_id_created_at_index": {
-          "name": "event_message_event_id_created_at_index",
-          "columns": [
-            {
-              "expression": "event_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "event_message_event_id_event_id_fk": {
-          "name": "event_message_event_id_event_id_fk",
-          "tableFrom": "event_message",
-          "tableTo": "event",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "event_message_sender_id_user_id_fk": {
-          "name": "event_message_sender_id_user_id_fk",
-          "tableFrom": "event_message",
-          "tableTo": "user",
-          "columnsFrom": [
-            "sender_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -1394,12 +1328,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "message_id": {
-          "name": "message_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "read_at": {
           "name": "read_at",
           "type": "timestamp with time zone",
@@ -1483,19 +1411,6 @@
           "tableTo": "organisation",
           "columnsFrom": [
             "organisation_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "notification_message_id_event_message_id_fk": {
-          "name": "notification_message_id_event_message_id_fk",
-          "tableFrom": "notification",
-          "tableTo": "event_message",
-          "columnsFrom": [
-            "message_id"
           ],
           "columnsTo": [
             "id"
@@ -2471,6 +2386,15 @@
     }
   },
   "enums": {
+    "public.door_payment": {
+      "name": "door_payment",
+      "schema": "public",
+      "values": [
+        "cash",
+        "card",
+        "both"
+      ]
+    },
     "public.event_status": {
       "name": "event_status",
       "schema": "public",
@@ -2502,8 +2426,7 @@
         "event_published",
         "event_changed",
         "event_reminder",
-        "ticket_received",
-        "event_message"
+        "ticket_received"
       ]
     },
     "public.province": {

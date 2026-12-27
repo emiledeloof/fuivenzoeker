@@ -208,6 +208,8 @@ export const province = pgEnum("province", [
   "west-vlaanderen",
 ]);
 
+export const doorPayment = pgEnum("door_payment", ["cash", "card", "both"]);
+
 export const event = pgTable(
   "event",
   {
@@ -227,6 +229,10 @@ export const event = pgTable(
     city: text().notNull(),
     province: province().notNull(),
     minimumAge: integer(),
+    doorPrice: integer(), // euro cents, paid at the door and never online, 0: free entry, null: not known
+    doorPayment: doorPayment(),
+    cloakroom: text().notNull().default(""),
+    transport: text().notNull().default(""), // getting there and home
     knownDetails: jsonb().$type<StoredDetails>(), // what visitors were last told, only while a change waits
     announceAt: timestamp({ withTimezone: true }), // when they hear about that change
     remindedFor: date(), // the Belgian day of the party that visitors were reminded of
