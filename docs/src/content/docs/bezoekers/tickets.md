@@ -22,6 +22,8 @@ Deel je QR-code met niemand: wie hem eerst toont, mag binnen.
 
 Open het ticket en kies **Ticket teruggeven**. Je plaats komt vrij voor iemand anders.
 
+Of kies **Doorgeven aan een vriend**. Je vriend krijgt een nieuwe QR-code en de jouwe werkt niet meer. Lukt het niet voor een vriend, dan zeggen we niet waarom.
+
 ## De fuif is geannuleerd
 
 Je krijgt een melding en een mail. Je hoeft niets te doen.

@@ -19,6 +19,8 @@ import LimitTable from "../../../../components/LimitTable.astro";
 - **Free places are counted, never stored.** Lock the ticket type first, as `claimTickets` in `src/lib/tickets.ts` does. Otherwise two people both count the last place as free.
 - **Scanning is one conditional update.** So of two phones with the same ticket, only one gets VALID. That is also why there is no offline mode.
 - **Tickets that were given back stay in the table.** A type that was ever used can therefore not be deleted.
+- **Passing on makes a new ticket.** `passOnTicket` in `src/lib/pass-on.ts` cancels the old row, marks it `passed_on` and adds one for the friend in the same transaction, so no place becomes free.
+- **Lock in one order:** the friendship (`changePair`), the users, the ticket type, the event, the ticket. Another order can deadlock.
 
 ## Mail and notifications
 

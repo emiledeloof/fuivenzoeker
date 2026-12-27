@@ -22,6 +22,8 @@ Do not share your QR code: whoever shows it first gets in.
 
 Open the ticket and choose **Give ticket back**. Your place becomes free for someone else.
 
+Or choose **Pass on to a friend**. Your friend gets a new QR code and yours stops working. If it is not possible for a friend, we do not say why.
+
 ## The party has been cancelled
 
 You get a notification and an email. You do not have to do anything.
