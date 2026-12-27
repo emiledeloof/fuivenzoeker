@@ -44,7 +44,7 @@ async function acceptIn(tx: Transaction, userId: string, requesterId: string) {
 export async function requestFriend(otherId: string) {
   const { id } = await requireUser();
   if (typeof otherId !== "string") return NOT_FOUND;
-  if (!withinLimit(`friend:${id}`, 30, 3600)) {
+  if (!(await withinLimit(`friend:${id}`, 30, 3600))) {
     return "Je hebt te veel verzoeken verstuurd. Probeer het straks opnieuw.";
   }
   const error = await changePair(id, otherId, async (tx) => {

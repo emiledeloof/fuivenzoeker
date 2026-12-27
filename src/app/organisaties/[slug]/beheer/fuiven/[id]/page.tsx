@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Fuif beheren" };
 
 export default async function ManageEventPage({ params }: PageProps<"/organisaties/[slug]/beheer/fuiven/[id]">) {
   const { slug, id } = await params;
-  const { organisation, event } = await requireEvent(slug, id);
+  const { organisation, event, role } = await requireEvent(slug, id);
   const base = `/organisaties/${slug}/beheer`;
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -39,11 +39,11 @@ export default async function ManageEventPage({ params }: PageProps<"/organisati
       ) : (
         <ActionForm action={updateEvent.bind(null, slug, id)} className="mb-2 space-y-5">
           <EventFields event={event} />
-          {event.status === "draft" ? <DraftButtons /> : <button className="button">Opslaan</button>}
+          {event.status === "draft" ? <DraftButtons approved={organisation.approvedAt !== null} /> : <button className="button">Opslaan</button>}
         </ActionForm>
       )}
 
-      {event.status === "published" && event.endsAt > new Date() && (
+      {role === "admin" && event.status === "published" && event.endsAt > new Date() && (
         <ActionForm
           action={cancelPublishedEvent.bind(null, slug, id)}
           confirm="Wil je deze fuif annuleren? Iedereen die komt of een ticket heeft, krijgt een melding. Je kan dit niet ongedaan maken."
@@ -51,7 +51,7 @@ export default async function ManageEventPage({ params }: PageProps<"/organisati
           <button className="link min-h-11 cursor-pointer text-stamp">Fuif annuleren</button>
         </ActionForm>
       )}
-      {event.status === "draft" && (
+      {role === "admin" && event.status === "draft" && (
         <ActionForm
           action={deleteEvent.bind(null, slug, id)}
           confirm="Wil je dit concept verwijderen? Je kan dit niet ongedaan maken."

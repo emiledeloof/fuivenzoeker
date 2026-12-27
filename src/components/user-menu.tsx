@@ -1,7 +1,22 @@
+import { isNull } from "drizzle-orm";
 import Link from "next/link";
+import { db } from "@/db";
+import { organisation, report } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { Avatar } from "./avatar";
 import { NotificationBell } from "./notification-bell";
+
+async function ModerationLink() {
+  const [waiting, reports] = await Promise.all([
+    db.$count(organisation, isNull(organisation.approvedAt)),
+    db.$count(report, isNull(report.resolvedAt)),
+  ]);
+  return (
+    <Link href="/moderatie" className="link flex min-h-11 items-center whitespace-nowrap max-sm:text-sm">
+      Moderatie{waiting + reports > 0 && ` (${waiting + reports})`}
+    </Link>
+  );
+}
 
 export async function UserMenu() {
   const session = await getSession();
@@ -12,9 +27,10 @@ export async function UserMenu() {
       </Link>
     );
   }
-  const { id, username, name, image } = session.user;
+  const { id, username, name, image, isModerator } = session.user;
   return (
     <div className="flex items-center gap-4">
+      {isModerator && <ModerationLink />}
       <NotificationBell userId={id} />
       <Link href={`/u/${username}`} className="flex min-h-11 items-center gap-2 font-semibold">
         <Avatar name={name} image={image} className="size-9 text-base" />

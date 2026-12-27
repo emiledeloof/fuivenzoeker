@@ -6,6 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { db } from "@/db";
 import { attendance, event, eventLike, ticket } from "@/db/schema";
 import { formatDate, formatTime } from "@/lib/dates";
+import { canEdit } from "@/lib/roles";
 import { roles, statuses } from "../../labels";
 import { OrganisationFields } from "../../organisation-fields";
 import { requireMember } from "./access";
@@ -16,8 +17,9 @@ export const metadata: Metadata = { title: "Organisatie beheren" };
 
 export default async function ManagePage({ params }: PageProps<"/organisaties/[slug]/beheer">) {
   const { user, organisation, role } = await requireMember((await params).slug);
-  const { id, slug, name, description, logo } = organisation;
+  const { id, slug, name, description, logo, proof, approvedAt } = organisation;
   const isAdmin = role === "admin";
+  const isEditor = canEdit(role);
   const events = await db
     .select({
       id: event.id,
@@ -47,9 +49,29 @@ export default async function ManagePage({ params }: PageProps<"/organisaties/[s
         </div>
       </header>
 
+      {!approvedAt && (
+        <section className="space-y-2 rounded-lg border-2 border-ink bg-flyer p-4">
+          <h2 className="text-xl font-extrabold">Wacht op goedkeuring</h2>
+          <p>
+            Een moderator moet deze organisatie nog bekijken. Tot dan zien enkel de leden de openbare pagina en kunnen
+            jullie nog geen fuiven publiceren of tickets aanbieden. Wie de organisatie maakte, krijgt een mail na de
+            beslissing.
+          </p>
+          {isEditor && !isAdmin && <p>Intussen kan je wel al fuiven als concept klaarzetten.</p>}
+          {isAdmin && (
+            <>
+              <p>Intussen kan je wel al het logo en de gegevens invullen, leden uitnodigen en fuiven als concept klaarzetten.</p>
+              <p className="break-words">
+                <strong>Voor de moderator:</strong> {proof}
+              </p>
+            </>
+          )}
+        </section>
+      )}
+
       <section className="space-y-4">
         <h2 className="text-2xl font-extrabold">Fuiven</h2>
-        {isAdmin && (
+        {isEditor && (
           <Link href={`/organisaties/${slug}/beheer/fuiven/nieuw`} className="button">
             Nieuwe fuif
           </Link>
@@ -59,7 +81,7 @@ export default async function ManagePage({ params }: PageProps<"/organisaties/[s
             {events.map((item) => (
               <li key={item.id} className="space-y-1 py-4">
                 <h3 className="text-lg font-bold break-words">
-                  {isAdmin ? (
+                  {isEditor ? (
                     <Link href={`/organisaties/${slug}/beheer/fuiven/${item.id}`} className="link inline-block py-2">
                       {item.title}
                     </Link>
@@ -70,7 +92,7 @@ export default async function ManagePage({ params }: PageProps<"/organisaties/[s
                 <p>
                   <strong>{statuses[item.status]}</strong>, {formatDate(item.startsAt)} om {formatTime(item.startsAt)}
                 </p>
-                {isAdmin && (
+                {isEditor && (
                   <p className="text-sm">
                     {item.going} aanwezig, {item.likes} {item.likes === 1 ? "like" : "likes"}, {item.tickets}{" "}
                     {item.tickets === 1 ? "ticket" : "tickets"}

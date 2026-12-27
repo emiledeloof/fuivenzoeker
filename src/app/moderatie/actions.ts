@@ -1,13 +1,16 @@
 "use server";
 
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, ne } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
+import type { ActionState } from "@/components/action-form";
 import { db } from "@/db";
-import { event, organisation, report, user } from "@/db/schema";
+import { event, notification, organisation, report, user } from "@/db/schema";
 import { deleteOrganisation, deleteUser } from "@/lib/account";
 import { requireUser } from "@/lib/auth";
 import { cancelEvent } from "@/lib/events";
+import { sendMail } from "@/lib/mail";
 import { withinLimit } from "@/lib/rate-limit";
 import { isUuid, parseText } from "@/lib/validation";
 
@@ -28,11 +31,11 @@ export async function createReport(target: unknown, form: FormData): Promise<Rep
   const targets = {
     userId: () => db.$count(user, and(eq(user.id, id), eq(user.emailVerified, true))),
     eventId: () => db.$count(event, and(eq(event.id, id), ne(event.status, "draft"))),
-    organisationId: () => db.$count(organisation, eq(organisation.id, id)),
+    organisationId: () => db.$count(organisation, and(eq(organisation.id, id), isNotNull(organisation.approvedAt))),
   };
   if (!(await targets[kind]())) return gone;
 
-  if (!withinLimit(`report:${reporterId}`, 10, 3600)) {
+  if (!(await withinLimit(`report:${reporterId}`, 10, 3600))) {
     return { error: "Je hebt veel meldingen verstuurd. Probeer het later opnieuw." };
   }
 
@@ -48,16 +51,74 @@ export async function createReport(target: unknown, form: FormData): Promise<Rep
 }
 
 /** Everyone but a moderator gets the same answer as for a page that does not exist. */
-async function requireReport(reportId: string) {
+async function requireModerator(id: string) {
   const moderator = await requireUser();
-  if (!moderator.isModerator || !isUuid(reportId)) notFound();
+  if (!moderator.isModerator || !isUuid(id)) notFound();
+  return moderator;
+}
+
+async function requireReport(reportId: string) {
+  const moderator = await requireModerator(reportId);
   const found = await db.query.report.findFirst({ where: eq(report.id, reportId) });
   return { moderator, found };
 }
 
 const ALREADY_GONE = "Deze melding bestaat niet meer. Herlaad de pagina.";
 
+const ALREADY_DECIDED = "Over deze organisatie is al beslist. Herlaad de pagina.";
+
+/** In the background: a mail that fails never undoes the decision. */
+function mailCreator(userId: string | null, subject: string, text: string) {
+  if (!userId) return; // the account is deleted
+  after(async () => {
+    const creator = await db.query.user.findFirst({ where: eq(user.id, userId) });
+    if (!creator) return;
+    await sendMail(creator.email, subject, `Dag ${creator.name},\n\n${text}`).catch((error) =>
+      console.error("Sending mail failed", error),
+    );
+  });
+}
+
 // The actions below return the error to show, if any.
+
+export async function approveOrganisation(id: string) {
+  await requireModerator(id);
+  const approved = await db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(organisation)
+      .set({ approvedAt: new Date(), proof: "" }) // nobody needs the text after the check
+      .where(and(eq(organisation.id, id), isNull(organisation.approvedAt)))
+      .returning();
+    if (updated?.createdById) {
+      await tx
+        .insert(notification)
+        .values({ userId: updated.createdById, type: "organisation_approved", organisationId: id });
+    }
+    return updated;
+  });
+  if (!approved) return ALREADY_DECIDED;
+  mailCreator(
+    approved.createdById,
+    `Goedgekeurd: ${approved.name}`,
+    `Een moderator heeft ${approved.name} goedgekeurd. Jullie kunnen nu fuiven publiceren en tickets aanbieden:\n${process.env.BETTER_AUTH_URL}/organisaties/${approved.slug}/beheer`,
+  );
+  refresh();
+}
+
+export async function refuseOrganisation(id: string, form: FormData): Promise<ActionState> {
+  await requireModerator(id);
+  const reason = parseText(form.get("reason"), 1000);
+  if (!reason) return { error: "Geef in maximaal 1000 tekens een reden op." };
+  const found = await db.query.organisation.findFirst({ where: eq(organisation.id, id) });
+  if (!found || !(await deleteOrganisation(id, true))) return { error: ALREADY_DECIDED };
+  mailCreator(
+    found.createdById,
+    `Niet goedgekeurd: ${found.name}`,
+    `Een moderator heeft ${found.name} niet goedgekeurd. De organisatie is verwijderd.\n\nReden:\n${reason}\n\nJe kan ze opnieuw aanvragen:\n${process.env.BETTER_AUTH_URL}/organisaties/nieuw`,
+  );
+  refresh();
+  return {};
+}
 
 export async function resolveReport(reportId: string) {
   const { found } = await requireReport(reportId);

@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { and, eq, ne, notExists } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { ActionState } from "@/components/action-form";
 import { db } from "@/db";
 import { event, ticket } from "@/db/schema";
@@ -12,15 +12,17 @@ import { withinLimit } from "@/lib/rate-limit";
 import { deleteUpload, savePoster } from "@/lib/uploads";
 import { parseEvent, slugify } from "@/lib/validation";
 import { BAD_IMAGE, saveImage } from "../../../form-values";
-import { requireAdmin, requireEvent } from "../access";
+import { requireEditor, requireEvent } from "../access";
 
 const PAST = "Deze fuif is al voorbij. Pas de datum aan om ze te publiceren.";
+const NOT_APPROVED = "Een moderator moet jullie organisatie nog goedkeuren. Bewaar de fuif intussen als concept.";
 
 export async function createEvent(slug: string, form: FormData): Promise<ActionState> {
-  const { organisation } = await requireAdmin(slug);
+  const { organisation } = await requireEditor(slug);
   const { values, error } = parseEvent(form);
   if (!values) return { error };
   const publish = form.has("publish");
+  if (publish && !organisation.approvedAt) return { error: NOT_APPROVED };
   if (publish && values.endsAt <= new Date()) return { error: PAST };
   const poster = await saveImage(form.get("poster"), savePoster);
   if (poster === null) return { error: BAD_IMAGE };
@@ -39,11 +41,18 @@ export async function createEvent(slug: string, form: FormData): Promise<ActionS
 }
 
 export async function updateEvent(slug: string, id: string, form: FormData): Promise<ActionState> {
-  const { event: current } = await requireEvent(slug, id);
+  const { organisation, event: current } = await requireEvent(slug, id);
   const { values, error } = parseEvent(form);
   if (!values) return { error };
   const publish = form.has("publish");
+  if (publish && !organisation.approvedAt) return { error: NOT_APPROVED };
   if (publish && values.endsAt <= new Date()) return { error: PAST };
+  // Its visitors would hear nothing, unlike when it is cancelled.
+  if (current.status === "published" && current.endsAt > new Date() && values.endsAt <= new Date()) {
+    return {
+      error: "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
+    };
+  }
   const poster = await saveImage(form.get("poster"), savePoster);
   if (poster === null) return { error: BAD_IMAGE };
 
@@ -62,8 +71,9 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
 }
 
 export async function cancelPublishedEvent(slug: string, id: string): Promise<ActionState> {
-  const { user, event: current } = await requireEvent(slug, id);
-  if (!withinLimit(`cancel-event:${user.id}`, 10, 3600)) {
+  const { user, role, event: current } = await requireEvent(slug, id);
+  if (role !== "admin") notFound();
+  if (!(await withinLimit(`cancel-event:${user.id}`, 10, 3600))) {
     return { error: "Je hebt net al veel fuiven geannuleerd. Probeer het later opnieuw." };
   }
   const cancelled = current.endsAt > new Date() && (await cancelEvent(id));
@@ -72,7 +82,8 @@ export async function cancelPublishedEvent(slug: string, id: string): Promise<Ac
 }
 
 export async function deleteEvent(slug: string, id: string): Promise<ActionState> {
-  const { organisation } = await requireEvent(slug, id);
+  const { organisation, role } = await requireEvent(slug, id);
+  if (role !== "admin") notFound();
   const [deleted] = await db
     .delete(event)
     .where(
