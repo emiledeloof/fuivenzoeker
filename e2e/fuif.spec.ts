@@ -95,6 +95,13 @@ test("a party, from a new organisation to the cancellation", async ({ browser })
     await button(anna.page, "zonder ticket erbij").click();
     await expect(anna.page.getByText("Samen binnen: 2")).toBeVisible();
 
+    await anna.page.context().setOffline(true);
+    await button(anna.page, "zonder ticket erbij").click();
+    await expect(anna.page.getByText("Geen verbinding · Nog te versturen: 1")).toBeVisible();
+    await anna.page.context().setOffline(false);
+    await expect(anna.page.getByText("Verbonden", { exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(anna.page.getByText("Samen binnen: 3")).toBeVisible();
+
     await cleo.page.goto(ticket);
     await expect(cleo.page.getByText("Gescand op")).toBeVisible();
     await expect(button(cleo.page, "Ticket teruggeven")).toBeHidden();

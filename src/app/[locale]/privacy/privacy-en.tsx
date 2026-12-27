@@ -68,6 +68,12 @@ export function PrivacyEn() {
             Editors and scanners do not get the list, but can search for a guest by name at the door.
           </li>
           <li>
+            Whoever scans at the door also gets a list of the valid tickets on their phone, to be able to go on without
+            a connection. It holds the type of ticket, whether it was scanned and a hash of the code, but no names. The
+            list disappears when the scan page is closed or the party is over. Check-ins that have not been sent yet
+            stay on that phone, without your name, until that has worked.
+          </li>
+          <li>
             If you pass a ticket on to a friend, they get a notification and an email with your name. From then on, the
             guest list only shows your friend.
           </li>

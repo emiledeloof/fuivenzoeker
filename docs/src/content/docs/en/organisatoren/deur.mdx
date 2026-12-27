@@ -13,11 +13,21 @@ import TicketSimulation from "../../../../components/TicketSimulation.astro";
 
 ![A green screen with VALID and the name of the guest, above the camera](../../../../assets/en/scan.webp)
 
-Every member can scan, with several phones at once. You do need internet.
+Every member can scan, with several phones at once.
+
+## A bad connection, or none
+
+Open the scan page while you have a connection and keep it open. Without a connection you cannot open or reload it.
+
+When the connection drops, just go on scanning: your phone checks by itself whether the ticket is valid. The result then says **Checked without a connection**, without the name of the guest. Searching by name only works with a connection.
+
+At the top you see whether there is a connection and how much still has to be sent. That happens by itself once the connection is back, also when you only open the page again after the party. Do not sign out before everything has been sent.
+
+If a ticket turns out to have been scanned elsewhere, given back or passed on in the meantime, you see that under **Wrong after all**, with the times. That list stays until you clear it.
 
 ## Tapped the wrong one?
 
-Choose **Undo** below the result, or search for the guest by name. The ticket is then valid again. If someone has scanned it again since, that newer scan stays.
+Choose **Undo** below the result, or search for the guest by name. The ticket is then valid again. If someone has scanned it again since, that newer scan stays. If the check-in has already been sent, you need a connection for this.
 
 ## Guests without a ticket
 
@@ -33,7 +43,9 @@ Tap **+1** for whoever comes in without a ticket, and **−1** if you made a mis
 | **OTHER PARTY** | Ask for the ticket for this party. |
 | **UNKNOWN CODE** | Have the guest open **My tickets**. |
 | **NO ACCESS** | Ask an admin. |
-| **NO CONNECTION** | Scan again. |
+| **NOT ON THE LIST** | There is no connection and your phone does not know this ticket. It is invalid, or only just taken or passed on. Scan again once there is a connection. |
+| **SIGNED OUT** | Sign in again. What still had to be sent is still on your phone. |
+| **NO CONNECTION** | This only works with a connection. Try again. |
 
 ## Practising
 
