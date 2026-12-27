@@ -69,6 +69,19 @@ export async function newFuif(capacity: number, maxPerUser?: number) {
   return { admin, organisation, event, type: await newType(event.id, capacity, maxPerUser) };
 }
 
+/** What the form of an event sends. */
+export const eventForm = {
+  title: "Winterfuif",
+  description: "",
+  startsAt: "2099-12-27T21:00",
+  endsAt: "2099-12-28T03:00",
+  venue: "Zaal",
+  address: "Kerkstraat 1",
+  city: "Gent",
+  province: "oost-vlaanderen",
+  minimumAge: "",
+};
+
 export function form(values: Record<string, string>) {
   const data = new FormData();
   for (const [key, value] of Object.entries(values)) data.set(key, value);
