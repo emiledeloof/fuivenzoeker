@@ -10,7 +10,7 @@ import { announceNextChange, remindNextEvent } from "@/lib/event-news";
 import { notifyVisitors } from "@/lib/visitors";
 import { cancelEvent } from "@/lib/events";
 import { updateEvent } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/actions";
-import { form, newFuif, newUser, times } from "./fixtures.ts";
+import { eventForm, form, newFuif, newUser, times } from "./fixtures.ts";
 import { as } from "./next-stubs.ts";
 
 type Values = Partial<typeof event.$inferInsert>;
@@ -48,15 +48,9 @@ const saveAs = (party: Awaited<ReturnType<typeof newParty>>, values: Record<stri
       party.organisation.slug,
       party.event.id,
       form({
-        title: "Winterfuif",
-        description: "",
+        ...eventForm,
         startsAt: "2050-01-08T21:00",
         endsAt: "2050-01-09T03:00",
-        venue: "Zaal",
-        address: "Kerkstraat 1",
-        city: "Gent",
-        province: "oost-vlaanderen",
-        minimumAge: "",
         ...values,
       }),
     ),
@@ -76,6 +70,20 @@ test("two editors and several copies of the app: one message with the last state
   const messages = await party.heard("event_changed");
   assert.equal(messages.length, 1);
   assert.deepEqual(messages[0].changes, [{ field: "venue", from: "Zaal", to: saved.venue }]);
+});
+
+test("practical details are saved without telling visitors", async () => {
+  const party = await newParty();
+  const details = { doorPrice: "5,50", doorPayment: "both", cloakroom: "1 euro", transport: "Laatste bus om 1 uur" };
+  assert.equal(await saveAs(party, details), "ok");
+  const [saved] = await db.select().from(event).where(eq(event.id, party.event.id));
+  const { doorPrice, doorPayment, cloakroom, transport, announceAt } = saved;
+  assert.deepEqual(
+    { doorPrice, doorPayment, cloakroom, transport, announceAt },
+    { ...details, doorPrice: 550, announceAt: null },
+  );
+  await everywhere(announceNextChange, later());
+  assert.equal((await party.heard("event_changed")).length, 0);
 });
 
 test("ticket holders get a mail about a new minimum age", async () => {

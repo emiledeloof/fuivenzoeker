@@ -1,5 +1,6 @@
-import { province as provinces } from "../db/schema.ts";
+import { doorPayment as doorPayments, province as provinces } from "../db/schema.ts";
 import { fromLocalInput } from "./dates.ts";
+import { parsePrice } from "./price.ts";
 
 /** Postgres throws on a malformed uuid, so check ids that come from a URL or a form. */
 export const isUuid = (value: unknown): value is string =>
@@ -46,6 +47,17 @@ export function parseEvent(form: FormData) {
     return { error: "eventAge" as const };
   }
 
+  const price = parseText(form.get("doorPrice"), 10);
+  const doorPrice = price ? parsePrice(price) : null;
+  if (price === null || (price && doorPrice === null)) return { error: "eventPrice" as const };
+  const payment = form.get("doorPayment");
+  const doorPayment = doorPayments.enumValues.find((value) => value === payment) ?? null;
+  const cloakroom = parseText(form.get("cloakroom"), 100);
+  const transport = parseText(form.get("transport"), 500);
+  if ((payment !== "" && !doorPayment) || cloakroom === null || transport === null) {
+    return { error: "eventPractical" as const };
+  }
+
   return {
     values: {
       title,
@@ -57,6 +69,10 @@ export function parseEvent(form: FormData) {
       city,
       province,
       minimumAge: age ? Number(age) : null,
+      doorPrice,
+      doorPayment,
+      cloakroom,
+      transport,
     },
   };
 }

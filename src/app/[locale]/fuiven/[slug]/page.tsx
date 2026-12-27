@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { EventSocial } from "@/components/event-social";
 import { EventTickets } from "@/components/event-tickets";
 import { Link } from "@/components/link";
+import { PracticalDetails } from "@/components/practical-details";
 import { ReportButton } from "@/components/report-button";
 import { languageTags, localePath } from "@/i18n/locales";
 import { googleCalendarLink } from "@/lib/calendar";
@@ -141,6 +142,7 @@ export default async function EventPage({ params }: PageProps<"/[locale]/fuiven/
               <dd className="text-xl font-extrabold">{t("age", { age: minimumAge })}</dd>
             </div>
           )}
+          <PracticalDetails event={found.event} />
         </dl>
 
         {status === "published" && !over && (
