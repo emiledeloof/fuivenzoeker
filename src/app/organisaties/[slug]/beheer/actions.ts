@@ -1,11 +1,12 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import type { ActionState } from "@/components/action-form";
 import { db } from "@/db";
-import { member, memberInvitation, organisation } from "@/db/schema";
+import { event, member, memberInvitation, organisation } from "@/db/schema";
+import { deleteOrganisation } from "@/lib/account";
 import { isUuid, parseText } from "@/lib/validation";
 import { sendMail } from "@/lib/mail";
 import { withinLimit } from "@/lib/rate-limit";
@@ -130,5 +131,17 @@ export async function leaveOrganisation(slug: string): Promise<ActionState> {
   const { user, organisation: current } = await requireMember(slug);
   const result = await setRole(current.id, user.id, user.id, null);
   if (result.error) return result;
+  redirect("/organisaties");
+}
+
+export async function removeOrganisation(slug: string): Promise<ActionState> {
+  const { organisation: current } = await requireAdmin(slug);
+  const upcoming = await db.$count(
+    event,
+    and(eq(event.organisationId, current.id), eq(event.status, "published"), gt(event.endsAt, new Date())),
+  );
+  // Cancelling tells the visitors; deleting would make the event and their tickets vanish without a word.
+  if (upcoming) return { error: "Annuleer eerst de komende fuiven, zodat bezoekers een melding krijgen." };
+  await deleteOrganisation(current.id);
   redirect("/organisaties");
 }
