@@ -1,12 +1,15 @@
 import type { InferSelectModel } from "drizzle-orm";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Field, RemoveImage } from "@/components/form";
-import { province, type event as eventTable } from "@/db/schema";
+import { doorPayment, province, type event as eventTable } from "@/db/schema";
 import { toLocalInput } from "@/lib/dates";
+import { toPriceInput } from "@/lib/price";
 
 export function EventFields({ event }: { event?: InferSelectModel<typeof eventTable> }) {
   const t = useTranslations("eventForm");
   const provinces = useTranslations("provinces");
+  const practical = useTranslations("practical");
+  const locale = useLocale();
   return (
     <>
       <Field label={t("title")} name="title" defaultValue={event?.title} maxLength={120} required />
@@ -80,6 +83,37 @@ export function EventFields({ event }: { event?: InferSelectModel<typeof eventTa
         defaultValue={event?.minimumAge ?? undefined}
         hint={t("minimumAgeHint")}
       />
+      <Field
+        label={t("doorPrice")}
+        name="doorPrice"
+        inputMode="decimal"
+        maxLength={10}
+        defaultValue={typeof event?.doorPrice === "number" ? toPriceInput(event.doorPrice, locale) : undefined}
+        hint={t("doorPriceHint")}
+      />
+      <label className="block space-y-1">
+        <span className="font-semibold">{t("doorPayment")}</span>
+        <select name="doorPayment" defaultValue={event?.doorPayment ?? ""} className="input">
+          <option value="">{t("paymentUnknown")}</option>
+          {doorPayment.enumValues.map((value) => (
+            <option key={value} value={value}>
+              {practical(value)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Field
+        label={t("cloakroom")}
+        name="cloakroom"
+        defaultValue={event?.cloakroom}
+        maxLength={100}
+        hint={t("cloakroomHint")}
+      />
+      <label className="block space-y-1">
+        <span className="font-semibold">{t("transport")}</span>
+        <textarea name="transport" defaultValue={event?.transport} maxLength={500} rows={3} className="input py-2" />
+        <span className="block text-sm">{t("transportHint")}</span>
+      </label>
     </>
   );
 }

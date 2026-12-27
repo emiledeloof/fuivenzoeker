@@ -85,6 +85,13 @@
       "when": 1798389471875,
       "tag": "0011_striped_baron_strucker",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798401357326,
+      "tag": "0012_lush_captain_marvel",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,10 @@ const valid = {
   city: "Gent",
   province: "oost-vlaanderen",
   minimumAge: "",
+  doorPrice: "",
+  doorPayment: "",
+  cloakroom: "",
+  transport: "",
 };
 
 function parse(changes: Partial<typeof valid> = {}) {
@@ -28,6 +32,14 @@ test("a valid event is trimmed and gets Belgian times", () => {
   assert.equal(parse({ minimumAge: "16" }).values?.minimumAge, 16);
 });
 
+test("an empty price is unknown and 0 is free", () => {
+  assert.equal(parse().values?.doorPrice, null);
+  assert.equal(parse({ doorPrice: "0" }).values?.doorPrice, 0);
+  assert.equal(parse({ doorPrice: " 5,50 " }).values?.doorPrice, 550);
+  assert.equal(parse().values?.doorPayment, null);
+  assert.equal(parse({ doorPayment: "both" }).values?.doorPayment, "both");
+});
+
 test("invalid events are refused", () => {
   for (const changes of [
     { title: " " },
@@ -39,6 +51,11 @@ test("invalid events are refused", () => {
     { province: "toString" },
     { minimumAge: "0" },
     { minimumAge: "-1" },
+    { doorPrice: "-5" },
+    { doorPrice: "500" },
+    { doorPayment: "bitcoin" },
+    { cloakroom: "x".repeat(101) },
+    { transport: "x".repeat(501) },
   ]) {
     assert.ok(parse(changes).error, JSON.stringify(changes));
   }

@@ -80,6 +80,10 @@ export const eventForm = {
   city: "Gent",
   province: "oost-vlaanderen",
   minimumAge: "",
+  doorPrice: "",
+  doorPayment: "",
+  cloakroom: "",
+  transport: "",
 };
 
 export function form(values: Record<string, string>) {
