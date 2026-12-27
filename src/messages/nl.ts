@@ -189,6 +189,7 @@ const nl = {
     event_invite: "<b>{name}</b> nodigt je uit voor <b>{event}</b>",
     event_cancelled: "<b>{event}</b> is geannuleerd.",
     organisation_approved: "<b>{organisation}</b> is goedgekeurd. Jullie kunnen nu fuiven publiceren.",
+    event_published: "<b>{organisation}</b> heeft een nieuwe fuif: <b>{event}</b>",
   },
   friends: {
     incoming: "Nieuwe verzoeken",
@@ -297,6 +298,12 @@ const nl = {
     manage: "Beheren",
     upcoming: "Komende fuiven",
     noneUpcoming: "Er zijn nog geen fuiven aangekondigd.",
+    follow: "Volgen",
+    followers: "{count, plural, one {# volger} other {# volgers}}",
+    signInToFollow: "Meld je aan om te volgen",
+    followed: "Organisaties die je volgt",
+    unfollow: "Niet meer volgen",
+    unfollowLabel: "{name} niet meer volgen",
   },
   manage: {
     publicPage: "Openbare pagina",
@@ -473,6 +480,7 @@ const nl = {
     proof: "Vertel in maximaal 200 tekens hoe een moderator kan nagaan wie jullie zijn.",
     notApproved: "Een moderator moet jullie organisatie nog goedkeuren. Bewaar de fuif intussen als concept.",
     tooManyEvents: "Je hebt net al veel fuiven gemaakt. Probeer het later opnieuw.",
+    tooManyPublished: "Je hebt net al veel fuiven gepubliceerd. Probeer het later opnieuw.",
     eventTitle: "Vul een titel in van maximaal 120 tekens.",
     eventDescription: "Hou de beschrijving onder de 5000 tekens.",
     eventTimes: "Vul een geldig begin en einde in.",
@@ -551,6 +559,9 @@ const nl = {
       "Dag,\n\n{organisation} nodigt je op Fuivenzoeker uit als {role}. Bekijk de uitnodiging via deze link:\n{url}\n\nDe link blijft 7 dagen geldig. Ken je deze organisatie niet? Dan hoef je niets te doen.",
     waitingSubject: "Nieuwe organisatie: {organisation}",
     waitingBody: "Dag,\n\n{organisation} wacht op goedkeuring. Bekijk de aanvraag:\n{url}",
+    renamedSubject: "Nieuwe naam: {organisation}",
+    renamedBody:
+      "Dag,\n\nEen goedgekeurde organisatie heeft haar naam veranderd.\n\nOude naam: {previous}\nNieuwe naam: {organisation}\n\nBekijk de pagina:\n{url}",
     approvedSubject: "Goedgekeurd: {organisation}",
     approvedBody:
       "Dag {name},\n\nEen moderator heeft {organisation} goedgekeurd. Jullie kunnen nu fuiven publiceren en tickets aanbieden:\n{url}",
