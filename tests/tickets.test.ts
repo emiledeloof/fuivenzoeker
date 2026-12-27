@@ -9,10 +9,13 @@ import { cancelEvent } from "@/lib/events";
 import {
   checkIn,
   claimTickets,
+  countWalkIn,
   getMyTickets,
+  getScanCount,
   giveBackTicket,
   joinWaitingList,
   leaveWaitingList,
+  undoCheckIn,
   updateTicketType,
 } from "@/lib/tickets";
 import { taken } from "@/lib/waiting-list";
@@ -81,6 +84,59 @@ test("parallel scans check a ticket in once", async () => {
   assert.equal(results.filter(({ status }) => status === "valid").length, 1);
   assert.equal(results.filter(({ status }) => status === "already").length, 9);
   assert.equal(await giveBackTicket(mine.id, guest.id), false);
+});
+
+test("undoing removes only the check-in that was seen, and makes the ticket usable again", async () => {
+  const { admin, type, event: fuif } = await newFuif(1);
+  const guest = await newUser();
+  await claimTickets(type.id, guest.id, 1);
+  const [{ ticket: mine }] = await getMyTickets(guest.id);
+  const scan = async () => {
+    const result = await checkIn(fuif.id, { code: mine.code }, admin.id);
+    assert.equal(result.status, "valid");
+    return "scannedAt" in result ? result.scannedAt : assert.fail();
+  };
+
+  const first = await scan();
+  assert.equal(await undoCheckIn((await newFuif(1)).event.id, mine.id, first), false);
+  assert.deepEqual(await times(5, () => undoCheckIn(fuif.id, mine.id, first)), Array(5).fill(true));
+  assert.equal((await getScanCount(fuif.id)).scanned, 0);
+  await setTimeout(5); // two check-ins are never in the same millisecond
+
+  const second = await scan();
+  assert.equal(await undoCheckIn(fuif.id, mine.id, first), false);
+  assert.equal((await getScanCount(fuif.id)).scanned, 1);
+  assert.equal(await undoCheckIn(fuif.id, mine.id, second), true);
+  assert.equal(await giveBackTicket(mine.id, guest.id), true);
+});
+
+test("an undone check-in and a deleted account never leave a ticket that nobody can use", async () => {
+  for (let round = 0; round < 5; round++) {
+    const { admin, type, event: fuif } = await newFuif(1);
+    const [guest, next] = await times(2, () => newUser());
+    await claimTickets(type.id, guest.id, 1);
+    await joinWaitingList(type.id, next.id);
+    const [{ ticket: mine }] = await getMyTickets(guest.id);
+    const result = await checkIn(fuif.id, { ticketId: mine.id }, admin.id);
+    const { scannedAt } = result as { scannedAt: Date };
+    await Promise.all([undoCheckIn(fuif.id, mine.id, scannedAt), deleteUser(guest.id)]);
+    // Either the place stayed taken by someone inside, or it went to the first in line.
+    const { scanned, total } = await getScanCount(fuif.id);
+    assert.equal(total, 1);
+    assert.deepEqual(await getHolders(type.id), scanned ? [null] : [next.id]);
+    if (scanned) assert.equal(await undoCheckIn(fuif.id, mine.id, scannedAt), false);
+  }
+});
+
+test("no tap for a walk-in is lost, and the number stays above zero", async () => {
+  const { event: fuif } = await newFuif(1);
+  await times(20, () => countWalkIn(fuif.id, 1));
+  await times(5, () => countWalkIn(fuif.id, -1));
+  assert.deepEqual(await getScanCount(fuif.id), { total: 0, scanned: 0, walkIns: 15, inside: 15 });
+  await times(20, () => countWalkIn(fuif.id, -1));
+  assert.equal((await getScanCount(fuif.id)).walkIns, 0);
+  const [{ updatedAt }] = await db.select().from(event).where(eq(event.id, fuif.id));
+  assert.deepEqual(updatedAt, fuif.updatedAt);
 });
 
 test("a ticket that is given back frees its place and no longer gets anyone in", async () => {

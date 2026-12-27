@@ -120,7 +120,7 @@ test("the place of a guest who is inside stays taken when they delete their acco
   assert.deepEqual(await deleteUser(guest.id), []);
   assert.deepEqual(await tablesWith(guest.id), []);
   assert.equal(await db.$count(schema.ticket, eq(schema.ticket.userId, next.id)), 1); // only the unused place
-  assert.deepEqual(await getScanCount(event.id), { total: 2, scanned: 1 });
+  assert.deepEqual(await getScanCount(event.id), { total: 2, scanned: 1, walkIns: 0, inside: 1 });
   const again = await checkIn(event.id, { code: inside.code }, admin.id);
   assert.deepEqual([again.status, "name" in again && again.name], ["already", undefined]);
   assert.equal((await checkIn(event.id, { code: unused.code }, admin.id)).status, "unknown");

@@ -17,7 +17,7 @@ import {
   deleteEvent,
   updateEvent,
 } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/actions";
-import { scan } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/scan/actions";
+import { scan, undo, walkIn } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/scan/actions";
 import { sendEventMessage } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/berichten/actions";
 import { removeType, saveType } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/tickets/actions";
 import { approveOrganisation } from "@/app/[locale]/moderatie/actions";
@@ -35,6 +35,8 @@ test("what each role may do", async () => {
   const everything = {
     "see the management page": "scanner",
     scan: "scanner",
+    "undo a check-in": "scanner",
+    "count a walk-in": "scanner",
     "create an event": "editor",
     "edit an event": "editor",
     "add a ticket type": "editor",
@@ -67,6 +69,8 @@ test("what each role may do", async () => {
     const attempts: Record<keyof typeof everything, () => Promise<unknown>> = {
       "see the management page": async () => void (await requireMember(slug)),
       scan: async () => (await scan(eventId, { code: "x" })).status === "no_access" && "refused",
+      "undo a check-in": async () => (await undo(eventId, typeId, new Date())).status === "no_access" && "refused",
+      "count a walk-in": async () => !(await walkIn(eventId, 1)) && "refused",
       "create an event": () => createEvent(slug, form({ ...eventForm, publish: "1" })),
       "edit an event": () => updateEvent(slug, eventId, form(eventForm)),
       "add a ticket type": () => saveType(eventId, null, {}, form(typeForm)),
