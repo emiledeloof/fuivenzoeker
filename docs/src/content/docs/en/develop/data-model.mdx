@@ -1,0 +1,17 @@
+---
+title: Data model
+description: The tables and how they point at each other.
+sidebar:
+  order: 2
+---
+
+import DataModel from "../../../../components/DataModel.astro";
+
+<DataModel />
+
+## Changing it
+
+1. Change `src/db/schema.ts`, run `npm run db:generate` and commit both.
+2. Describe a new table in `docs/src/lib/tables.ts`.
+
+During an update the old version still runs on the new tables: add first, remove in a later version.

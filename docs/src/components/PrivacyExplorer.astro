@@ -1,0 +1,94 @@
+---
+import { facts, sees, viewers, type Fact, type Viewer } from "../lib/privacy.ts";
+
+const lang = Astro.locals.starlightRoute.locale === "en" ? "en" : "nl";
+const t = {
+  nl: {
+    profile: "Je profiel is",
+    closed: "Privé (zo begint iedereen)",
+    open: "Openbaar",
+    viewer: "Wie kijkt er?",
+    table: "Alles in één tabel (“Openbaar”: enkel als je profiel openbaar is)",
+    what: "Wat",
+    yes: "Ja",
+    no: "Nee",
+  },
+  en: {
+    profile: "Your profile is",
+    closed: "Private (how everyone starts)",
+    open: "Public",
+    viewer: "Who is looking?",
+    table: "Everything in one table (“Public”: only when your profile is public)",
+    what: "What",
+    yes: "Yes",
+    no: "No",
+  },
+}[lang];
+const cell = (viewer: Viewer, fact: Fact) =>
+  sees(viewer, false, fact) ? t.yes : sees(viewer, true, fact) ? t.open : t.no;
+---
+
+<privacy-explorer class="play not-content" hidden>
+  <fieldset>
+    <legend>{t.profile}</legend>
+    <div class="options">
+      <label><input type="radio" name="profile" value="private" checked />{t.closed}</label>
+      <label><input type="radio" name="profile" value="public" />{t.open}</label>
+    </div>
+  </fieldset>
+  <label class="field">
+    <span>{t.viewer}</span>
+    <select>{Object.entries(viewers).map(([value, label]) => <option value={value}>{label[lang]}</option>)}</select>
+  </label>
+  <ul class="answers" aria-live="polite"></ul>
+</privacy-explorer>
+
+<details>
+<summary>{t.table}</summary>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">{t.viewer}</th>
+      {Object.values(facts).map((label) => <th scope="col">{label[lang]}</th>)}
+    </tr>
+  </thead>
+  <tbody>
+    {
+      Object.entries(viewers).map(([viewer, label]) => (
+        <tr>
+          <th scope="row">{label[lang]}</th>
+          {Object.keys(facts).map((fact) => (
+            <td>{cell(viewer as Viewer, fact as Fact)}</td>
+          ))}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+</details>
+
+<script>
+  import { answer, pageLang } from "../lib/dom.ts";
+  import { facts, sees, type Fact, type Viewer } from "../lib/privacy.ts";
+
+  customElements.define(
+    "privacy-explorer",
+    class extends HTMLElement {
+      connectedCallback() {
+        const lang = pageLang();
+        const show = () => {
+          const isPublic = this.querySelector<HTMLInputElement>("input:checked")!.value === "public";
+          const viewer = this.querySelector("select")!.value as Viewer;
+          this.querySelector("ul")!.replaceChildren(
+            ...Object.entries(facts).map(([fact, label]) =>
+              answer(lang, sees(viewer, isPublic, fact as Fact), label[lang]),
+            ),
+          );
+        };
+        this.addEventListener("change", show);
+        show();
+        this.hidden = false;
+      }
+    },
+  );
+</script>
