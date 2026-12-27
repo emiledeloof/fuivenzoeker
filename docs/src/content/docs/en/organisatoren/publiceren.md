@@ -32,6 +32,8 @@ Open the party, choose **Messages** and write, for example, that the entrance is
 
 You first see how many people will get it, not who. You cannot take a message back. You can send three per party in 24 hours.
 
+Does it contain a word from our word list, such as a slur or a threat? Then a moderator checks the message first. At **Messages** you see whether it is still waiting, sent or refused.
+
 ## Cancelling
 
 An admin chooses **Cancel party** at the bottom of the party. You cannot undo this.

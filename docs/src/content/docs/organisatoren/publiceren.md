@@ -32,6 +32,8 @@ Open de fuif, kies **Berichten** en schrijf bijvoorbeeld dat de ingang achteraan
 
 Je ziet eerst hoeveel mensen het krijgen, niet wie. Een bericht kan je niet terugnemen. Je kan er per fuif drie versturen in 24 uur.
 
+Staat er een woord in van onze woordenlijst, zoals een scheldwoord of een bedreiging? Dan kijkt een moderator het bericht eerst na. Bij **Berichten** zie je of het nog wacht, verstuurd of geweigerd is.
+
 ## Annuleren
 
 Een beheerder kiest **Fuif annuleren** onderaan de fuif. Dat kan je niet ongedaan maken.

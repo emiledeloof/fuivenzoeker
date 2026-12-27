@@ -32,6 +32,11 @@ import LimitTable from "../../../../components/LimitTable.astro";
 - **No cron job.** `src/lib/jobs.ts` announces changes, sends reminders and mail, and deletes old data. Each instance does that, so claim the work in the transaction that writes the notifications.
 - **Blocking removes notifications between two people.** Think of that when you add a type.
 
+## Moderation
+
+- **The word list only flags.** `flagTexts` in `src/lib/flags.ts` shows a moderator a text, and nothing is hidden or refused. Call it where a new public text is saved, in the same transaction. The words are in `src/lib/word-list.ts`.
+- **Only a message to visitors waits.** `sendMessage` in `src/lib/event-messages.ts` holds it and `decideMessage` sends or refuses it.
+
 ## Limits
 
 Use `withinLimit` from `src/lib/rate-limit.ts` for what sends mail or bothers others, and always `await` it: a promise counts as true.
