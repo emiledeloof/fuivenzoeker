@@ -137,6 +137,10 @@ const nl = {
     scannedAt: "Gescand op {date}",
     all: "Al mijn tickets",
     giveBack: "Ticket teruggeven",
+    passOn: "Doorgeven aan een vriend",
+    passOnTo: "Aan wie geef je dit ticket?",
+    passOnConfirm: "Dit ticket doorgeven? Jouw QR-code werkt dan niet meer.",
+    passOnSubmit: "Ticket doorgeven",
     giveBackConfirm: "Je ticket teruggeven? Je plaats komt dan vrij voor iemand anders.",
   },
   auth: {
@@ -200,6 +204,7 @@ const nl = {
     friend_accepted: "<b>{name}</b> is nu je vriend.",
     event_invite: "<b>{name}</b> nodigt je uit voor <b>{event}</b>",
     event_cancelled: "<b>{event}</b> is geannuleerd.",
+    ticket_received: "<b>{name}</b> gaf je een ticket voor <b>{event}</b>.",
     event_changed: "<b>{event}</b> is gewijzigd.",
     event_reminder: "Vergeet niet: <b>{event}</b> begint {date}.",
     organisation_approved: "<b>{organisation}</b> is goedgekeurd. Jullie kunnen nu fuiven publiceren.",
@@ -473,6 +478,7 @@ const nl = {
     already: "AL GESCAND",
     wrong_event: "ANDERE FUIF",
     cancelled: "TERUGGEGEVEN",
+    passed_on: "DOORGEGEVEN",
     unknown: "ONBEKENDE CODE",
     no_access: "GEEN TOEGANG",
     offline: "GEEN VERBINDING",
@@ -481,6 +487,8 @@ const nl = {
   scanExplanations: {
     wrong_event: "Dit ticket is voor een andere fuif.",
     cancelled: "Dit ticket is niet meer geldig.",
+    passed_on:
+      "Deze QR-code is oud: het ticket is doorgegeven. Laat de gast het ticket openen in het eigen account, of zoek op naam.",
     unknown: "Dit is geen ticket van Fuivenzoeker.",
     no_access: "Je mag voor deze fuif geen tickets scannen, of de fuif is geannuleerd.",
     offline: "Probeer het opnieuw. Zie je dan AL GESCAND met de tijd van nu, dan is deze gast net ingecheckt.",
@@ -547,6 +555,10 @@ const nl = {
     claimSoldOut: "Deze tickets zijn net uitverkocht.",
     claimTooMany: "Zoveel tickets zijn er niet meer. Nog beschikbaar: {left, number}.",
     claimMaximum: "Je kan maximaal {most, number} van deze tickets nemen. Je hebt er al {mine, number}.",
+    cannotPassOn: "Dit ticket kan je niet meer doorgeven.",
+    cannotPassOnTo: "Je kan dit ticket niet aan deze vriend geven.",
+    tooManyPassedOn: "Je hebt net al veel tickets doorgegeven. Probeer het later opnieuw.",
+    chooseFriend: "Kies een vriend.",
     notSoldOut: "Er zijn nu tickets beschikbaar, dus er is geen wachtlijst.",
     cannotGiveBack: "Dit ticket kan je niet meer teruggeven.",
     userNotFound: "We vinden niemand met deze gebruikersnaam.",
@@ -578,6 +590,9 @@ const nl = {
     ticketsSubject: "Je tickets voor {title}",
     ticketsBody:
       "Dag {name},\n\nJe tickets voor {title} staan klaar:\n{url}\n\nToon de QR-code aan de ingang. Kan je niet komen? Geef je ticket dan terug via dezelfde link.",
+    ticketReceivedSubject: "Je kreeg een ticket voor {title}",
+    ticketReceivedBody:
+      "Dag {name},\n\n{giver} gaf je een ticket voor {title} op {date}:\n{url}\n\nToon de QR-code aan de ingang. Kan je niet komen? Geef je ticket dan terug of door via dezelfde link.",
     cancelledSubject: "Geannuleerd: {title}",
     cancelledBody:
       "Dag,\n\n{title} van {organisation} op {date} gaat niet door. Je ticket is niet meer geldig.\n\n{url}",

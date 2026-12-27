@@ -140,6 +140,10 @@ const en: Same<typeof nl> = {
     scannedAt: "Scanned on {date}",
     all: "All my tickets",
     giveBack: "Give ticket back",
+    passOn: "Pass on to a friend",
+    passOnTo: "Who gets this ticket?",
+    passOnConfirm: "Pass on this ticket? Your QR code will stop working.",
+    passOnSubmit: "Pass on ticket",
     giveBackConfirm: "Give your ticket back? Your place then goes to someone else.",
   },
   auth: {
@@ -202,6 +206,7 @@ const en: Same<typeof nl> = {
     friend_accepted: "<b>{name}</b> is now your friend.",
     event_invite: "<b>{name}</b> invites you to <b>{event}</b>",
     event_cancelled: "<b>{event}</b> has been cancelled.",
+    ticket_received: "<b>{name}</b> gave you a ticket for <b>{event}</b>.",
     event_changed: "<b>{event}</b> has changed.",
     event_reminder: "Don't forget: <b>{event}</b> starts on {date}.",
     organisation_approved: "<b>{organisation}</b> has been approved. You can now publish parties.",
@@ -474,6 +479,7 @@ const en: Same<typeof nl> = {
     already: "ALREADY SCANNED",
     wrong_event: "OTHER PARTY",
     cancelled: "GIVEN BACK",
+    passed_on: "PASSED ON",
     unknown: "UNKNOWN CODE",
     no_access: "NO ACCESS",
     offline: "NO CONNECTION",
@@ -482,6 +488,8 @@ const en: Same<typeof nl> = {
   scanExplanations: {
     wrong_event: "This ticket is for another party.",
     cancelled: "This ticket is no longer valid.",
+    passed_on:
+      "This QR code is old: the ticket was passed on. Have the guest open the ticket in their own account, or search by name.",
     unknown: "This is not a Fuivenzoeker ticket.",
     no_access: "You may not scan tickets for this party, or the party has been cancelled.",
     offline: "Try again. If you then see ALREADY SCANNED with the current time, this guest has just been checked in.",
@@ -547,6 +555,10 @@ const en: Same<typeof nl> = {
     claimSoldOut: "These tickets have just sold out.",
     claimTooMany: "There are not that many tickets left. Still available: {left, number}.",
     claimMaximum: "You can get at most {most, number} of these tickets. You already have {mine, number}.",
+    cannotPassOn: "You can no longer pass on this ticket.",
+    cannotPassOnTo: "You cannot give this ticket to this friend.",
+    tooManyPassedOn: "You just passed on a lot of tickets. Try again later.",
+    chooseFriend: "Choose a friend.",
     notSoldOut: "Tickets are available right now, so there is no waiting list.",
     cannotGiveBack: "You can no longer give this ticket back.",
     userNotFound: "We cannot find anyone with this username.",
@@ -577,6 +589,9 @@ const en: Same<typeof nl> = {
     ticketsSubject: "Your tickets for {title}",
     ticketsBody:
       "Hi {name},\n\nYour tickets for {title} are ready:\n{url}\n\nShow the QR code at the entrance. Can't make it? Then give your ticket back using the same link.",
+    ticketReceivedSubject: "You got a ticket for {title}",
+    ticketReceivedBody:
+      "Hi {name},\n\n{giver} gave you a ticket for {title} on {date}:\n{url}\n\nShow the QR code at the entrance. Can't make it? Give your ticket back or pass it on through the same link.",
     cancelledSubject: "Cancelled: {title}",
     cancelledBody:
       "Hi,\n\n{title} by {organisation} on {date} has been cancelled. Your ticket is no longer valid.\n\n{url}",

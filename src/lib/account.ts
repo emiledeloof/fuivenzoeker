@@ -287,6 +287,7 @@ export async function exportUser(userId: string) {
         code: ticket.code,
         createdAt: ticket.createdAt,
         cancelledAt: ticket.cancelledAt,
+        passedOn: ticket.passedOn,
         scannedAt: ticket.scannedAt,
       })
       .from(ticket)

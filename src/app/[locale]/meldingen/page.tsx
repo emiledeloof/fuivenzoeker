@@ -57,7 +57,7 @@ export default async function NotificationsPage() {
                 ? `/u/${profile?.username}`
                 : item.type === "organisation_approved"
                   ? `/organisaties/${organisation?.slug}/beheer`
-                  : item.type === "waiting_list_ticket"
+                  : item.type === "waiting_list_ticket" || item.type === "ticket_received"
                     ? "/tickets"
                     : `/fuiven/${event?.slug}`;
           return (

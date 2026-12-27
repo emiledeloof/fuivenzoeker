@@ -26,7 +26,7 @@ export function PrivacyNl() {
           <li>Je vrienden, vriendschapsverzoeken en wie je blokkeert.</li>
           <li>Welke fuiven je leuk vindt, waar je naartoe gaat en welke uitnodigingen je stuurt of krijgt.</li>
           <li>Welke organisaties je volgt.</li>
-          <li>Je tickets, ook die je teruggeeft, en wanneer en door wie ze gescand zijn.</li>
+          <li>Je tickets, ook die je teruggeeft of doorgeeft, en wanneer en door wie ze gescand zijn.</li>
           <li>Voor welke tickets je op de wachtlijst staat en sinds wanneer.</li>
           <li>
             Van welke organisaties je lid bent, met je rol, en openstaande uitnodigingen daarvoor die je kreeg of
@@ -60,6 +60,10 @@ export function PrivacyNl() {
             soort ticket en wanneer je het nam en gescand werd, ook als je profiel privé is. Ze kunnen die lijst
             downloaden. Redacteurs en scanners krijgen de lijst niet, maar kunnen aan de deur wel een gast op naam
             opzoeken.
+          </li>
+          <li>
+            Geef je een ticket door aan een vriend, dan krijgt die een melding en een mail met je naam. Op de
+            gastenlijst staat vanaf dan enkel je vriend.
           </li>
           <li>
             Sta je op een wachtlijst, dan zie enkel jij je plaats. De organisatie ziet alleen hoeveel mensen er wachten,

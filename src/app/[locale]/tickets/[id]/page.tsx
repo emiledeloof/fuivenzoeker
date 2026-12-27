@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { formatDateTime, formatShortDateTime } from "@/lib/dates";
 import { getMyTickets } from "@/lib/tickets";
 import { GiveBack } from "./give-back";
+import { PassOn } from "./pass-on";
 
 export const generateMetadata = pageTitle("ticket");
 
@@ -50,7 +51,12 @@ export default async function TicketPage({ params }: PageProps<"/[locale]/ticket
         )}
         {ended && !cancelled && <p className="font-semibold">{tEvent("over")}</p>}
       </div>
-      {!ticket.scannedAt && !ended && !cancelled && <GiveBack ticketId={ticket.id} />}
+      {!ticket.scannedAt && !ended && !cancelled && (
+        <div>
+          <PassOn ticketId={ticket.id} userId={user.id} />
+          <GiveBack ticketId={ticket.id} />
+        </div>
+      )}
       <Link href="/tickets" className="link flex min-h-11 items-center">
         {t("all")}
       </Link>

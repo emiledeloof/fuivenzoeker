@@ -27,7 +27,7 @@ export function PrivacyEn() {
           <li>Your friends, friend requests and who you block.</li>
           <li>Which parties you like, where you are going and which invitations you send or receive.</li>
           <li>Which organisations you follow.</li>
-          <li>Your tickets, including those you give back, and when and by whom they were scanned.</li>
+          <li>Your tickets, including those you give back or pass on, and when and by whom they were scanned.</li>
           <li>Which tickets you are on the waiting list for, and since when.</li>
           <li>
             Which organisations you belong to, with your role, and pending invitations to them that you received or
@@ -61,6 +61,10 @@ export function PrivacyEn() {
             If you take a ticket, the admins of the organisation see your name, username, type of ticket and when you
             took it and were scanned on the guest list, even when your profile is private. They can download that list.
             Editors and scanners do not get the list, but can search for a guest by name at the door.
+          </li>
+          <li>
+            If you pass a ticket on to a friend, they get a notification and an email with your name. From then on, the
+            guest list only shows your friend.
           </li>
           <li>
             If you are on a waiting list, only you see your place. The organisation only sees how many people are

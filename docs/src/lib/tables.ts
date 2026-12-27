@@ -62,6 +62,7 @@ export const limitNames: Record<string, string> = {
   invite: "Inviting friends to a party (one submit, whatever the number of friends)",
   "invite-member": "Inviting members to an organisation",
   mail: "Mails to one address, for each kind: confirmation, new password and invitation",
+  "pass-on": "Passing tickets on to friends (attempts)",
   "publish-event": "Publishing drafts",
   "rename-organisation": "Mails to the moderators about a new name, per organisation; the change itself always goes through",
   report: "Reports",

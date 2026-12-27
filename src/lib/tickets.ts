@@ -269,5 +269,7 @@ export async function checkIn(eventId: string, by: { code: string } | { ticketId
   const { name, typeName } = found;
   if (rowCount === 1) return { status: "valid", name, typeName } as const;
   if (found.ticket.scannedAt) return { status: "already", name, typeName, at: found.ticket.scannedAt } as const;
+  // No name: the organisation only sees who holds the ticket now.
+  if (found.ticket.passedOn) return { status: "passed_on", typeName } as const;
   return { status: "cancelled", name, typeName } as const;
 }

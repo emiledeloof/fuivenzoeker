@@ -71,6 +71,13 @@
       "when": 1798386349197,
       "tag": "0009_wakeful_mandarin",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798387268060,
+      "tag": "0010_plain_nicolaos",
+      "breakpoints": true
     }
   ]
 }
