@@ -31,6 +31,7 @@ const en: Same<typeof nl> = {
     newEvent: "New party",
     manageEvent: "Manage party",
     manageTickets: "Manage tickets",
+    eventMessages: "Messages",
     scan: "Scan tickets",
     privacy: "Privacy",
   },
@@ -223,6 +224,7 @@ const en: Same<typeof nl> = {
     ticket_received: "<b>{name}</b> gave you a ticket for <b>{event}</b>.",
     event_changed: "<b>{event}</b> has changed.",
     event_reminder: "Don't forget: <b>{event}</b> starts on {date}.",
+    event_message: "Message from <b>{organisation}</b> about <b>{event}</b>:",
     organisation_approved: "<b>{organisation}</b> has been approved. You can now publish parties.",
     waiting_list_ticket: "A place became free: you have a ticket for <b>{event}</b>.",
     event_published: "<b>{organisation}</b> has a new party: <b>{event}</b>",
@@ -305,6 +307,7 @@ const en: Same<typeof nl> = {
     organisation: "Organisation {name}",
     reported: "{date}, by {reporter}",
     deletedAccount: "a deleted account",
+    messages: "Messages to everyone who is going",
     resolve: "Resolved",
     cancelled: "This party has been cancelled.",
     cancelEvent: "Cancel party",
@@ -408,6 +411,7 @@ const en: Same<typeof nl> = {
     view: "View",
     tickets: "Tickets",
     scan: "Scan",
+    messages: "Messages",
     cancelled: "This party has been cancelled. Visitors can see that on the page of the party.",
     cancel: "Cancel party",
     cancelConfirm:
@@ -446,6 +450,19 @@ const en: Same<typeof nl> = {
     saved: "The party has been saved.",
     savedChange:
       "The party has been saved. Everyone who is going, has a ticket or is on the waiting list will hear what changed within a few minutes.",
+  },
+  eventMessages: {
+    title: "Messages",
+    closed: "You can only send a message for a published party that is not over yet.",
+    recipients:
+      "{count, plural, =0 {Nobody is going or has a ticket yet.} one {# person is going or has a ticket and will get your message as a notification and an email.} other {# people are going or have a ticket and will get your message as a notification and an email.}}",
+    text: "Your message",
+    hint: "At most 1000 characters. You can send 3 messages per party in 24 hours.",
+    send: "Send",
+    confirm: "Send this message to {count, plural, one {# person} other {# people}}? You cannot undo this.",
+    done: "Your message has been sent.",
+    sent: "Sent",
+    none: "No messages have been sent yet.",
   },
   manageTickets: {
     title: "Tickets",
@@ -565,6 +582,9 @@ const en: Same<typeof nl> = {
     cannotDeleteEvent: "You can only delete a draft without tickets.",
     eventGone: "This party no longer exists.",
     eventClosed: "This party is over or has been cancelled.",
+    messageText: "Write a message of at most 1000 characters.",
+    noRecipients: "Nobody is going or has a ticket yet.",
+    tooManyMessages: "3 messages have already been sent for this party in 24 hours. Please try again later.",
     noFriendChosen: "Choose at least one friend.",
     tooManyFriends: "Choose at most 200 friends at a time.",
     tooManyInvites: "You have sent too many invitations. Try again later.",
@@ -642,6 +662,9 @@ const en: Same<typeof nl> = {
     reminderSubject: "Don't forget: {title}",
     reminderBody:
       "Hi,\n\n{title} starts on {date}.\nPlace: {venue}, {address}, {city}\n\nShow the QR code of your ticket at the entrance:\n{url}\n\nCan't make it? Give your ticket back through the same link.",
+    messageSubject: "Message from {organisation} about {title}",
+    messageBody:
+      "Hi,\n\n{organisation} sent you this message about {title}:\n\n{text}\n\n--\nYou get this email because you are going to this party or have a ticket for it. View the party, or report an inappropriate message:\n{url}",
     invitationSubject: "Invitation from {organisation}",
     invitationBody:
       "Hi,\n\n{organisation} has invited you to Fuivenzoeker with the role of {role}. View the invitation using this link:\n{url}\n\nThe link is valid for 7 days. Don't know this organisation? Then you do not have to do anything.",

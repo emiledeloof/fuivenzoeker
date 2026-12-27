@@ -1,4 +1,4 @@
-import { asc, eq, isNull } from "drizzle-orm";
+import { asc, eq, inArray, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -8,7 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { Avatar } from "@/components/avatar";
 import { Link } from "@/components/link";
 import { db } from "@/db";
-import { event, organisation, report, user } from "@/db/schema";
+import { event, eventMessage, organisation, report, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import {
@@ -32,7 +32,7 @@ export default async function ModerationPage() {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("moderation")]);
   const reporter = alias(user, "reporter");
   // shortcut: the 100 oldest, add paging when moderators cannot keep up
-  const [waiting, reports] = await Promise.all([
+  const [waiting, reports, messages] = await Promise.all([
     db
       .select({ organisation, creator: user })
       .from(organisation)
@@ -50,6 +50,14 @@ export default async function ModerationPage() {
       .where(isNull(report.resolvedAt))
       .orderBy(asc(report.createdAt))
       .limit(100),
+    db
+      .select({ message: eventMessage, sender: user.username })
+      .from(eventMessage)
+      .leftJoin(user, eq(user.id, eventMessage.senderId))
+      .where(
+        inArray(eventMessage.eventId, db.select({ id: report.eventId }).from(report).where(isNull(report.resolvedAt))),
+      )
+      .orderBy(asc(eventMessage.createdAt)),
   ]);
 
   return (
@@ -137,6 +145,26 @@ export default async function ModerationPage() {
               })}
             </p>
             <p className="break-words whitespace-pre-wrap">{reason}</p>
+            {messages.some(({ message }) => message.eventId === event?.id) && (
+              <div className="space-y-2">
+                <h4 className="font-semibold">{t("messages")}</h4>
+                <ul className="space-y-2">
+                  {messages
+                    .filter(({ message }) => message.eventId === event?.id)
+                    .map(({ message, sender }) => (
+                      <li key={message.id} className="border-l-2 border-ink pl-3">
+                        <p className="text-sm">
+                          {t("reported", {
+                            date: formatDateTime(message.createdAt, locale),
+                            reporter: sender ? `@${sender}` : t("deletedAccount"),
+                          })}
+                        </p>
+                        <p className="break-words whitespace-pre-wrap">{message.text}</p>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-4">
               <ActionButton action={resolveReport.bind(null, id)}>{t("resolve")}</ActionButton>
               {event?.status === "cancelled" && <p className="font-semibold">{t("cancelled")}</p>}

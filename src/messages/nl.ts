@@ -28,6 +28,7 @@ const nl = {
     newEvent: "Nieuwe fuif",
     manageEvent: "Fuif beheren",
     manageTickets: "Tickets beheren",
+    eventMessages: "Berichten",
     scan: "Tickets scannen",
     privacy: "Privacy",
   },
@@ -221,6 +222,7 @@ const nl = {
     ticket_received: "<b>{name}</b> gaf je een ticket voor <b>{event}</b>.",
     event_changed: "<b>{event}</b> is gewijzigd.",
     event_reminder: "Vergeet niet: <b>{event}</b> begint {date}.",
+    event_message: "Bericht van <b>{organisation}</b> over <b>{event}</b>:",
     organisation_approved: "<b>{organisation}</b> is goedgekeurd. Jullie kunnen nu fuiven publiceren.",
     waiting_list_ticket: "Er kwam een plaats vrij: je hebt een ticket voor <b>{event}</b>.",
     event_published: "<b>{organisation}</b> heeft een nieuwe fuif: <b>{event}</b>",
@@ -303,6 +305,7 @@ const nl = {
     organisation: "Organisatie {name}",
     reported: "{date}, door {reporter}",
     deletedAccount: "een verwijderd account",
+    messages: "Berichten aan wie komt",
     resolve: "Afgehandeld",
     cancelled: "Deze fuif is geannuleerd.",
     cancelEvent: "Fuif annuleren",
@@ -407,6 +410,7 @@ const nl = {
     view: "Bekijken",
     tickets: "Tickets",
     scan: "Scannen",
+    messages: "Berichten",
     cancelled: "Deze fuif is geannuleerd. Bezoekers zien dat op de pagina van de fuif.",
     cancel: "Fuif annuleren",
     cancelConfirm:
@@ -445,6 +449,20 @@ const nl = {
     saved: "De fuif is opgeslagen.",
     savedChange:
       "De fuif is opgeslagen. Wie komt, een ticket heeft of op de wachtlijst staat, hoort binnen enkele minuten wat er verandert.",
+  },
+  eventMessages: {
+    title: "Berichten",
+    closed: "Je kan enkel een bericht sturen voor een gepubliceerde fuif die nog niet voorbij is.",
+    recipients:
+      "{count, plural, =0 {Er is nog niemand die komt of een ticket heeft.} one {# persoon komt of heeft een ticket en krijgt je bericht als melding en als mail.} other {# personen komen of hebben een ticket en krijgen je bericht als melding en als mail.}}",
+    text: "Je bericht",
+    hint: "Maximaal 1000 tekens. Je kan per fuif 3 berichten versturen in 24 uur.",
+    send: "Versturen",
+    confirm:
+      "Dit bericht versturen naar {count, plural, one {# persoon} other {# personen}}? Je kan dit niet ongedaan maken.",
+    done: "Je bericht is verstuurd.",
+    sent: "Verstuurd",
+    none: "Er zijn nog geen berichten verstuurd.",
   },
   manageTickets: {
     title: "Tickets",
@@ -565,6 +583,9 @@ const nl = {
     cannotDeleteEvent: "Enkel een concept zonder tickets kan je verwijderen.",
     eventGone: "Deze fuif bestaat niet meer.",
     eventClosed: "Deze fuif is voorbij of geannuleerd.",
+    messageText: "Schrijf een bericht van maximaal 1000 tekens.",
+    noRecipients: "Er is nog niemand die komt of een ticket heeft.",
+    tooManyMessages: "Voor deze fuif zijn al 3 berichten verstuurd in 24 uur. Probeer het later opnieuw.",
     noFriendChosen: "Kies minstens één vriend.",
     tooManyFriends: "Kies maximaal 200 vrienden per keer.",
     tooManyInvites: "Je hebt te veel uitnodigingen verstuurd. Probeer het straks opnieuw.",
@@ -643,6 +664,9 @@ const nl = {
     reminderSubject: "Vergeet niet: {title}",
     reminderBody:
       "Dag,\n\n{title} begint {date}.\nPlaats: {venue}, {address}, {city}\n\nToon de QR-code van je ticket aan de ingang:\n{url}\n\nKan je niet komen? Geef je ticket dan terug via dezelfde link.",
+    messageSubject: "Bericht van {organisation} over {title}",
+    messageBody:
+      "Dag,\n\n{organisation} stuurt je dit bericht over {title}:\n\n{text}\n\n--\nJe krijgt deze mail omdat je naar deze fuif gaat of er een ticket voor hebt. Bekijk de fuif, of meld een ongepast bericht:\n{url}",
     invitationSubject: "Uitnodiging van {organisation}",
     invitationBody:
       "Dag,\n\n{organisation} nodigt je op Fuivenzoeker uit als {role}. Bekijk de uitnodiging via deze link:\n{url}\n\nDe link blijft 7 dagen geldig. Ken je deze organisatie niet? Dan hoef je niets te doen.",

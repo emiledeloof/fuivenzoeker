@@ -38,6 +38,7 @@ export function PrivacyEn() {
             are.
           </li>
           <li>Your notifications in the app, and reports you make about something or someone.</li>
+          <li>Which messages you send as an organiser to everyone who is going to a party.</li>
           <li>Emails to you that still have to be sent.</li>
           <li>
             Whether a moderator blocked your account, and when. If you are a moderator yourself, also what you decide.
@@ -83,6 +84,11 @@ export function PrivacyEn() {
             an account, until they approve or refuse the organisation. The other admins of the organisation also see
             what you entered for the moderators.
           </li>
+          <li>
+            If an organisation sends a message to everyone who is going to a party, it only sees how many people get it,
+            not who. If you send such a message yourself, it carries the name of the organisation. If the party is
+            reported, moderators see the message and your username.
+          </li>
           <li>Moderators read reports and see who sent them.</li>
           <li>
             If a moderator blocks your account, nobody can see your profile any more. An organisation still sees you on
@@ -107,13 +113,14 @@ export function PrivacyEn() {
           or after a day if that does not work. If you delete your account, we delete your profile, photo, friends,
           tickets, places on waiting lists and sign-ins straight away. If your ticket had already been scanned, your
           place stays taken, without your name. A report you made remains, without your name, and so does what you
-          decided as a moderator. If a moderator blocks your account, we keep your data, so that you cannot create a new
-          account with the same address. If you want us to delete it, use the contact address above. An organisation you
-          created that still has another admin remains too, without a link to you. If it is still waiting for approval,
-          the text for the moderator remains as well. We delete that text as soon as a moderator approves the
-          organisation. If a moderator refuses it, we delete the whole organisation straight away. We cannot delete a
-          guest list that an organisation has already downloaded. Data can remain in backups for some time:{" "}
-          <mark>[TO BE FILLED IN: how long backups are kept]</mark>.
+          decided as a moderator. A message you sent as an organiser also remains without your name, until the party or
+          the organisation is deleted. If a moderator blocks your account, we keep your data, so that you cannot create
+          a new account with the same address. If you want us to delete it, use the contact address above. An
+          organisation you created that still has another admin remains too, without a link to you. If it is still
+          waiting for approval, the text for the moderator remains as well. We delete that text as soon as a moderator
+          approves the organisation. If a moderator refuses it, we delete the whole organisation straight away. We
+          cannot delete a guest list that an organisation has already downloaded. Data can remain in backups for some
+          time: <mark>[TO BE FILLED IN: how long backups are kept]</mark>.
         </p>
       </Section>
 

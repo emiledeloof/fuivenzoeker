@@ -65,7 +65,7 @@ export const readSource = () => sourceFiles().join("\n").replace(/\s+/g, " ");
 
 /** Every call of withinLimit: the start of its key, the limit and the window. */
 export const readLimits = () =>
-  [...readSource().matchAll(/withinLimit\( ?`([\w-]+):[^`]+`, (\d+), (\d+),? ?\)/g)]
+  [...readSource().matchAll(/withinLimit\( ?`([\w-]+):[^`]+`, (\d+), (\d+)(?:, tx)?,? ?\)/g)]
     .map(([, key, limit, seconds]) => ({ key, limit: Number(limit), seconds: Number(seconds) }))
     .sort((a, b) => a.key.localeCompare(b.key));
 

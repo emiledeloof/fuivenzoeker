@@ -25,6 +25,8 @@ When an approved organisation changes its name, you get an email with the old an
 | **Delete organisation** | All parties and tickets disappear. Whoever has a ticket for an upcoming party or is on the waiting list gets an email. |
 | **Block account** | They can no longer sign in and the profile is gone for others. Nothing is deleted, no organisation either. |
 
+A reported party also shows the messages the organisation sent to everyone who is going, and who wrote them.
+
 Only whoever runs the server can lift a block. Of every decision we keep who took it.
 
 Never tell who reported something.

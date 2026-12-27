@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/avatar";
 import { Link } from "@/components/link";
 import { db } from "@/db";
-import { event, notification, organisation, user } from "@/db/schema";
+import { event, eventMessage, notification, organisation, user } from "@/db/schema";
 import { pageTitle } from "@/i18n/page-title";
 import { requireUser } from "@/lib/auth";
 import { formatDateTime, formatShortDateTime } from "@/lib/dates";
@@ -29,11 +29,13 @@ export default async function NotificationsPage() {
         actor: user,
         event: { slug: event.slug, title: event.title, startsAt: event.startsAt },
         organisation,
+        text: eventMessage.text,
       })
       .from(notification)
       .leftJoin(user, eq(user.id, notification.actorId))
       .leftJoin(event, eq(event.id, notification.eventId))
       .leftJoin(organisation, eq(organisation.id, notification.organisationId))
+      .leftJoin(eventMessage, eq(eventMessage.id, notification.messageId))
       .where(and(eq(notification.userId, id), or(isNull(event.id), ne(event.status, "draft"))))
       .orderBy(desc(notification.createdAt))
       .limit(50),
@@ -47,7 +49,7 @@ export default async function NotificationsPage() {
       <MarkRead />
       {rows.length === 0 && <p>{t("none")}</p>}
       <ul className="divide-y-2 divide-ink/10">
-        {rows.map(({ item, actor, event, organisation }) => {
+        {rows.map(({ item, actor, event, organisation, text }) => {
           const profile = actor && visibleProfile(actor, id, friendIds.has(actor.id));
           const name = profile && (profile.name ?? `@${profile.username}`);
           const href =
@@ -79,6 +81,7 @@ export default async function NotificationsPage() {
                       {change(changed.field, changeValues(changed, locale))}
                     </span>
                   ))}
+                  {text && <span className="block whitespace-pre-wrap">{text}</span>}
                   <span className="block text-sm">{formatShortDateTime(item.createdAt, locale)}</span>
                 </span>
               </Link>

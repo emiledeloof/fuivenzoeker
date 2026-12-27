@@ -32,6 +32,10 @@ Of kies **Doorgeven aan een vriend**. Je vriend krijgt een nieuwe QR-code en de 
 
 Vanaf 10 uur krijg je een herinnering: een melding, en met een ticket ook een mail. Verandert de datum, de plaats of de minimumleeftijd, dan hoor je dat op dezelfde manier.
 
+## Een bericht van de organisatie
+
+Ga je of heb je een ticket, dan kan de organisatie je iets laten weten, als melding en als mail. Ze ziet niet wie het krijgt. Klopt er iets niet, kies dan **Melden** op de pagina van de fuif.
+
 ## De fuif is geannuleerd
 
 Je krijgt een melding en een mail. Je hoeft niets te doen.
