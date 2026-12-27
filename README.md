@@ -18,6 +18,7 @@ npm run dev
 - Checks: `npm test`, `npm run lint`, `npm run typecheck`
 - After changing `src/db/schema.ts`: `npm run db:generate`, and commit the new file in `drizzle/`
 - Pull requests must pass CI (`.github/workflows/ci.yml`): lint, types, tests, migrations, and a start of the production image
+- Merge with "Merge when ready": the merge queue tests the pull request on top of the latest `main` and squashes it, so branches need no manual update
 
 ## Production image
 
