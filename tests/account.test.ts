@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { setTimeout } from "node:timers/promises";
 import { eq, getTableName, is, sql } from "drizzle-orm";
@@ -68,6 +69,7 @@ test("deleting an account leaves nothing of it behind", async () => {
   await db.insert(schema.eventInvite).values({ eventId: event.id, senderId: id, recipientId: friend.id });
   await db.insert(schema.friendship).values({ requesterId: id, addresseeId: friend.id });
   await db.insert(schema.block).values({ blockerId: id, blockedId: admin.id });
+  await db.insert(schema.eventMessage).values({ id: randomUUID(), eventId: event.id, senderId: id, text: "x" });
   await db.insert(schema.notification).values({ userId: friend.id, actorId: id, type: "friend_request" });
   await db.insert(schema.report).values([
     { reporterId: id, eventId: event.id, reason: "x" },

@@ -321,6 +321,19 @@ export const block = pgTable(
   (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] }), index().on(t.blockedId)],
 );
 
+// What an organisation told everyone who was going.
+export const eventMessage = pgTable(
+  "event_message",
+  {
+    id: uuid().primaryKey(), // chosen by the form, so sending it twice is one message
+    eventId,
+    senderId: text().references(() => user.id, { onDelete: "set null" }), // only for moderators
+    text: text().notNull(),
+    createdAt,
+  },
+  (t) => [index().on(t.eventId, t.createdAt)],
+);
+
 export const notificationType = pgEnum("notification_type", [
   "friend_request",
   "friend_accepted",
@@ -332,6 +345,7 @@ export const notificationType = pgEnum("notification_type", [
   "event_changed",
   "event_reminder",
   "ticket_received",
+  "event_message",
 ]);
 
 export const notification = pgTable(
@@ -346,6 +360,7 @@ export const notification = pgTable(
     eventId: uuid().references(() => event.id, cascade),
     organisationId: uuid().references(() => organisation.id, cascade),
     changes: jsonb().$type<EventChange[]>(), // only for event_changed
+    messageId: uuid().references(() => eventMessage.id, cascade), // only for event_message
     readAt: timestamp({ withTimezone: true }),
     createdAt,
   },
