@@ -12,11 +12,12 @@ import { localeRedirect } from "@/i18n/redirect";
 import { findChanges, pendingNews, storeDetails } from "@/lib/event-changes";
 import { cancelEvent } from "@/lib/events";
 import { notifyFollowers } from "@/lib/followers";
+import type { Transaction } from "@/lib/friends";
 import { withinLimit } from "@/lib/rate-limit";
 import { serveEvent } from "@/lib/tickets";
-import { deleteUpload, savePoster } from "@/lib/uploads";
+import { deleteUploads, savePoster } from "@/lib/uploads";
 import { parseEvent, slugify } from "@/lib/validation";
-import { saveImage } from "../../../form-values";
+import { saveImage, storeImage } from "../../../form-values";
 import { requireEditor, requireEvent } from "../access";
 
 export async function createEvent(slug: string, form: FormData): Promise<ActionState> {
@@ -30,10 +31,10 @@ export async function createEvent(slug: string, form: FormData): Promise<ActionS
   if (!(await withinLimit(`create-event:${user.id}`, 20, 3600))) {
     return { error: t("tooManyEvents") };
   }
-  const { image: poster, error: imageError } = await saveImage(form.get("poster"), savePoster, user.id);
+  const { image: poster, error: imageError } = await saveImage(form, "poster", savePoster, user.id);
   if (imageError) return { error: t(imageError) };
 
-  const created = await db.transaction(async (tx) => {
+  const create = async (tx: Transaction) => {
     const [created] = await tx
       .insert(event)
       .values({
@@ -46,7 +47,8 @@ export async function createEvent(slug: string, form: FormData): Promise<ActionS
       .returning();
     if (publish) await notifyFollowers(tx, created.id);
     return created;
-  });
+  };
+  const created = await storeImage(poster, () => db.transaction(create));
   return localeRedirect(`/organisaties/${organisation.slug}/beheer/fuiven/${created.id}`);
 }
 
@@ -69,10 +71,10 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
   if (publish && current.status === "draft" && !(await withinLimit(`publish-event:${user.id}`, 20, 3600))) {
     return { error: t("tooManyPublished") };
   }
-  const { image: poster, error: imageError } = await saveImage(form.get("poster"), savePoster, user.id);
+  const { image: poster, error: imageError } = await saveImage(form, "poster", savePoster, user.id);
   if (imageError) return { error: t(imageError) };
 
-  const updated = await db.transaction(async (tx) => {
+  const save = async (tx: Transaction) => {
     // Locked, so that a second editor, a cancellation and announceNextChange wait and see what this one saved,
     // and of two editors who publish at the same moment only the first tells the followers.
     const [before] = await tx
@@ -87,16 +89,17 @@ export async function updateEvent(slug: string, id: string, form: FormData): Pro
       .where(eq(event.id, id))
       .returning();
     if (publish && before.status === "draft") await notifyFollowers(tx, id);
-    return updated;
-  });
+    return { before, updated };
+  };
+  const result = await storeImage(poster, () => db.transaction(save));
   refresh();
-  if (!updated) {
-    if (poster) await deleteUpload(poster);
+  if (!result) {
+    await deleteUploads(poster);
     return { error: t("eventLocked") };
   }
   await serveEvent(id);
-  if (poster && current.poster) await deleteUpload(current.poster);
-  const saved = publish ? "published" : updated.announceAt ? "savedChange" : "saved";
+  if (poster !== undefined) await deleteUploads(result.before.poster);
+  const saved = publish ? "published" : result.updated.announceAt ? "savedChange" : "saved";
   return { saved: (await getTranslations("eventForm"))(saved) };
 }
 
@@ -130,6 +133,6 @@ export async function deleteEvent(slug: string, id: string): Promise<ActionState
     refresh();
     return { error: t("cannotDeleteEvent") };
   }
-  if (deleted.poster) await deleteUpload(deleted.poster);
+  await deleteUploads(deleted.poster);
   return localeRedirect(`/organisaties/${organisation.slug}/beheer`);
 }

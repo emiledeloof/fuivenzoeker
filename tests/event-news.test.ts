@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { setTimeout } from "node:timers/promises";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { attendance, event, notification, ticket, user, waitingList } from "@/db/schema";
+import { attendance, event, mailOutbox, notification, ticket, user, waitingList } from "@/db/schema";
 import { deleteUser } from "@/lib/account";
 import { storeDetails } from "@/lib/event-changes";
 import { announceNextChange, remindNextEvent } from "@/lib/event-news";
@@ -76,6 +76,17 @@ test("two editors and several copies of the app: one message with the last state
   const messages = await party.heard("event_changed");
   assert.equal(messages.length, 1);
   assert.deepEqual(messages[0].changes, [{ field: "venue", from: "Zaal", to: saved.venue }]);
+});
+
+test("ticket holders get a mail about a new minimum age", async () => {
+  const party = await newParty();
+  const holder = await newUser({ locale: "en" });
+  await db.insert(ticket).values({ ticketTypeId: party.type.id, eventId: party.event.id, userId: holder.id });
+  assert.equal(await saveAs(party, { minimumAge: "16" }), "ok");
+  await everywhere(announceNextChange, later());
+  const mails = await db.select().from(mailOutbox).where(eq(mailOutbox.to, holder.email));
+  assert.equal(mails.length, 1);
+  assert.match(mails[0].text, /\nMinimum age: 16 years \(was none\)\n/);
 });
 
 test("a party that is cancelled tells nothing else", async () => {

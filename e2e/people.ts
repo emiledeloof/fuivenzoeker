@@ -50,16 +50,15 @@ export async function signUp(page: Page, firstName: string) {
   return { ...person, email };
 }
 
-export async function signIn(page: Page, email: string, password = PASSWORD) {
-  await page.goto("/aanmelden");
+export async function signIn(page: Page, email: string, password = PASSWORD, url = "/aanmelden") {
+  await page.goto(url);
   await fill(page, { email, password });
   await button(page, "Aanmelden").click();
 }
 
 export async function newMember(browser: Browser, firstName: string) {
   const person = await signUp(await newVisitor(browser), firstName);
-  await person.page.goto(linkIn(await mail(person.email, "Bevestig je e-mailadres")));
-  await signIn(person.page, person.email);
+  await signIn(person.page, person.email, undefined, linkIn(await mail(person.email, "Bevestig je e-mailadres")));
   await expect(person.page.getByRole("link", { name: person.name })).toBeVisible();
   return person;
 }

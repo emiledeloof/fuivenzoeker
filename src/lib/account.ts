@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, exists, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, exists, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import {
@@ -10,8 +10,10 @@ import {
   eventLike,
   follower,
   friendship,
+  mailOutbox,
   member,
   memberInvitation,
+  moderatorDecision,
   notification,
   organisation,
   report,
@@ -22,16 +24,10 @@ import {
   verification,
   waitingList,
 } from "@/db/schema";
+import type { Transaction } from "./friends";
 import { lockTypes } from "./tickets";
-import { deleteUpload } from "./uploads";
+import { deleteUploads } from "./uploads";
 import { changePlaces } from "./waiting-list";
-
-// The rows are gone by now, so a file that will not go must not turn the deletion into an error.
-async function deleteFiles(names: (string | null)[]) {
-  for (const name of names) {
-    if (name) await deleteUpload(name).catch((error) => console.error("Deleting upload failed", name, error));
-  }
-}
 
 /**
  * Deletes the account with everything attached to it, unless organisations would be left without
@@ -91,7 +87,13 @@ export async function deleteUser(userId: string): Promise<string[]> {
     const orphaned = managed.filter(({ id }) => !others.some((other) => other.id === id));
     if (orphaned.length) return { image: null, orphaned: orphaned.map(({ name }) => name) };
 
-    // These two hold personal data without a foreign key to the user.
+    // Whoever was scanned is inside: that place stays taken, without a name. One statement, so a scan right now waits.
+    await tx
+      .update(ticket)
+      .set({ userId: sql`case when ${ticket.scannedAt} is null then ${ticket.userId} end` })
+      .where(eq(ticket.userId, userId));
+    // These three hold personal data without a foreign key to the user.
+    await tx.delete(mailOutbox).where(eq(mailOutbox.to, found.email));
     await tx.delete(memberInvitation).where(eq(memberInvitation.email, found.email));
     await tx.delete(verification).where(eq(verification.value, userId));
     await tx.delete(user).where(eq(user.id, userId));
@@ -99,18 +101,25 @@ export async function deleteUser(userId: string): Promise<string[]> {
     return { image: found.image, orphaned: [] };
   });
   if (!deleted) return deleteUser(userId);
-  await deleteFiles([deleted.image]);
+  await deleteUploads(deleted.image);
   return deleted.orphaned;
 }
 
-/** Deletes the organisation with its events, tickets and uploaded files; false when there was nothing to delete. */
-export async function deleteOrganisation(organisationId: string, onlyWaiting = false) {
+/**
+ * Deletes the organisation with its events, tickets and uploaded files; false when there was nothing to delete.
+ * `also` runs in the same transaction, only when the organisation is deleted.
+ */
+export async function deleteOrganisation(
+  organisationId: string,
+  onlyWaiting = false,
+  also?: (tx: Transaction, deleted: typeof organisation.$inferSelect) => Promise<void>,
+) {
   const files = await db.transaction(async (tx) => {
     // First, like every change to tickets: otherwise this and someone giving a ticket back wait for each other.
     const eventIds = tx.select({ id: event.id }).from(event).where(eq(event.organisationId, organisationId));
     await lockTypes(tx, inArray(ticketType.eventId, eventIds));
     const [found] = await tx
-      .select({ logo: organisation.logo })
+      .select()
       .from(organisation)
       .where(and(eq(organisation.id, organisationId), onlyWaiting ? isNull(organisation.approvedAt) : undefined))
       .for("update"); // no new events while we collect the posters
@@ -127,10 +136,11 @@ export async function deleteOrganisation(organisationId: string, onlyWaiting = f
       ),
     );
     await tx.delete(organisation).where(eq(organisation.id, organisationId));
+    await also?.(tx, found);
     return [found.logo, ...events.map(({ poster }) => poster)];
   });
   if (!files) return false;
-  await deleteFiles(files);
+  await deleteUploads(...files);
   return true;
 }
 
@@ -150,6 +160,7 @@ export async function exportUser(userId: string) {
       isPublic: user.isPublic,
       isModerator: user.isModerator,
       language: user.locale,
+      blockedByModeratorAt: user.bannedAt,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     })
@@ -280,6 +291,14 @@ export async function exportUser(userId: string) {
       .leftJoin(event, eq(event.id, report.eventId))
       .leftJoin(organisation, eq(organisation.id, report.organisationId))
       .where(eq(report.reporterId, userId)),
+    decisionsAsModerator: await db
+      .select({
+        decision: moderatorDecision.decision,
+        target: moderatorDecision.target,
+        createdAt: moderatorDecision.createdAt,
+      })
+      .from(moderatorDecision)
+      .where(eq(moderatorDecision.moderatorId, userId)),
     tickets: await db
       .select({
         ...eventColumns,

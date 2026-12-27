@@ -14,7 +14,7 @@ export async function register() {
     const { runMigrations } = await import("./db/migrate");
     await runMigrations();
 
-    const { startEventNews } = await import("./lib/event-news");
-    startEventNews();
+    const { startJobs } = await import("./lib/jobs");
+    startJobs();
   }
 }

@@ -119,7 +119,7 @@ export default async function ManagePage({ params }: PageProps<"/[locale]/organi
           <section className="max-w-sm space-y-4">
             <h2 className="text-2xl font-extrabold">{t("details")}</h2>
             <ActionForm action={updateOrganisation.bind(null, slug)} className="mb-2 space-y-5">
-              <OrganisationFields name={name} description={description} />
+              <OrganisationFields name={name} description={description} hasLogo={logo !== null} />
               <button className="button w-full">{t("save")}</button>
             </ActionForm>
           </section>

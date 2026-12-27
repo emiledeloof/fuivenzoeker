@@ -36,6 +36,7 @@ export const user = pgTable("user", {
   isPublic: boolean().notNull().default(false),
   isModerator: boolean().notNull().default(false), // set by hand in the database
   locale: text({ enum: locales }).notNull().default(defaultLocale), // of the mails we send
+  bannedAt: timestamp({ withTimezone: true }), // blocked by a moderator: cannot sign in and is not shown
   createdAt,
   updatedAt,
 });
@@ -111,6 +112,21 @@ export const actionLimit = pgTable(
 );
 
 const id = uuid().primaryKey().defaultRandom();
+
+// Filled in the transaction that a mail is about and emptied by sendNextMail.
+export const mailOutbox = pgTable(
+  "mail_outbox",
+  {
+    id,
+    to: text().notNull(),
+    subject: text().notNull(),
+    text: text().notNull(),
+    attempts: integer().notNull().default(0),
+    sendAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    createdAt,
+  },
+  (t) => [index().on(t.sendAt)],
+);
 const cascade = { onDelete: "cascade" } as const;
 
 export const organisation = pgTable("organisation", {
@@ -354,6 +370,24 @@ export const report = pgTable(
   ],
 );
 
+// Who decided what, also about things that are gone by now.
+export const moderatorDecision = pgTable("moderator_decision", {
+  id,
+  moderatorId: text().references(() => user.id, { onDelete: "set null" }),
+  decision: text({
+    enum: [
+      "organisation_approved",
+      "organisation_refused",
+      "organisation_deleted",
+      "event_cancelled",
+      "user_blocked",
+      "report_resolved",
+    ],
+  }).notNull(),
+  target: text().notNull(), // slug of the organisation or the party, id of the user or the report
+  createdAt,
+});
+
 // All tickets are free for now: price and payment columns arrive together with Mollie.
 export const ticketType = pgTable(
   "ticket_type",
@@ -379,9 +413,7 @@ export const ticket = pgTable(
       .notNull()
       .references(() => ticketType.id), // no cascade: a type with tickets cannot be deleted
     eventId,
-    userId: text()
-      .notNull()
-      .references(() => user.id, cascade),
+    userId: text().references(() => user.id, cascade), // null: scanned, and the account was deleted afterwards
     cancelledAt: timestamp({ withTimezone: true }), // given back or passed on
     passedOn: boolean().notNull().default(false), // a friend got a new ticket in its place
     scannedAt: timestamp({ withTimezone: true }),

@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { block, friendship, user } from "@/db/schema";
 
@@ -38,13 +38,13 @@ export const otherPerson = (userId: string) =>
     and(eq(friendship.addresseeId, userId), eq(user.id, friendship.requesterId)),
   );
 
-/** Accepted friends. Blocking deletes the friendship, so a blocked user is never among them. */
+/** Accepted friends. Blocking deletes the friendship, so whoever the user blocked is never among them. */
 export async function getFriends(userId: string) {
   return db
     .select({ id: user.id, name: user.name, username: user.username, image: user.image })
     .from(friendship)
     .innerJoin(user, otherPerson(userId))
-    .where(isNotNull(friendship.acceptedAt))
+    .where(and(isNotNull(friendship.acceptedAt), isNull(user.bannedAt)))
     .orderBy(user.name);
 }
 

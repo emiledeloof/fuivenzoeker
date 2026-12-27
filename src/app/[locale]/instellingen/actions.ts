@@ -7,8 +7,8 @@ import { db } from "@/db";
 import { user } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { parseName } from "@/lib/profile";
-import { deleteUpload, saveAvatar } from "@/lib/uploads";
-import { saveImage } from "../organisaties/form-values";
+import { deleteUploads, saveAvatar } from "@/lib/uploads";
+import { saveImage, storeImage } from "../organisaties/form-values";
 
 export type SaveState = { error?: string; saved?: boolean };
 
@@ -19,15 +19,21 @@ export async function saveProfile(_previous: SaveState, form: FormData): Promise
   const name = parseName(form.get("name"));
   if (!name) return { error: t("name") };
 
-  const { image, error } = await saveImage(form.get("photo"), saveAvatar, currentUser.id);
+  const { image, error } = await saveImage(form, "photo", saveAvatar, currentUser.id);
   if (error) return { error: t(error) };
 
-  await db
-    .update(user)
-    .set({ name, isPublic: form.get("isPublic") === "on", image }) // undefined keeps the current photo
-    .where(eq(user.id, currentUser.id));
-
-  if (image && currentUser.image) await deleteUpload(currentUser.image);
+  const before = await storeImage(image, () =>
+    db.transaction(async (tx) => {
+      // Locked, so that two changes at the same moment each see the photo they replace.
+      const [locked] = await tx.select().from(user).where(eq(user.id, currentUser.id)).for("no key update");
+      await tx
+        .update(user)
+        .set({ name, isPublic: form.get("isPublic") === "on", image }) // undefined keeps the current photo
+        .where(eq(user.id, currentUser.id));
+      return locked;
+    }),
+  );
+  if (image !== undefined) await deleteUploads(before?.image);
   refresh();
   return { saved: true };
 }

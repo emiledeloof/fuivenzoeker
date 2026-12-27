@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { attendance, event, eventInvite, eventLike } from "@/db/schema";
@@ -18,10 +18,16 @@ export async function EventSocial({ eventId }: { eventId: string }) {
   const isOpen = found.status === "published" && found.endsAt > new Date();
 
   // Ids stay on the server: strangers only get the counts.
-  const [likes, attendees, friends, invites] = await Promise.all([
-    db.select({ userId: eventLike.userId }).from(eventLike).where(eq(eventLike.eventId, eventId)),
-    db.select({ userId: attendance.userId }).from(attendance).where(eq(attendance.eventId, eventId)),
-    userId ? getFriends(userId) : [],
+  const friends = userId ? await getFriends(userId) : [];
+  const known = userId ? [userId, ...friends.map(({ id }) => id)] : [];
+  const [likes, attendees, ownLikes, knownAttendees, invites] = await Promise.all([
+    db.$count(eventLike, eq(eventLike.eventId, eventId)),
+    db.$count(attendance, eq(attendance.eventId, eventId)),
+    userId ? db.$count(eventLike, and(eq(eventLike.eventId, eventId), eq(eventLike.userId, userId))) : 0,
+    db
+      .select({ userId: attendance.userId })
+      .from(attendance)
+      .where(and(eq(attendance.eventId, eventId), inArray(attendance.userId, known))),
     userId
       ? db
           .select({ id: eventInvite.recipientId })
@@ -30,15 +36,15 @@ export async function EventSocial({ eventId }: { eventId: string }) {
       : [],
   ]);
   const t = await getTranslations("social");
-  const going = new Set(attendees.map((a) => a.userId));
+  const going = new Set(knownAttendees.map((a) => a.userId));
   const invited = new Set(invites.map((i) => i.id));
   const friendsGoing = friends.filter((f) => going.has(f.id));
-  const liked = likes.some((l) => l.userId === userId);
+  const liked = ownLikes > 0;
   const isGoing = userId !== undefined && going.has(userId);
 
   return (
     <section aria-label={t("label")} className="space-y-4">
-      <p>{t("counts", { likes: likes.length, going: going.size })}</p>
+      <p>{t("counts", { likes, going: attendees })}</p>
       {userId ? (
         <div className="flex flex-wrap gap-3">
           <ActionButton action={setLike.bind(null, eventId, !liked)} aria-pressed={liked} className={toggle}>

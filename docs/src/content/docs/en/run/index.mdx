@@ -34,6 +34,10 @@ No quotes: `docker run --env-file` makes them part of the value.
 - Accepts bodies up to 10 MB.
 - Sends `Strict-Transport-Security`.
 
+## The address it listens on
+
+The image listens on `0.0.0.0`. Leave `HOSTNAME` alone: with `127.0.0.1` pages end in endless redirects. To keep port 3000 closed, use the firewall or publish it only to the proxy.
+
 ## The privacy page
 
 Fill in the marked placeholders before you build the image: `src/app/[locale]/privacy/privacy-nl.tsx` and `src/app/[locale]/privacy/privacy-en.tsx`.

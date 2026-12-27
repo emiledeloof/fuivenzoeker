@@ -22,7 +22,9 @@ When an approved organisation changes its name, you get an email with the old an
 | --- | --- |
 | **Resolved** | The report disappears, nothing else changes. |
 | **Cancel party** | Visitors are told. The report stays open until you choose **Resolved**. |
-| **Delete organisation** | All parties and tickets disappear, without telling visitors. |
-| **Delete account** | The photo, friends and tickets disappear too. |
+| **Delete organisation** | All parties and tickets disappear. Whoever has a ticket for an upcoming party or is on the waiting list gets an email. |
+| **Block account** | They can no longer sign in and the profile is gone for others. Nothing is deleted, no organisation either. |
+
+Only whoever runs the server can lift a block. Of every decision we keep who took it.
 
 Never tell who reported something.

@@ -1,18 +1,19 @@
 "use server";
 
-import { and, eq, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull, ne } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
 import type { ActionState } from "@/components/action-form";
 import { db } from "@/db";
-import { event, notification, organisation, report, user } from "@/db/schema";
-import { localePath } from "@/i18n/locales";
-import { deleteOrganisation, deleteUser } from "@/lib/account";
+import { event, notification, organisation, report, session, user } from "@/db/schema";
+import { translator } from "@/i18n/messages";
+import { deleteOrganisation } from "@/lib/account";
 import { requireUser } from "@/lib/auth";
 import { cancelEvent } from "@/lib/events";
-import { sendMail } from "@/lib/mail";
+import type { Transaction } from "@/lib/friends";
+import { queueMail, siteUrl } from "@/lib/mail";
+import { recordDecision } from "@/lib/moderators";
 import { withinLimit } from "@/lib/rate-limit";
 import { isUuid, parseText } from "@/lib/validation";
 
@@ -32,7 +33,7 @@ export async function createReport(target: unknown, form: FormData): Promise<Rep
   if (kind === "userId" ? !/^\w{1,64}$/.test(id) || id === reporterId : !isUuid(id)) return gone;
 
   const targets = {
-    userId: () => db.$count(user, and(eq(user.id, id), eq(user.emailVerified, true))),
+    userId: () => db.$count(user, and(eq(user.id, id), eq(user.emailVerified, true), isNull(user.bannedAt))),
     eventId: () => db.$count(event, and(eq(event.id, id), ne(event.status, "draft"))),
     organisationId: () => db.$count(organisation, and(eq(organisation.id, id), isNotNull(organisation.approvedAt))),
   };
@@ -66,90 +67,113 @@ async function requireReport(reportId: string) {
   return { moderator, found, t: await getTranslations("errors") };
 }
 
-/** In the background: a mail that fails never undoes the decision. */
-function mailCreator(
+async function mailCreator(
+  tx: Transaction,
   { createdById, name }: typeof organisation.$inferSelect,
   kind: "approved" | "refused",
   path: string,
   reason = "",
 ) {
   if (!createdById) return; // the account is deleted
-  after(async () => {
-    const creator = await db.query.user.findFirst({ where: eq(user.id, createdById) });
-    if (!creator) return;
-    const t = await getTranslations({ locale: creator.locale, namespace: "mail" });
-    const url = process.env.BETTER_AUTH_URL + localePath(creator.locale, path);
-    await sendMail(
-      creator.email,
-      t(`${kind}Subject`, { organisation: name }),
-      t(`${kind}Body`, { name: creator.name, organisation: name, reason, url }),
-    ).catch((error) => console.error("Sending mail failed", error));
-  });
+  const [creator] = await tx.select().from(user).where(eq(user.id, createdById));
+  if (!creator) return;
+  const t = translator(creator.locale, "mail");
+  const url = siteUrl(creator.locale, path);
+  await queueMail(tx, [
+    {
+      to: creator.email,
+      subject: t(`${kind}Subject`, { organisation: name }),
+      text: t(`${kind}Body`, { name: creator.name, organisation: name, reason, url }),
+    },
+  ]);
 }
+
 // The actions below return the error to show, if any.
 
 export async function approveOrganisation(id: string) {
-  await requireModerator(id);
+  const { id: moderatorId } = await requireModerator(id);
   const approved = await db.transaction(async (tx) => {
     const [updated] = await tx
       .update(organisation)
       .set({ approvedAt: new Date(), proof: "" }) // nobody needs the text after the check
       .where(and(eq(organisation.id, id), isNull(organisation.approvedAt)))
       .returning();
-    if (updated?.createdById) {
+    if (!updated) return false;
+    if (updated.createdById) {
       await tx
         .insert(notification)
         .values({ userId: updated.createdById, type: "organisation_approved", organisationId: id });
     }
-    return updated;
+    await mailCreator(tx, updated, "approved", `/organisaties/${updated.slug}/beheer`);
+    await recordDecision(tx, { moderatorId, decision: "organisation_approved", target: updated.slug });
+    return true;
   });
   if (!approved) return (await getTranslations("errors"))("alreadyDecided");
-  mailCreator(approved, "approved", `/organisaties/${approved.slug}/beheer`);
   refresh();
 }
 
 export async function refuseOrganisation(id: string, form: FormData): Promise<ActionState> {
-  await requireModerator(id);
+  const { id: moderatorId } = await requireModerator(id);
   const t = await getTranslations("errors");
   const reason = parseText(form.get("reason"), 1000);
   if (!reason) return { error: t("refusalReason") };
-  const found = await db.query.organisation.findFirst({ where: eq(organisation.id, id) });
-  if (!found || !(await deleteOrganisation(id, true))) return { error: t("alreadyDecided") };
-  mailCreator(found, "refused", "/organisaties/nieuw", reason);
+  const refused = await deleteOrganisation(id, true, async (tx, deleted) => {
+    await mailCreator(tx, deleted, "refused", "/organisaties/nieuw", reason);
+    await recordDecision(tx, { moderatorId, decision: "organisation_refused", target: deleted.slug });
+  });
+  if (!refused) return { error: t("alreadyDecided") };
   refresh();
   return {};
 }
 
 export async function resolveReport(reportId: string) {
-  const { found, t } = await requireReport(reportId);
+  const { moderator, found, t } = await requireReport(reportId);
   if (!found) return t("reportGone");
-  await db.update(report).set({ resolvedAt: new Date() }).where(eq(report.id, found.id));
+  await db.transaction(async (tx) => {
+    await tx.update(report).set({ resolvedAt: new Date() }).where(eq(report.id, found.id));
+    await recordDecision(tx, { moderatorId: moderator.id, decision: "report_resolved", target: found.id });
+  });
   refresh();
 }
 
 export async function cancelReportedEvent(reportId: string) {
-  const { found, t } = await requireReport(reportId);
+  const { moderator, found, t } = await requireReport(reportId);
   if (!found?.eventId) return t("reportGone");
-  await cancelEvent(found.eventId); // false: someone else was first, the refreshed page shows it
+  // Nothing happens when someone else was first: the refreshed page shows it.
+  await cancelEvent(found.eventId, (tx, { slug }) =>
+    recordDecision(tx, { moderatorId: moderator.id, decision: "event_cancelled", target: slug }),
+  );
   refresh();
 }
 
 export async function deleteReportedOrganisation(reportId: string) {
-  const { found, t } = await requireReport(reportId);
+  const { moderator, found, t } = await requireReport(reportId);
   if (!found?.organisationId) return t("reportGone");
-  await deleteOrganisation(found.organisationId);
+  const { organisationId } = found;
+  // Cancelled first: that mails everyone with a ticket, while deleting makes the party vanish without a word.
+  const upcoming = and(eq(event.organisationId, organisationId), gt(event.endsAt, new Date()));
+  for (const { id } of await db.select({ id: event.id }).from(event).where(upcoming)) await cancelEvent(id);
+  await deleteOrganisation(organisationId, false, (tx, { slug }) =>
+    recordDecision(tx, { moderatorId: moderator.id, decision: "organisation_deleted", target: slug }),
+  );
   refresh();
 }
 
-export async function deleteReportedUser(reportId: string) {
+/** The account stays, so that its address cannot be used for a new one. */
+export async function blockReportedUser(reportId: string) {
   const { moderator, found, t } = await requireReport(reportId);
   if (!found?.userId) return t("reportGone");
   const target = await db.query.user.findFirst({ where: eq(user.id, found.userId) });
   if (!target) return t("reportGone");
-  if (target.id === moderator.id || target.isModerator) return t("cannotDeleteModerator");
-  const orphaned = await deleteUser(target.id);
-  if (orphaned.length) {
-    return t("onlyAdmin", { names: orphaned.join(", ") });
-  }
+  if (target.id === moderator.id || target.isModerator) return t("cannotBlockModerator");
+  await db.transaction(async (tx) => {
+    const { rowCount } = await tx
+      .update(user)
+      .set({ bannedAt: new Date() })
+      .where(and(eq(user.id, target.id), isNull(user.bannedAt)));
+    if (!rowCount) return;
+    await tx.delete(session).where(eq(session.userId, target.id));
+    await recordDecision(tx, { moderatorId: moderator.id, decision: "user_blocked", target: target.id });
+  });
   refresh();
 }

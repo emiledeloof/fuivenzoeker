@@ -26,7 +26,7 @@ export async function findUser(_previous: string | undefined, form: FormData) {
   if (!(await withinLimit(`find-user:${currentUser.id}`, 60, 3600))) return t("tooManySearches");
   const username = input.replace(/^@/, "").toLowerCase();
   const found = await db.query.user.findFirst({ where: eq(user.username, username) });
-  if (!found?.emailVerified || (await getRelation(currentUser.id, found.id)) === "blocked_by") {
+  if (!found?.emailVerified || found.bannedAt || (await getRelation(currentUser.id, found.id)) === "blocked_by") {
     return t("userNotFound");
   }
   return localeRedirect(`/u/${found.username}`);
@@ -53,7 +53,7 @@ export async function requestFriend(otherId: string) {
   const error = await changePair(id, otherId, async (tx) => {
     const other = (await lockUsers(tx, [id, otherId])).find((found) => found.id === otherId);
     const relation = await getRelation(id, otherId, tx);
-    if (!other?.emailVerified || ["self", "blocked", "blocked_by"].includes(relation)) {
+    if (!other?.emailVerified || other.bannedAt || ["self", "blocked", "blocked_by"].includes(relation)) {
       return t("cannotRequest");
     }
     // They asked first: both want it, so there is nothing left to confirm.

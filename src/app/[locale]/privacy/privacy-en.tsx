@@ -38,6 +38,10 @@ export function PrivacyEn() {
             are.
           </li>
           <li>Your notifications in the app, and reports you make about something or someone.</li>
+          <li>Emails to you that still have to be sent.</li>
+          <li>
+            Whether a moderator blocked your account, and when. If you are a moderator yourself, also what you decide.
+          </li>
         </ul>
         <p>We use this to make the site work and to prevent abuse. We do not sell anything on.</p>
       </Section>
@@ -80,6 +84,10 @@ export function PrivacyEn() {
             what you entered for the moderators.
           </li>
           <li>Moderators read reports and see who sent them.</li>
+          <li>
+            If a moderator blocks your account, nobody can see your profile any more. An organisation still sees you on
+            the guest list if you have a ticket.
+          </li>
           <li>Whoever runs the site technically can access the database and the files.</li>
         </ul>
       </Section>
@@ -93,13 +101,19 @@ export function PrivacyEn() {
 
       <Section title="For how long?">
         <p>
-          We keep your data for as long as your account exists. If you delete your account, we delete your profile,
-          photo, friends, tickets, places on waiting lists and sign-ins straight away. A report you made remains,
-          without your name. An organisation you created that still has another admin remains too, without a link to
-          you. If it is still waiting for approval, the text for the moderator remains as well. We delete that text as
-          soon as a moderator approves the organisation. If a moderator refuses it, we delete the whole organisation
-          straight away. We cannot delete a guest list that an organisation has already downloaded. Data can remain in
-          backups for some time: <mark>[TO BE FILLED IN: how long backups are kept]</mark>.
+          We keep your data for as long as your account exists, with a few exceptions. We delete an account whose email
+          address has not been confirmed after 7 days. We delete notifications in the app after a year, and sign-ins and
+          invitations to an organisation within a day after they expire. We delete an email as soon as it has been sent,
+          or after a day if that does not work. If you delete your account, we delete your profile, photo, friends,
+          tickets, places on waiting lists and sign-ins straight away. If your ticket had already been scanned, your
+          place stays taken, without your name. A report you made remains, without your name, and so does what you
+          decided as a moderator. If a moderator blocks your account, we keep your data, so that you cannot create a new
+          account with the same address. If you want us to delete it, use the contact address above. An organisation you
+          created that still has another admin remains too, without a link to you. If it is still waiting for approval,
+          the text for the moderator remains as well. We delete that text as soon as a moderator approves the
+          organisation. If a moderator refuses it, we delete the whole organisation straight away. We cannot delete a
+          guest list that an organisation has already downloaded. Data can remain in backups for some time:{" "}
+          <mark>[TO BE FILLED IN: how long backups are kept]</mark>.
         </p>
       </Section>
 

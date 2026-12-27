@@ -18,6 +18,12 @@ export function redirect(url: string) {
   throw new Redirect(url);
 }
 export function refresh() {}
+export const headers = async () => requestHeaders;
+let requestHeaders = new Headers();
+/** What the next request of getSession sends, such as its cookie. */
+export function setHeaders(values: Headers) {
+  requestHeaders = values;
+}
 const background: (() => unknown)[] = [];
 export function after(work: () => unknown) {
   background.push(work);

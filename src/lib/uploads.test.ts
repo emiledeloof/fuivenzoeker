@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import sharp from "sharp";
-import { deleteUpload, readUpload, saveAvatar, savePoster } from "./uploads.ts";
+import { deleteUploads, readUpload, saveAvatar, savePoster } from "./uploads.ts";
 
 const dir = await mkdtemp(path.join(tmpdir(), "uploads-"));
 process.env.UPLOAD_DIR = dir;
@@ -22,7 +22,7 @@ test("avatars become square webp files without EXIF data", async () => {
   const saved = await sharp((await readUpload(name))!).metadata();
   assert.deepEqual([saved.format, saved.width, saved.height, saved.exif], ["webp", 512, 512, undefined]);
 
-  await deleteUpload(name);
+  await deleteUploads(name);
   assert.equal(await readUpload(name), null);
 });
 

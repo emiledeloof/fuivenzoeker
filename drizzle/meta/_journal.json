@@ -78,6 +78,13 @@
       "when": 1798387268060,
       "tag": "0010_plain_nicolaos",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798389471875,
+      "tag": "0011_striped_baron_strucker",
+      "breakpoints": true
     }
   ]
 }

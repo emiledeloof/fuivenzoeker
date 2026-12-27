@@ -13,9 +13,9 @@ import { getSession } from "@/lib/auth";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import {
   approveOrganisation,
+  blockReportedUser,
   cancelReportedEvent,
   deleteReportedOrganisation,
-  deleteReportedUser,
   refuseOrganisation,
   resolveReport,
 } from "./actions";
@@ -158,13 +158,14 @@ export default async function ModerationPage() {
                   {t("deleteOrganisation")}
                 </ActionButton>
               )}
-              {user && !user.isModerator && (
+              {user?.bannedAt && <p className="font-semibold">{t("blocked")}</p>}
+              {user && !user.isModerator && !user.bannedAt && (
                 <ActionButton
-                  action={deleteReportedUser.bind(null, id)}
-                  confirm={t("deleteUserConfirm", { username: user.username })}
+                  action={blockReportedUser.bind(null, id)}
+                  confirm={t("blockUserConfirm", { username: user.username })}
                   className={danger}
                 >
-                  {t("deleteUser")}
+                  {t("blockUser")}
                 </ActionButton>
               )}
             </div>

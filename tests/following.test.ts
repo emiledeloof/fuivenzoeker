@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { and, eq } from "drizzle-orm";
-import nodemailer from "nodemailer";
+import { and, eq, inArray, like } from "drizzle-orm";
 import { setFollow } from "@/app/[locale]/organisaties/actions";
 import { updateOrganisation } from "@/app/[locale]/organisaties/[slug]/beheer/actions";
 import { createEvent, updateEvent } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/actions";
 import { db } from "@/db";
-import { follower, notification, organisation } from "@/db/schema";
+import { follower, mailOutbox, notification, organisation } from "@/db/schema";
 import { eventForm, form, newEvent, newOrganisation, newUser, times } from "./fixtures.ts";
-import { as, runBackground } from "./next-stubs.ts";
+import { as } from "./next-stubs.ts";
 
 const publishForm = { ...eventForm, publish: "1" };
 
@@ -62,37 +61,45 @@ test("an organisation that waits for approval cannot be followed", async () => {
   assert.equal(await db.$count(follower, eq(follower.organisationId, id)), 0);
 });
 
-test("moderators hear about a new name of an approved organisation only", async (t) => {
-  type Mail = { to: string; subject: string; text: string };
-  const sent: Mail[] = [];
-  const transport = { sendMail: async (mail: Mail) => void sent.push(mail) };
-  t.mock.method(nodemailer, "createTransport", () => transport as never);
-
+test("moderators hear about a new name of an approved organisation only", async () => {
   const [admin, dutch, english] = [
     await newUser(),
     await newUser({ isModerator: true }),
     await newUser({ isModerator: true, locale: "en" }),
   ];
   const { id, slug } = await newOrganisation({ [admin.id]: "admin" }, { name: "Oud", approvedAt: null });
-  /** Saves the details a few times at once; the mails to these two moderators, as other tests make some too. */
-  const save = async (name: string, description = "") => {
-    sent.length = 0;
-    const results = await times(4, () => as(admin, () => updateOrganisation(slug, form({ name, description }))));
-    assert.deepEqual(new Set(results), new Set(["ok"]));
-    await runBackground();
-    return sent.filter(({ to }) => [dutch.email, english.email].includes(to));
-  };
+  const mailsAbout = (name: string) =>
+    db
+      .select()
+      .from(mailOutbox)
+      .where(and(inArray(mailOutbox.to, [dutch.email, english.email]), like(mailOutbox.subject, `%${name}`)));
+  const save = (name: string, description = "") =>
+    as(admin, () => updateOrganisation(slug, form({ name, description })));
+  const saveAtOnce = async (name: string, description?: string) =>
+    assert.deepEqual(new Set(await times(4, () => save(name, description))), new Set(["ok"]));
 
-  assert.deepEqual(await save("Wachtend"), []);
+  await saveAtOnce("Wachtend");
   await db.update(organisation).set({ approvedAt: new Date() }).where(eq(organisation.id, id));
-  assert.deepEqual(await save("Wachtend", "Andere tekst"), []);
+  await saveAtOnce("Wachtend", "Andere tekst");
+  assert.deepEqual(await mailsAbout("Wachtend"), []);
 
-  const mails = await save("Nieuw");
+  await saveAtOnce("Nieuw");
+  const mails = await mailsAbout("Nieuw");
   assert.deepEqual(mails.map(({ to }) => to).sort(), [dutch.email, english.email].sort());
-  for (const { to, subject, text } of mails) {
-    assert.match(subject, /^renamedSubject.*"Nieuw"/);
-    assert.match(text, /"organisation":"Nieuw","previous":"Wachtend"/);
-    assert.equal(text.includes(`/en/organisaties/${slug}"`), to === english.email);
+  for (const { to, text } of mails) {
+    assert.match(text, /: Wachtend\n.*: Nieuw\n/);
+    assert.equal(text.includes(`/en/organisaties/${slug}`), to === english.email);
   }
   assert.ok((await db.query.organisation.findFirst({ where: eq(organisation.id, id) }))?.approvedAt);
+});
+
+test("the sixth new name within the hour is refused, other changes are not", async () => {
+  const admin = await newUser();
+  const { id, slug } = await newOrganisation({ [admin.id]: "admin" });
+  const save = (name: string, description = "") =>
+    as(admin, () => updateOrganisation(slug, form({ name, description })));
+  for (const name of ["A", "B", "C", "D", "E"]) assert.equal(await save(name), "ok");
+  assert.equal(await save("F"), "refused");
+  assert.equal(await save("E", "Andere tekst"), "ok");
+  assert.equal((await db.query.organisation.findFirst({ where: eq(organisation.id, id) }))?.name, "E");
 });

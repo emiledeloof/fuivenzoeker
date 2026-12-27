@@ -161,13 +161,14 @@ const nl = {
     newLink: "Vraag een nieuwe link aan",
     resetTitle: "Kies een nieuw wachtwoord",
     resetSubmit: "Wachtwoord opslaan",
-    confirmed: "Je e-mailadres is bevestigd. Je kan je nu aanmelden.",
-    notConfirmed: "Deze link werkt niet meer. Meld je aan, dan sturen we je een nieuwe.",
+    confirm: "Meld je aan met het wachtwoord dat je koos. Zo bevestig je je e-mailadres.",
   },
   // The keys in capitals are error codes of Better Auth.
   authErrors: {
     INVALID_EMAIL_OR_PASSWORD: "E-mailadres of wachtwoord klopt niet.",
     EMAIL_NOT_VERIFIED: "Bevestig eerst je e-mailadres. We hebben je een nieuwe link gestuurd.",
+    ACCOUNT_BLOCKED:
+      "Een moderator heeft dit account geblokkeerd. Ben je het daar niet mee eens? Het contactadres staat bij Privacy.",
     USERNAME_IS_ALREADY_TAKEN: "Deze gebruikersnaam is al bezet.",
     INVALID_USERNAME: "Gebruik enkel letters, cijfers, punten en lage streepjes in je gebruikersnaam.",
     USERNAME_TOO_SHORT: "Je gebruikersnaam moet minstens 3 tekens lang zijn.",
@@ -182,6 +183,7 @@ const nl = {
   },
   settings: {
     photo: "Profielfoto",
+    removePhoto: "Verwijder mijn foto",
     photoTooLarge: "Deze foto is te groot. Kies er een van maximaal 9 MB.",
     name: "Naam",
     public: "Openbaar profiel",
@@ -217,6 +219,8 @@ const nl = {
     venue: "Zaal: {to} (eerst {from})",
     address: "Adres: {to} (eerst {from})",
     city: "Gemeente: {to} (eerst {from})",
+    minimumAge:
+      "Minimumleeftijd: {to, select, none {geen} other {{to} jaar}} (eerst {from, select, none {geen} other {{from} jaar}})",
   },
   friends: {
     incoming: "Nieuwe verzoeken",
@@ -292,9 +296,12 @@ const nl = {
     cancelEvent: "Fuif annuleren",
     cancelEventConfirm: "{title} annuleren? Wie gaat, een ticket heeft of op de wachtlijst staat, krijgt een melding.",
     deleteOrganisation: "Organisatie verwijderen",
-    deleteOrganisationConfirm: "{name} definitief verwijderen, met alle fuiven, tickets en foto's?",
-    deleteUser: "Account verwijderen",
-    deleteUserConfirm: "Het account @{username} definitief verwijderen, met foto, vrienden en tickets?",
+    deleteOrganisationConfirm:
+      "{name} definitief verwijderen, met alle fuiven, tickets en foto's? Komende fuiven worden eerst geannuleerd: wie een ticket heeft of op de wachtlijst staat, krijgt een mail.",
+    blocked: "Dit account is geblokkeerd.",
+    blockUser: "Account blokkeren",
+    blockUserConfirm:
+      "Het account @{username} blokkeren? Aanmelden kan dan niet meer en anderen zien het profiel niet meer. Er wordt niets verwijderd.",
   },
   invitation: {
     invalid: "Deze uitnodiging is niet geldig",
@@ -322,6 +329,7 @@ const nl = {
     description: "Beschrijving",
     logo: "Logo",
     logoHint: "Een vierkante afbeelding werkt het best.",
+    removeLogo: "Verwijder het logo",
     manage: "Beheren",
     upcoming: "Komende fuiven",
     noneUpcoming: "Er zijn nog geen fuiven aangekondigd.",
@@ -398,6 +406,7 @@ const nl = {
     currentPoster: "Huidige affiche",
     newPoster: "Nieuwe affiche",
     poster: "Affiche",
+    removePoster: "Verwijder de affiche",
     start: "Begin",
     end: "Einde",
     venue: "Zaal",
@@ -508,6 +517,7 @@ const nl = {
     tooManyImages: "Je hebt net al veel afbeeldingen opgeladen. Probeer het later opnieuw.",
     image: "Deze afbeelding kunnen we niet lezen. Kies een JPG, PNG of WebP.",
     imageTooLarge: "Deze afbeelding is te groot. Kies er een van maximaal 9 MB.",
+    tooManyRenames: "De naam is net al vaak gewijzigd. Probeer het later opnieuw.",
     organisationDescription: "Hou de beschrijving onder de 2000 tekens.",
     tooManyOrganisations: "Je hebt net al veel organisaties gemaakt. Probeer het later opnieuw.",
     proof: "Vertel in maximaal 200 tekens hoe een moderator kan nagaan wie jullie zijn.",
@@ -524,7 +534,8 @@ const nl = {
     eventPast: "Deze fuif is al voorbij. Pas de datum aan om ze te publiceren.",
     eventToPast: "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
     eventLocked: "Deze fuif is geannuleerd en kan niet meer aangepast worden.",
-    tooManyChanges: "De datum of plaats van deze fuif is vandaag al vaak gewijzigd. Probeer het morgen opnieuw.",
+    tooManyChanges:
+      "De datum, plaats of minimumleeftijd van deze fuif is vandaag al vaak gewijzigd. Probeer het morgen opnieuw.",
     tooManyCancelled: "Je hebt net al veel fuiven geannuleerd. Probeer het later opnieuw.",
     cannotCancel: "Enkel een gepubliceerde fuif die nog niet voorbij is, kan je annuleren.",
     cannotDeleteEvent: "Enkel een concept zonder tickets kan je verwijderen.",
@@ -573,8 +584,7 @@ const nl = {
     reportGone: "Deze melding bestaat niet meer. Herlaad de pagina.",
     alreadyDecided: "Over deze organisatie is al beslist. Herlaad de pagina.",
     refusalReason: "Geef in maximaal 1000 tekens een reden op.",
-    cannotDeleteModerator: "Je kan hier geen moderator verwijderen.",
-    onlyAdmin: "Enige beheerder van {names}. Regel eerst een andere beheerder of verwijder de organisatie.",
+    cannotBlockModerator: "Je kan hier geen moderator blokkeren.",
     tooManyDeletions: "Te veel pogingen. Probeer het over een kwartier opnieuw.",
     password: "Je wachtwoord klopt niet.",
     youAreOnlyAdmin:
@@ -583,7 +593,7 @@ const nl = {
   mail: {
     verifySubject: "Bevestig je e-mailadres",
     verifyBody:
-      "Dag,\n\nBevestig je e-mailadres via deze link:\n{url}\n\nHeb je geen account gemaakt op Fuivenzoeker? Dan hoef je niets te doen.",
+      "Dag,\n\nBevestig je e-mailadres: open deze link en meld je aan met het wachtwoord dat je koos.\n{url}\n\nHeb je geen account gemaakt op Fuivenzoeker? Dan hoef je niets te doen.",
     resetSubject: "Kies een nieuw wachtwoord",
     resetBody:
       "Dag,\n\nKies een nieuw wachtwoord via deze link:\n{url}\n\nHeb je dit niet gevraagd? Dan hoef je niets te doen.",

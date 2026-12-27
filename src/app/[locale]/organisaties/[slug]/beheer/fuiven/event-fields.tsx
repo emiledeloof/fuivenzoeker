@@ -1,6 +1,6 @@
 import type { InferSelectModel } from "drizzle-orm";
 import { useTranslations } from "next-intl";
-import { Field } from "@/components/form";
+import { Field, RemoveImage } from "@/components/form";
 import { province, type event as eventTable } from "@/db/schema";
 import { toLocalInput } from "@/lib/dates";
 
@@ -36,6 +36,7 @@ export function EventFields({ event }: { event?: InferSelectModel<typeof eventTa
         accept="image/jpeg,image/png,image/webp"
         className="min-h-11 w-full text-sm"
       />
+      {event?.poster && <RemoveImage field="poster" label={t("removePoster")} />}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           label={t("start")}

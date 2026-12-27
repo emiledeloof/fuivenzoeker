@@ -2,7 +2,6 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { attendance, notification, ticket, ticketType, user, waitingList } from "@/db/schema";
 import type { Locale } from "@/i18n/locales";
 import { lockUsers, type Transaction } from "./friends";
-import { sendMail } from "./mail";
 
 /** Someone who gets a mail: they have a ticket, or else they are on the waiting list. */
 type Visitor = { email: string; locale: Locale; hasTicket: boolean };
@@ -52,19 +51,4 @@ export async function notifyVisitors(
     ...holders.map((person) => ({ ...person, hasTicket: true })),
     ...waiting.filter(({ id }) => !holding.has(id)).map((person) => ({ ...person, hasTicket: false })),
   ];
-}
-
-/** One by one, each in their own language. A mail that fails only gets logged. */
-export async function mailVisitors(
-  people: Visitor[],
-  write: (person: Visitor) => Promise<{ subject: string; text: string }>,
-) {
-  for (const person of people) {
-    try {
-      const { subject, text } = await write(person);
-      await sendMail(person.email, subject, text);
-    } catch (error) {
-      console.error("Sending mail failed", error);
-    }
-  }
 }
