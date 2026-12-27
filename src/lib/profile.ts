@@ -12,10 +12,10 @@ export function parseName(value: unknown) {
   return name.length >= 1 && name.length <= 80 ? name : null;
 }
 
-/** Everything a visitor may see. Many users are minors, so a private profile gives only the username. */
-export function visibleProfile(profile: Profile, viewerId: string | undefined) {
+/** Everything a visitor may see. Many users are minors, so a private profile gives strangers only the username. */
+export function visibleProfile(profile: Profile, viewerId: string | undefined, isFriend = false) {
   const { username, name, image } = profile;
-  return profile.isPublic || profile.id === viewerId
+  return profile.isPublic || profile.id === viewerId || isFriend
     ? { username, name, image, isPrivate: false }
     : { username, name: null, image: null, isPrivate: true };
 }
