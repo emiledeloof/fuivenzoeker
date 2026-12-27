@@ -5,7 +5,10 @@ import { doorPayment, province, type event as eventTable } from "@/db/schema";
 import { toLocalInput } from "@/lib/dates";
 import { toPriceInput } from "@/lib/price";
 
-export function EventFields({ event }: { event?: InferSelectModel<typeof eventTable> }) {
+type Event = InferSelectModel<typeof eventTable>;
+
+/** A copy has no start and end yet. */
+export function EventFields({ event }: { event?: Omit<Event, "startsAt" | "endsAt"> & Partial<Event> }) {
   const t = useTranslations("eventForm");
   const provinces = useTranslations("provinces");
   const practical = useTranslations("practical");
@@ -45,14 +48,14 @@ export function EventFields({ event }: { event?: InferSelectModel<typeof eventTa
           label={t("start")}
           name="startsAt"
           type="datetime-local"
-          defaultValue={event && toLocalInput(event.startsAt)}
+          defaultValue={event?.startsAt && toLocalInput(event.startsAt)}
           required
         />
         <Field
           label={t("end")}
           name="endsAt"
           type="datetime-local"
-          defaultValue={event && toLocalInput(event.endsAt)}
+          defaultValue={event?.endsAt && toLocalInput(event.endsAt)}
           required
         />
       </div>

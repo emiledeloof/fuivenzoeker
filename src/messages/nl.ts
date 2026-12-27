@@ -407,6 +407,10 @@ const nl = {
     view: "Bekijken",
     tickets: "Tickets",
     scan: "Scannen",
+    copy: "Kopiëren",
+    copyOf: "Dit is een kopie van {title}. Kies een nieuw begin en einde. Er is nog niets opgeslagen.",
+    copyTypes:
+      "De tickettypes komen mee: {types}. Hun begin- en eindtijden niet: die stel je na het opslaan in bij Tickets.",
     cancelled: "Deze fuif is geannuleerd. Bezoekers zien dat op de pagina van de fuif.",
     cancel: "Fuif annuleren",
     cancelConfirm:
@@ -557,6 +561,7 @@ const nl = {
       "Kies hoe bezoekers kunnen betalen. Vestiaire mag hoogstens 100 tekens lang zijn, heen en terug hoogstens 500.",
     eventPast: "Deze fuif is al voorbij. Pas de datum aan om ze te publiceren.",
     eventToPast: "Een gepubliceerde fuif kan je niet naar het verleden verplaatsen. Annuleren kan enkel een beheerder.",
+    eventCopyGone: "De fuif die je kopieert, bestaat niet meer. Er is niets opgeslagen. Maak een nieuwe fuif.",
     eventLocked: "Deze fuif is geannuleerd en kan niet meer aangepast worden.",
     tooManyChanges:
       "De datum, plaats of minimumleeftijd van deze fuif is vandaag al vaak gewijzigd. Probeer het morgen opnieuw.",

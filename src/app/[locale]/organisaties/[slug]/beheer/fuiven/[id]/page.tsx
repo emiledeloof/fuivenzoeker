@@ -39,6 +39,9 @@ export default async function ManageEventPage({
         <Link href={`${base}/fuiven/${id}/scan`} className="link py-3">
           {t("scan")}
         </Link>
+        <Link href={`${base}/fuiven/nieuw?kopie=${id}`} className="link py-3">
+          {t("copy")}
+        </Link>
       </nav>
 
       {event.status === "cancelled" ? (
