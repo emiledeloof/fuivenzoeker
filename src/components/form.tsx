@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type ComponentProps, type ReactNode } from "react";
 
 export function Field({ label, hint, ...input }: ComponentProps<"input"> & { label: string; hint?: string }) {
@@ -32,6 +33,7 @@ type AuthFormProps = {
 };
 
 export function AuthForm({ title, submit, onSubmit, done, children, footer }: AuthFormProps) {
+  const offline = useTranslations("site")("offline");
   const [error, setError] = useState<string>();
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
 
@@ -40,7 +42,7 @@ export function AuthForm({ title, submit, onSubmit, done, children, footer }: Au
     const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
     setState("busy");
     setError(undefined);
-    const failure = await onSubmit(data).catch(() => "Geen verbinding. Probeer het opnieuw.");
+    const failure = await onSubmit(data).catch(() => offline);
     setError(failure);
     setState(failure ? "idle" : "done");
   }

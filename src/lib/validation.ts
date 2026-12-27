@@ -1,5 +1,5 @@
+import { province as provinces } from "../db/schema.ts";
 import { fromLocalInput } from "./dates.ts";
-import { provinces } from "./provinces.ts";
 
 /** Postgres throws on a malformed uuid, so check ids that come from a URL or a form. */
 export const isUuid = (value: unknown): value is string =>
@@ -22,29 +22,28 @@ export function parseText(value: unknown, maxLength: number) {
   return text.length <= maxLength ? text : null;
 }
 
+/** Errors are keys of the "errors" messages. */
 export function parseEvent(form: FormData) {
   const title = parseText(form.get("title"), 120);
-  if (!title) return { error: "Vul een titel in van maximaal 120 tekens." };
+  if (!title) return { error: "eventTitle" as const };
   const description = parseText(form.get("description"), 5000);
-  if (description === null) return { error: "Hou de beschrijving onder de 5000 tekens." };
+  if (description === null) return { error: "eventDescription" as const };
 
   const startsAt = fromLocalInput(form.get("startsAt"));
   const endsAt = fromLocalInput(form.get("endsAt"));
-  if (!startsAt || !endsAt) return { error: "Vul een geldig begin en einde in." };
-  if (endsAt <= startsAt) return { error: "Het einde moet na het begin vallen." };
+  if (!startsAt || !endsAt) return { error: "eventTimes" as const };
+  if (endsAt <= startsAt) return { error: "eventOrder" as const };
 
   const venue = parseText(form.get("venue"), 120);
   const address = parseText(form.get("address"), 200);
   const city = parseText(form.get("city"), 80);
-  if (!venue || !address || !city) return { error: "Vul de zaal, het adres en de gemeente in." };
-  const province = form.get("province");
-  if (typeof province !== "string" || !Object.hasOwn(provinces, province)) {
-    return { error: "Kies een provincie." };
-  }
+  if (!venue || !address || !city) return { error: "eventPlace" as const };
+  const province = provinces.enumValues.find((value) => value === form.get("province"));
+  if (!province) return { error: "eventProvince" as const };
 
   const age = parseText(form.get("minimumAge"), 2);
   if (age === null || !/^([1-9]\d?)?$/.test(age)) {
-    return { error: "Vul een minimumleeftijd in tussen 1 en 99, of laat het veld leeg." };
+    return { error: "eventAge" as const };
   }
 
   return {
@@ -56,7 +55,7 @@ export function parseEvent(form: FormData) {
       venue,
       address,
       city,
-      province: province as keyof typeof provinces,
+      province,
       minimumAge: age ? Number(age) : null,
     },
   };

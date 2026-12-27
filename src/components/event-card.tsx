@@ -1,14 +1,17 @@
 import type { InferSelectModel } from "drizzle-orm";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
 import type { event } from "@/db/schema";
 import { formatShortDate, formatTime } from "@/lib/dates";
+import { Link } from "./link";
 
 type Props = { event: InferSelectModel<typeof event>; organisationName: string };
 
 const inks = ["bg-flyer text-ink", "bg-stamp text-paper", "bg-ink text-flyer"];
 
 export function EventCard({ event, organisationName }: Props) {
+  const locale = useLocale();
+  const statuses = useTranslations("statuses");
   const cancelled = event.status === "cancelled";
   const title = (
     <h3 className={`font-extrabold break-words hyphens-auto ${cancelled ? "line-through decoration-2" : ""}`}>
@@ -42,18 +45,18 @@ export function EventCard({ event, organisationName }: Props) {
           </>
         )}
         <p className="absolute top-0 left-0 border-r-2 border-b-2 border-ink bg-paper px-2 py-1 text-sm font-extrabold text-ink">
-          {formatShortDate(event.startsAt)}
+          {formatShortDate(event.startsAt, locale)}
         </p>
         {event.status !== "published" && (
           <p className="absolute inset-x-0 top-1/3 -rotate-6 border-y-2 border-ink bg-paper py-1 text-center font-extrabold text-stamp uppercase">
-            {cancelled ? "Geannuleerd" : "Concept"}
+            {statuses(event.status)}
           </p>
         )}
       </div>
       <div className="leading-snug">
         {event.poster && <div className="text-lg leading-tight group-hover:underline">{title}</div>}
         <p className="font-semibold break-words">
-          {event.city}, {formatTime(event.startsAt)}
+          {event.city}, {formatTime(event.startsAt, locale)}
         </p>
         <p className="text-sm break-words">{organisationName}</p>
       </div>

@@ -6,8 +6,6 @@ type Profile = {
   isPublic: boolean;
 };
 
-export const BAD_NAME = "Vul een naam in van maximaal 80 tekens, zonder links. Zet een spatie na een punt.";
-
 // Names end up in mails and page titles: no control characters, line breaks or characters that reverse text.
 const UNPRINTABLE = /[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/u;
 // Mail programs turn "site.be" into a link by themselves, so a dot directly before letters is out too. "K.S.A." stays fine.

@@ -1,0 +1,174 @@
+import { eq } from "drizzle-orm";
+import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { cache, Suspense } from "react";
+import { EventSocial } from "@/components/event-social";
+import { EventTickets } from "@/components/event-tickets";
+import { Link } from "@/components/link";
+import { ReportButton } from "@/components/report-button";
+import { db } from "@/db";
+import { event, organisation } from "@/db/schema";
+import { languageTags, localePath } from "@/i18n/locales";
+import { getSession } from "@/lib/auth";
+import { formatDate, formatDateTime, formatTime } from "@/lib/dates";
+import { getRole } from "@/lib/organisations";
+import { ShareButton } from "./share-button";
+
+/** The event with its organisation, or null when it does not exist for this visitor. */
+const findEvent = cache(async (slug: string) => {
+  // Postgres refuses text with a NUL character.
+  if (slug.includes("\0")) return null;
+  const [found] = await db
+    .select({ event, organisation })
+    .from(event)
+    .innerJoin(organisation, eq(organisation.id, event.organisationId))
+    .where(eq(event.slug, slug));
+  if (found?.event.status === "draft") {
+    const session = await getSession();
+    if (!session || !(await getRole(found.organisation.id, session.user.id))) return null;
+  }
+  return found ?? null;
+});
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/fuiven/[slug]">): Promise<Metadata> {
+  const [found, locale, t] = await Promise.all([
+    params.then(({ slug }) => findEvent(slug)),
+    getLocale(),
+    getTranslations("event"),
+  ]);
+  if (!found) return { title: (await getTranslations("site"))("notFound") };
+  const { title, status, startsAt, venue, city, poster, slug } = found.event;
+  const cancelled = status === "cancelled" ? t("metaCancelled") : "";
+  const description =
+    cancelled +
+    t("metaDescription", { date: formatDateTime(startsAt, locale), venue, city, organisation: found.organisation.name });
+  const address = localePath(locale, `/fuiven/${slug}`);
+  return {
+    title,
+    description,
+    metadataBase: new URL(process.env.BETTER_AUTH_URL!),
+    alternates: { canonical: address },
+    robots: status === "draft" ? { index: false } : undefined,
+    openGraph: {
+      title: cancelled + title,
+      description,
+      url: address,
+      siteName: "Fuivenzoeker",
+      locale: languageTags[locale].replace("-", "_"),
+      type: "website",
+      images: poster ? `/uploads/${poster}` : undefined,
+    },
+    twitter: { card: poster ? "summary_large_image" : "summary" },
+  };
+}
+
+export default async function EventPage({ params }: PageProps<"/[locale]/fuiven/[slug]">) {
+  const [found, locale, t, provinces] = await Promise.all([
+    params.then(({ slug }) => findEvent(slug)),
+    getLocale(),
+    getTranslations("event"),
+    getTranslations("provinces"),
+  ]);
+  if (!found) notFound();
+
+  const { id, title, status, description, poster, startsAt, endsAt, venue, address, city, province, minimumAge } =
+    found.event;
+  const notice =
+    status === "draft"
+      ? t("draft")
+      : status === "cancelled"
+        ? t("cancelled")
+        : endsAt <= new Date()
+          ? t("over")
+          : null;
+  // A night out ends the next morning; only a longer event needs its end date spelled out.
+  const spansDays = endsAt.getTime() - startsAt.getTime() > 24 * 3_600_000;
+  const map = `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${venue}, ${address}, ${city}` })}`;
+
+  return (
+    <article className={`grid items-start gap-8 ${poster ? "md:grid-cols-2" : ""}`}>
+      {poster && (
+        // Already resized on upload, and its proportions are unknown here.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`/uploads/${poster}`}
+          alt={t("posterOf", { title })}
+          className="mx-auto max-h-[70vh] max-w-full border-2 border-ink shadow-[6px_6px_0_var(--color-ink)] md:max-h-none"
+        />
+      )}
+      <div className="min-w-0 space-y-6">
+        {notice && (
+          <p
+            className={`border-2 border-ink px-4 py-3 text-lg font-extrabold ${
+              status === "cancelled" ? "bg-stamp text-paper" : "bg-flyer"
+            }`}
+          >
+            {notice}
+          </p>
+        )}
+        <header className={poster ? "space-y-3" : "space-y-6 border-2 border-ink bg-flyer px-5 py-10"}>
+          <h1
+            className={`break-words hyphens-auto ${poster ? "sm:text-5xl" : "text-5xl sm:text-7xl"} ${
+              status === "cancelled" ? "line-through decoration-4" : ""
+            }`}
+          >
+            {title}
+          </h1>
+          <p className="break-words">
+            {t.rich("by", {
+              organisation: found.organisation.name,
+              link: (text) => (
+                <Link href={`/organisaties/${found.organisation.slug}`} className="link inline-block py-2">
+                  {text}
+                </Link>
+              ),
+            })}
+          </p>
+        </header>
+
+        <dl className="space-y-4 border-y-2 border-ink py-5 [&_dt]:text-sm [&_dt]:font-semibold">
+          <div>
+            <dt>{t("when")}</dt>
+            <dd className="text-xl font-extrabold">
+              {formatDate(startsAt, locale)}
+              <br />
+              {t("until", {
+                start: formatTime(startsAt, locale),
+                end: `${spansDays ? `${formatDate(endsAt, locale)}, ` : ""}${formatTime(endsAt, locale)}`,
+              })}
+            </dd>
+          </div>
+          <div>
+            <dt>{t("where")}</dt>
+            <dd className="break-words">
+              <span className="block text-xl font-extrabold">{venue}</span>
+              {address}, {city} ({provinces(province)})
+              <a href={map} target="_blank" rel="noreferrer" className="link flex min-h-11 w-fit items-center">
+                {t("map")}
+              </a>
+            </dd>
+          </div>
+          {minimumAge !== null && (
+            <div>
+              <dt>{t("minimumAge")}</dt>
+              <dd className="text-xl font-extrabold">{t("age", { age: minimumAge })}</dd>
+            </div>
+          )}
+        </dl>
+
+        <Suspense>
+          <EventTickets eventId={id} />
+        </Suspense>
+        <Suspense>
+          <EventSocial eventId={id} />
+        </Suspense>
+        {status !== "draft" && <ShareButton title={title} />}
+        {description && <p className="break-words whitespace-pre-line">{description}</p>}
+        <Suspense>
+          <ReportButton target={{ eventId: id }} />
+        </Suspense>
+      </div>
+    </article>
+  );
+}

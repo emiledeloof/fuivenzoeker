@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { startTransition, useActionState } from "react";
 import { Avatar } from "./avatar";
@@ -9,13 +10,15 @@ import { Message } from "./form";
 type Props = { eventId: string; friends: { id: string; name: string; image: string | null }[] };
 
 export function InviteForm({ eventId, friends }: Props) {
+  const t = useTranslations("social");
+  const failed = useTranslations("site")("failed");
   const [state, invite, pending] = useActionState(
     async (_previous: InviteState, form: FormData): Promise<InviteState> => {
       try {
         return await inviteFriends(eventId, form);
       } catch (error) {
         unstable_rethrow(error);
-        return { error: "Er ging iets mis. Probeer het opnieuw." };
+        return { error: failed };
       }
     },
     {},
@@ -23,7 +26,7 @@ export function InviteForm({ eventId, friends }: Props) {
 
   return (
     <details>
-      <summary className="link flex min-h-11 w-fit cursor-pointer items-center">Vrienden uitnodigen</summary>
+      <summary className="link flex min-h-11 w-fit cursor-pointer items-center">{t("inviteFriends")}</summary>
       <form
         // onSubmit instead of action: React resets a form after its action, which would undo the choice on an error.
         onSubmit={(event) => {
@@ -35,7 +38,7 @@ export function InviteForm({ eventId, friends }: Props) {
       >
         {friends.length > 0 ? (
           <fieldset className="max-h-72 overflow-y-auto">
-            <legend className="sr-only">Wie wil je uitnodigen?</legend>
+            <legend className="sr-only">{t("whom")}</legend>
             {friends.map((friend) => (
               <label key={friend.id} className="flex min-h-12 items-center gap-3">
                 <input type="checkbox" name="friend" value={friend.id} className="size-5 shrink-0 accent-ink" />
@@ -45,13 +48,13 @@ export function InviteForm({ eventId, friends }: Props) {
             ))}
           </fieldset>
         ) : (
-          <p>Al je vrienden zijn uitgenodigd of gaan al.</p>
+          <p>{t("everyoneInvited")}</p>
         )}
         {state.error && <Message error>{state.error}</Message>}
-        {state.sent && !pending && <Message>Je uitnodiging is verstuurd.</Message>}
+        {state.sent && !pending && <Message>{t("sent")}</Message>}
         {friends.length > 0 && (
           <button className="button" disabled={pending}>
-            Uitnodigen
+            {t("invite")}
           </button>
         )}
       </form>
