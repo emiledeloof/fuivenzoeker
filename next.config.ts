@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Phone photos easily pass the 1 MB default.
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
+  // Uploads are resized when they come in. The optimizer would also keep copies of deleted photos.
+  images: { unoptimized: true },
   headers: async () => [
     {
       source: "/:path*",

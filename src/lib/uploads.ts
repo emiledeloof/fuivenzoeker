@@ -3,6 +3,12 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp, { type ResizeOptions } from "sharp";
 
+// By content, whatever the file is called. Other formats, SVG above all, can take minutes to draw.
+sharp.block({ operation: ["VipsForeignLoad"] });
+sharp.unblock({ operation: ["VipsForeignLoadJpeg", "VipsForeignLoadPng", "VipsForeignLoadWebp"] });
+
+const MAX_PIXELS = 65_000_000; // above what phones make by default
+
 const FILE_NAME = /^[0-9a-f-]{36}\.webp$/;
 
 function filePath(name: string) {
@@ -21,7 +27,12 @@ async function save(input: Buffer, size: ResizeOptions) {
   let output: Buffer;
   try {
     // Re-encoding drops EXIF data, which can hold the GPS position of the photo.
-    output = await sharp(input).rotate().resize(size).webp().toBuffer();
+    output = await sharp(input, { limitInputPixels: MAX_PIXELS })
+      .rotate()
+      .resize(size)
+      .timeout({ seconds: 10 })
+      .webp()
+      .toBuffer();
   } catch {
     return null;
   }
