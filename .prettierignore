@@ -1,0 +1,7 @@
+# Written by tools
+.claude
+AGENTS.md
+drizzle
+package-lock.json
+# Has its own project
+docs
