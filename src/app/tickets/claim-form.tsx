@@ -28,6 +28,7 @@ export function ClaimForm({ typeId, name, most }: Props) {
           Neem tickets
         </button>
       </div>
+      <p className="text-sm">De organisatie ziet je naam en gebruikersnaam.</p>
       {state.error && !pending && <Message error>{state.error}</Message>}
     </form>
   );
