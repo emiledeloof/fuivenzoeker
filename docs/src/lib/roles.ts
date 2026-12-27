@@ -62,6 +62,16 @@ export const actions: Action[] = [
   },
   { what: { nl: "De volledige gastenlijst zien en downloaden", en: "See and download the full guest list" }, role: isAdmin },
   {
+    what: { nl: "Een bericht sturen naar iedereen die komt", en: "Send a message to everyone who is going" },
+    role: isEditor,
+    refused: {
+      waiting: isDraft,
+      draft: isDraft,
+      past: { nl: "De fuif is voorbij.", en: "The party is over." },
+      cancelled: isCancelled,
+    },
+  },
+  {
     what: { nl: "Deze fuif annuleren", en: "Cancel this party" },
     role: isAdmin,
     refused: {
