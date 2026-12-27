@@ -12,7 +12,7 @@ sidebar:
 
 ![The bottom of a draft, with the buttons to save and to publish](../../../../assets/en/publish.webp)
 
-You can only publish once a moderator has approved your organisation.
+You can only publish once a moderator has approved your organisation. Everyone who follows your organisation gets one notification.
 
 ## Changing
 

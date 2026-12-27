@@ -15,6 +15,12 @@ sidebar:
 **Ik ga** is geen ticket. Zijn er tickets, [neem er dan ook een](../tickets/).
 :::
 
+## Een organisatie volgen
+
+Kies **Volgen** op de pagina van een organisatie. Publiceert ze een nieuwe fuif, dan krijg je een melding bij de bel bovenaan. Niemand ziet dat je volgt, enkel het aantal volgers is zichtbaar.
+
+Stoppen kan bij **Mijn organisaties**, met **Niet meer volgen**.
+
 ## Vrienden toevoegen
 
 1. Klik bovenaan op je naam of foto en kies **Vrienden**.

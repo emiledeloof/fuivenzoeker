@@ -15,6 +15,12 @@ sidebar:
 **I'm going** is not a ticket. If there are tickets, [get one too](../tickets/).
 :::
 
+## Following an organisation
+
+Choose **Follow** on the page of an organisation. When it publishes a new party, you get a notification at the bell at the top. Nobody sees that you follow, only the number of followers is visible.
+
+You can stop at **My organisations**, with **Unfollow**.
+
 ## Adding friends
 
 1. Click your name or photo at the top and choose **Friends**.
