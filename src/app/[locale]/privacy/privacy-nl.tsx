@@ -68,6 +68,12 @@ export function PrivacyNl() {
             opzoeken.
           </li>
           <li>
+            Wie aan de deur scant, krijgt ook een lijst van de geldige tickets op de telefoon, om zonder verbinding
+            verder te kunnen. Daarin staan het soort ticket, of het gescand is en een hash van de code, maar geen namen.
+            De lijst verdwijnt als de scanpagina dichtgaat of de fuif voorbij is. Check-ins die nog niet verstuurd zijn,
+            blijven zonder je naam op die telefoon tot dat gelukt is.
+          </li>
+          <li>
             Geef je een ticket door aan een vriend, dan krijgt die een melding en een mail met je naam. Op de
             gastenlijst staat vanaf dan enkel je vriend.
           </li>

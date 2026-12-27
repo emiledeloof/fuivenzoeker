@@ -18,7 +18,10 @@ import LimitTable from "../../../../components/LimitTable.astro";
 
 - **Free places are counted, never stored.** Lock the ticket type first, as `claimTickets` in `src/lib/tickets.ts` does. Otherwise two people both count the last place as free.
 - **A place that comes free goes to the waiting list first.** Whatever frees places runs in `changePlaces` from `src/lib/waiting-list.ts` and calls `serve` for each ticket type.
-- **Scanning is one conditional update.** So of two phones with the same ticket, only one gets VALID. That is also why there is no offline mode.
+- **Scanning locks the ticket.** So of two phones with the same ticket, only one gets VALID.
+- **Whatever a phone at the door sends has an id and acts once.** `actOnce` in `src/lib/door.ts` keeps the ids in `door_action`, because an answer can get lost and the phone then sends it again. `scan_id` says which scan checked a ticket in: the same one again is VALID, another one is scanned twice.
+- **Without a connection the phone decides by its own list.** It gets hashes of the codes and never a name or a code, and keeps the list only in memory. Only check-ins that still have to be sent are stored (`src/lib/unsent-scans.ts`). There is no service worker, so the page has to be open.
+- **Do not trust the clock of a phone.** It sends how long ago a scan was, and `checkIn` limits the time.
 - **Undoing names the check-in it undoes.** `undoCheckIn` compares `scanned_at`, so an old undo never removes a newer check-in.
 - **A scanned place stays taken.** Deleting the account keeps that ticket without a user, so `user_id` can be empty. That check-in cannot be undone.
 - **Walk-ins are only a number,** `walk_ins` of the party. Add to it in the database with `countWalkIn`, never from a value you read before.

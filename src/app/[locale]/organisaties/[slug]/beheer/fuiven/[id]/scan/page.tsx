@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { pageTitle } from "@/i18n/page-title";
 import { requireUser } from "@/lib/auth";
 import { getManagedEvent, getScanCount } from "@/lib/tickets";
+import { LostScans } from "./lost-scans";
 import { Scanner } from "./scanner";
 
 export const generateMetadata = pageTitle("scan");
@@ -23,11 +24,14 @@ export default async function ScanPage({ params }: PageProps<"/[locale]/organisa
         <p className="font-semibold break-words">{event.title}</p>
       </div>
       {event.status === "published" ? (
-        <Scanner eventId={id} countUrl={`/organisaties/${slug}/beheer/fuiven/${id}/scan/stand`} initialCount={count} />
+        <Scanner eventId={id} url={`/organisaties/${slug}/beheer/fuiven/${id}/scan/stand`} initialCount={count} />
       ) : (
-        <p className="text-lg font-bold text-stamp">
-          {event.status === "cancelled" ? t("cancelledEvent") : t("draftEvent")}
-        </p>
+        <>
+          <p className="text-lg font-bold text-stamp">
+            {event.status === "cancelled" ? t("cancelledEvent") : t("draftEvent")}
+          </p>
+          <LostScans eventId={id} />
+        </>
       )}
     </div>
   );

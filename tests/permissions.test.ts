@@ -17,7 +17,6 @@ import {
   deleteEvent,
   updateEvent,
 } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/actions";
-import { scan, undo, walkIn } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/scan/actions";
 import { sendEventMessage } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/berichten/actions";
 import { removeType, saveType } from "@/app/[locale]/organisaties/[slug]/beheer/fuiven/[id]/tickets/actions";
 import { approveOrganisation } from "@/app/[locale]/moderatie/actions";
@@ -26,7 +25,7 @@ import { db } from "@/db";
 import { attendance, event, member, memberInvitation } from "@/db/schema";
 import { deleteUser } from "@/lib/account";
 import { getRole } from "@/lib/organisations";
-import { eventForm, form, newEvent, newOrganisation, newType, newUser, times } from "./fixtures.ts";
+import { askDoor, eventForm, form, newEvent, newOrganisation, newType, newUser, times } from "./fixtures.ts";
 import { as } from "./next-stubs.ts";
 
 const typeForm = { name: "Standaard", capacity: "10", maxPerUser: "4" };
@@ -69,9 +68,10 @@ test("what each role may do", async () => {
 
     const attempts: Record<keyof typeof everything, () => Promise<unknown>> = {
       "see the management page": async () => void (await requireMember(slug)),
-      scan: async () => (await scan(eventId, { code: "x" })).status === "no_access" && "refused",
-      "undo a check-in": async () => (await undo(eventId, typeId, new Date())).status === "no_access" && "refused",
-      "count a walk-in": async () => !(await walkIn(eventId, 1)) && "refused",
+      scan: () => askDoor(eventId, { kind: "scan", id: randomUUID(), age: 0, code: randomUUID() }),
+      "undo a check-in": () =>
+        askDoor(eventId, { kind: "undo", ticketId: typeId, scannedAt: new Date().toISOString() }),
+      "count a walk-in": () => askDoor(eventId, { kind: "walkIn", id: randomUUID(), change: 1 }),
       "create an event": () => createEvent(slug, form({ ...eventForm, publish: "1" })),
       "edit an event": () => updateEvent(slug, eventId, form(eventForm)),
       "add a ticket type": () => saveType(eventId, null, {}, form(typeForm)),
