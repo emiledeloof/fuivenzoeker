@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
   // Uploads are resized when they come in. The optimizer would also keep copies of deleted photos.
   images: { unoptimized: true },
+  // Some browsers and other programs ask for this address without looking at the page.
+  redirects: async () => [{ source: "/favicon.ico", destination: "/icon.svg", permanent: false }],
   headers: async () => [
     {
       source: "/:path*",

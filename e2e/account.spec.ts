@@ -35,5 +35,12 @@ test("signing up, signing in and what strangers see", async ({ browser }) => {
       await expect(visitor, path).toHaveURL("/aanmelden");
     }
   });
+
+  await test.step("the icon is not taken for a page", async () => {
+    for (const path of ["/icon.svg", "/favicon.ico"]) {
+      const response = await page.request.get(path);
+      expect(response.headers()["content-type"], path).toBe("image/svg+xml");
+    }
+  });
   expectNoErrors();
 });
