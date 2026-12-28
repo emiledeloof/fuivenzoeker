@@ -74,29 +74,29 @@ export default async function EventPage({ params }: PageProps<"/[locale]/fuiven/
   const map = `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${venue}, ${address}, ${city}` })}`;
 
   return (
-    <article className={`grid items-start gap-8 ${poster ? "md:grid-cols-2" : ""}`}>
+    <article className={`grid items-start gap-8 ${poster ? "md:grid-cols-2 lg:gap-12" : "mx-auto max-w-3xl"}`}>
       {poster && (
         // Already resized on upload, and its proportions are unknown here.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={`/uploads/${poster}`}
           alt={t("posterOf", { title })}
-          className="mx-auto max-h-[70vh] max-w-full border-2 border-ink shadow-[6px_6px_0_var(--color-ink)] md:max-h-none"
+          className="mx-auto max-h-[70vh] max-w-full rounded-2xl md:sticky md:top-6 md:max-h-[calc(100dvh-3rem)]"
         />
       )}
       <div className="min-w-0 space-y-6">
         {notice && (
           <p
-            className={`border-2 border-ink px-4 py-3 text-lg font-extrabold ${
+            className={`rounded-2xl px-5 py-4 text-lg font-bold ${
               status === "cancelled" ? "bg-stamp text-paper" : "bg-flyer"
             }`}
           >
             {notice}
           </p>
         )}
-        <header className={poster ? "space-y-3" : "space-y-6 border-2 border-ink bg-flyer px-5 py-10"}>
+        <header className={poster ? "space-y-3" : "brand grooves space-y-6 rounded-3xl px-6 pt-24 pb-6"}>
           <h1
-            className={`break-words hyphens-auto ${poster ? "sm:text-5xl" : "text-5xl sm:text-7xl"} ${
+            className={`break-words hyphens-auto ${poster ? "sm:text-7xl" : "text-6xl sm:text-8xl"} ${
               status === "cancelled" ? "line-through decoration-4" : ""
             }`}
           >
@@ -114,7 +114,7 @@ export default async function EventPage({ params }: PageProps<"/[locale]/fuiven/
           </p>
         </header>
 
-        <dl className="space-y-4 border-y-2 border-ink py-5 [&_dt]:text-sm [&_dt]:font-semibold">
+        <dl className="grid gap-x-6 gap-y-5 rounded-2xl bg-ink/5 p-5 sm:grid-cols-2 [&_dt]:text-sm [&_dt]:font-semibold">
           <div>
             <dt>{t("when")}</dt>
             <dd className="text-xl font-extrabold">

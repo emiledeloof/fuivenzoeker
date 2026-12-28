@@ -27,8 +27,8 @@ export async function EventTickets({ eventId }: { eventId: string }) {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("claim")]);
   return (
     <section className="space-y-4">
-      <h2 className="text-2xl font-extrabold">{t("title")}</h2>
-      <ul className="divide-y-2 divide-ink rounded-lg border-2 border-ink bg-white">
+      <h2 className="text-3xl">{t("title")}</h2>
+      <ul className="divide-y divide-ink/15 rounded-2xl border border-ink/15 bg-white">
         {types.map(({ type, taken, mine, place }) => {
           const state = saleState(type, taken, now);
           const left = type.capacity - taken;

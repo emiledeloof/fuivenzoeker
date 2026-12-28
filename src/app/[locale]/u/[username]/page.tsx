@@ -39,7 +39,7 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/u/[us
     relation === "friends",
   );
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-2xl space-y-8">
       <div className="flex flex-wrap items-center gap-6">
         <Avatar name={profile.name ?? profile.username} image={profile.image} className="size-28 text-5xl" />
         <div className="min-w-0 space-y-2">
@@ -54,7 +54,7 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/u/[us
       </div>
       {relation === "self" ? (
         <nav aria-label={t("account")}>
-          <ul>
+          <ul className="grid gap-3 sm:grid-cols-2">
             {[
               ["/instellingen", t("edit")],
               ["/vrienden", title("friends")],
@@ -62,7 +62,7 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/u/[us
               ["/organisaties", title("organisations")],
             ].map(([href, label]) => (
               <li key={href}>
-                <Link href={href} className="link inline-flex min-h-11 items-center">
+                <Link href={href} className="card flex items-center text-lg font-bold hover:border-ink">
                   {label}
                 </Link>
               </li>

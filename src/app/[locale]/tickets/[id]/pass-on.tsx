@@ -14,7 +14,7 @@ export async function PassOn({ ticketId, userId }: { ticketId: string; userId: s
         <div role="radiogroup" aria-label={t("passOnTo")} className="max-h-72 overflow-y-auto">
           {friends.map((friend) => (
             <label key={friend.id} className="flex min-h-14 items-center gap-3">
-              <input type="radio" name="friend" value={friend.id} required className="size-5 shrink-0 accent-ink" />
+              <input type="radio" name="friend" value={friend.id} required className="size-5 shrink-0 accent-brand" />
               <Avatar name={friend.name} image={friend.image} className="size-9 text-base" />
               <span className="min-w-0">
                 <span className="block truncate">{friend.name}</span>

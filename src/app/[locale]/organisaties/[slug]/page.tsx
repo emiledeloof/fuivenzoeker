@@ -7,7 +7,6 @@ import { setFollow } from "@/app/[locale]/organisaties/actions";
 import { ActionButton } from "@/components/action-button";
 import { Avatar } from "@/components/avatar";
 import { EventCard } from "@/components/event-card";
-import { toggle } from "@/components/event-social";
 import { Link } from "@/components/link";
 import { ReportButton } from "@/components/report-button";
 import { db } from "@/db";
@@ -56,9 +55,9 @@ export default async function OrganisationPage({ params }: PageProps<"/[locale]/
       {found.approvedAt && <Follow organisationId={found.id} />}
       {found.description && <p className="max-w-prose break-words whitespace-pre-line">{found.description}</p>}
       <section className="space-y-4">
-        <h2 className="text-2xl font-extrabold">{t("upcoming")}</h2>
+        <h2 className="text-3xl">{t("upcoming")}</h2>
         {events.length > 0 ? (
-          <ul className="grid gap-6 sm:grid-cols-2">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
             {events.map((item) => (
               <li key={item.id} className="min-w-0">
                 <EventCard event={item} organisationName={found.name} />
@@ -86,7 +85,7 @@ async function Follow({ organisationId }: { organisationId: string }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
       {session ? (
-        <ActionButton action={setFollow.bind(null, organisationId, !follows)} aria-pressed={follows} className={toggle}>
+        <ActionButton action={setFollow.bind(null, organisationId, !follows)} aria-pressed={follows} className="toggle">
           {follows && <span aria-hidden>✓</span>} {t("follow")}
         </ActionButton>
       ) : (

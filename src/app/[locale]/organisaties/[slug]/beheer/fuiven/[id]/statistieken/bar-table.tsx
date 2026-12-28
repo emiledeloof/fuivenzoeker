@@ -32,7 +32,7 @@ export function BarTable({
               <div className="flex items-center gap-2">
                 {count > 0 && (
                   <div
-                    className="h-4 min-w-0.5 rounded-r bg-ink"
+                    className="h-4 min-w-0.5 rounded-r bg-brand"
                     // The rest is room for the number.
                     style={{ width: `calc((100% - 4rem) * ${count / most})` }}
                   />

@@ -80,7 +80,7 @@ export function Camera({ onCode }: { onCode: (code: string) => Promise<boolean> 
         muted
         playsInline
         aria-label={t("camera")}
-        className={`aspect-square w-full rounded-lg border-2 border-ink bg-ink object-cover ${problem ? "hidden" : ""}`}
+        className={`aspect-square w-full rounded-2xl border border-ink/15 bg-ink object-cover ${problem ? "hidden" : ""}`}
       />
       {problem && (
         <>

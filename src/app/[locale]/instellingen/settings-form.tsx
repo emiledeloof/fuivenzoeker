@@ -54,7 +54,7 @@ export function SettingsForm({ name, image, isPublic }: Props) {
             type="checkbox"
             name="isPublic"
             defaultChecked={isPublic}
-            className="mt-1 size-5 shrink-0 accent-ink"
+            className="mt-1 size-5 shrink-0 accent-brand"
           />
           <span>
             <span className="block font-semibold">{t("public")}</span>

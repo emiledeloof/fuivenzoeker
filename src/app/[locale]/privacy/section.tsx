@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-2xl font-extrabold">{title}</h2>
+      <h2 className="text-3xl">{title}</h2>
       {children}
     </section>
   );

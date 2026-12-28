@@ -47,11 +47,11 @@ export async function EventSocial({ eventId }: { eventId: string }) {
       <p>{t("counts", { likes, going: attendees })}</p>
       {userId ? (
         <div className="flex flex-wrap gap-3">
-          <ActionButton action={setLike.bind(null, eventId, !liked)} aria-pressed={liked} className={toggle}>
+          <ActionButton action={setLike.bind(null, eventId, !liked)} aria-pressed={liked} className="toggle">
             <span aria-hidden>{liked ? "♥" : "♡"}</span> {t("like")}
           </ActionButton>
           {isOpen && (
-            <ActionButton action={setGoing.bind(null, eventId, !isGoing)} aria-pressed={isGoing} className={toggle}>
+            <ActionButton action={setGoing.bind(null, eventId, !isGoing)} aria-pressed={isGoing} className="toggle">
               {isGoing && <span aria-hidden>✓</span>} {t("going")}
             </ActionButton>
           )}
@@ -87,6 +87,3 @@ export async function EventSocial({ eventId }: { eventId: string }) {
     </section>
   );
 }
-
-export const toggle =
-  "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border-2 border-ink bg-white px-5 font-bold aria-pressed:bg-ink aria-pressed:text-paper disabled:cursor-wait disabled:opacity-60";

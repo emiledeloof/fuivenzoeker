@@ -30,7 +30,7 @@ export async function Members({ organisationId, slug, viewerId }: Props) {
 
   return (
     <section className="space-y-6">
-      <h2 className="text-2xl font-extrabold">{t("title")}</h2>
+      <h2 className="text-3xl">{t("title")}</h2>
       <ul>
         {memberRole.enumValues.map((role) => (
           <li key={role}>
@@ -38,7 +38,7 @@ export async function Members({ organisationId, slug, viewerId }: Props) {
           </li>
         ))}
       </ul>
-      <ul className="divide-y-2 divide-ink border-y-2 border-ink">
+      <ul className="divide-y divide-ink/15 border-y border-ink/15">
         {members.map(({ profile, role }) => {
           const { username, name, image } = visibleProfile(profile, viewerId);
           return (

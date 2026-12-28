@@ -85,15 +85,15 @@ export default async function ModerationPage() {
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <h1>{t("title")}</h1>
       {held.length > 0 && (
         <>
-          <h2 className="text-2xl font-extrabold">{t("held")}</h2>
+          <h2 className="text-3xl">{t("held")}</h2>
           <p>{t("heldHint")}</p>
           <ul className="space-y-5">
             {held.map(({ message: { id, text, createdAt }, sender, event, organisation }) => (
-              <li key={id} className="space-y-3 rounded-lg border-2 border-ink bg-white p-4">
+              <li key={id} className="card space-y-3">
                 <h3 className="text-xl font-extrabold break-words">
                   <Link className="link inline-flex min-h-11 items-center" href={`/fuiven/${event.slug}`}>
                     {t("event", { title: event.title })}
@@ -131,11 +131,11 @@ export default async function ModerationPage() {
           </ul>
         </>
       )}
-      <h2 className="text-2xl font-extrabold">{t("reports")}</h2>
+      <h2 className="text-3xl">{t("reports")}</h2>
       {reports.length === 0 && <p>{t("none")}</p>}
       <ul className="space-y-5">
         {reports.map(({ report: { id, reason, automatic, createdAt }, reporter, count, user, event, organisation }) => (
-          <li key={id} className="space-y-3 rounded-lg border-2 border-ink bg-white p-4">
+          <li key={id} className="card space-y-3">
             <h3 className="text-xl font-extrabold break-words">
               {user && (
                 <Link className="link" href={`/u/${user.username}`}>
@@ -223,11 +223,11 @@ export default async function ModerationPage() {
           </li>
         ))}
       </ul>
-      <h2 className="text-2xl font-extrabold">{t("newOrganisations")}</h2>
+      <h2 className="text-3xl">{t("newOrganisations")}</h2>
       {waiting.length === 0 && <p>{t("noneWaiting")}</p>}
       <ul className="space-y-5">
         {waiting.map(({ organisation: { id, name, logo, description, proof, createdAt }, creator }) => (
-          <li key={id} id={id} className="space-y-3 rounded-lg border-2 border-ink bg-white p-4">
+          <li key={id} id={id} className="card space-y-3">
             <div className="flex items-center gap-3">
               <Avatar name={name} image={logo} className="size-14 text-2xl" />
               <h3 className="min-w-0 text-xl font-extrabold break-words">{name}</h3>
@@ -268,7 +268,7 @@ export default async function ModerationPage() {
                   <textarea name="reason" className="input py-2" rows={3} maxLength={1000} required />
                   <span className="block text-sm">{t("reasonHint")}</span>
                 </label>
-                <button className="button bg-stamp hover:bg-stamp/85" aria-label={t("refuseSubmitLabel", { name })}>
+                <button className="button bg-stamp hover:bg-ink" aria-label={t("refuseSubmitLabel", { name })}>
                   {t("refuseSubmit")}
                 </button>
               </ActionForm>

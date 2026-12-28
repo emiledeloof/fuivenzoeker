@@ -26,7 +26,7 @@ export function AccountActions() {
   );
 
   return (
-    <div className="mx-auto mt-10 max-w-sm space-y-8 border-t-2 border-ink pt-8">
+    <div className="mx-auto mt-10 max-w-sm space-y-8 border-t border-ink/15 pt-8">
       <section className="space-y-2">
         <h2 className="text-xl font-extrabold">{t("data")}</h2>
         <p>{t("dataHint")}</p>
@@ -60,7 +60,7 @@ export function AccountActions() {
             required
           />
           {state.error && <Message error>{state.error}</Message>}
-          <button className="button w-full bg-stamp hover:bg-stamp/85" disabled={pending || state.deleted}>
+          <button className="button w-full bg-stamp hover:bg-ink" disabled={pending || state.deleted}>
             {t("deleteAccount")}
           </button>
         </form>

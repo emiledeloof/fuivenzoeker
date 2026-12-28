@@ -13,7 +13,7 @@ export default async function TicketsPage() {
   const [t, title] = await Promise.all([getTranslations("tickets"), getTranslations("titles")]);
   const now = new Date();
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-2xl space-y-8">
       <h1>{title("tickets")}</h1>
       <Fuiven
         title={t("upcoming")}
@@ -32,19 +32,23 @@ async function Fuiven({ title, fuiven, empty }: Props) {
   if (fuiven.length === 0 && !empty) return null;
   return (
     <section className="space-y-4">
-      <h2 className="text-2xl font-extrabold">{title}</h2>
+      <h2 className="text-3xl">{title}</h2>
       {fuiven.length === 0 && <p>{empty}</p>}
       {fuiven.map((tickets) => {
         const { event } = tickets[0];
         return (
-          <article key={event.id} className="rounded-lg border-2 border-ink bg-white p-4">
-            {event.status === "cancelled" && <p className="font-extrabold text-stamp">{t("cancelled")}</p>}
-            <h3 className="text-xl font-bold break-words">{event.title}</h3>
-            <p>{formatDateTime(event.startsAt, locale)}</p>
-            <p className="break-words">
-              {event.venue}, {event.city}
-            </p>
-            <ul className="mt-3 divide-y border-t">
+          <article key={event.id} className="overflow-hidden rounded-2xl bg-flyer">
+            <div className="brand grooves p-5">
+              {event.status === "cancelled" && (
+                <p className="mb-2 w-fit rounded-full bg-stamp px-3 py-1 text-sm font-bold">{t("cancelled")}</p>
+              )}
+              <h3 className="text-3xl leading-none font-extrabold break-words font-stretch-75%">{event.title}</h3>
+              <p className="mt-2">{formatDateTime(event.startsAt, locale)}</p>
+              <p className="break-words">
+                {event.venue}, {event.city}
+              </p>
+            </div>
+            <ul className="divide-y divide-ink/15 px-5 py-1">
               {tickets.map(({ ticket, typeName }, index) => (
                 <li key={ticket.id}>
                   <Link href={`/tickets/${ticket.id}`} className="flex min-h-12 items-center justify-between gap-4">

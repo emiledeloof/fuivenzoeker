@@ -44,11 +44,11 @@ export default async function NotificationsPage() {
   const friendIds = new Set(friends.map((f) => f.id));
 
   return (
-    <div className="max-w-xl space-y-6">
+    <div className="mx-auto max-w-xl space-y-6">
       <h1>{title("notifications")}</h1>
       <MarkRead />
       {rows.length === 0 && <p>{t("none")}</p>}
-      <ul className="divide-y-2 divide-ink/10">
+      <ul className="divide-y divide-ink/15">
         {rows.map(({ item, actor, event, organisation, text }) => {
           const profile = actor && visibleProfile(actor, id, friendIds.has(actor.id));
           const name = profile && (profile.name ?? `@${profile.username}`);

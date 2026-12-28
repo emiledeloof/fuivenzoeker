@@ -7,7 +7,7 @@ export const generateMetadata = pageTitle("privacy");
 
 export default async function PrivacyPage() {
   return (
-    <div className="max-w-2xl space-y-8 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+    <div className="mx-auto max-w-2xl space-y-8 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
       {(await getLocale()) === "nl" ? <PrivacyNl /> : <PrivacyEn />}
     </div>
   );

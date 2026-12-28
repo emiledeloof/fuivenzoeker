@@ -41,7 +41,7 @@ export function InviteForm({ eventId, friends }: Props) {
             <legend className="sr-only">{t("whom")}</legend>
             {friends.map((friend) => (
               <label key={friend.id} className="flex min-h-12 items-center gap-3">
-                <input type="checkbox" name="friend" value={friend.id} className="size-5 shrink-0 accent-ink" />
+                <input type="checkbox" name="friend" value={friend.id} className="size-5 shrink-0 accent-brand" />
                 <Avatar name={friend.name} image={friend.image} className="size-9 text-base" />
                 <span className="min-w-0 truncate">{friend.name}</span>
               </label>
