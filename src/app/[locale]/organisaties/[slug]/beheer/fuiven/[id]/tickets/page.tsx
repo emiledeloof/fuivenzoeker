@@ -32,7 +32,7 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
   ]);
   const base = `/organisaties/${slug}/beheer/fuiven/${id}`;
   return (
-    <div className="space-y-10">
+    <div className="mx-auto max-w-2xl space-y-10">
       <div className="space-y-2">
         <Link href={base} className="link inline-flex min-h-11 items-center break-words">
           {managed.event.title}
@@ -41,9 +41,9 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-extrabold">{t("types")}</h2>
+        <h2 className="text-3xl">{t("types")}</h2>
         {types.map(({ type, taken, waiting }) => (
-          <article key={type.id} className="rounded-lg border-2 border-ink bg-white p-4">
+          <article key={type.id} className="card">
             <h3 className="text-lg font-bold break-words">{type.name}</h3>
             <p>{t("taken", { taken, capacity: type.capacity, most: type.maxPerUser })}</p>
             {waiting > 0 && <p>{t("waiting", { count: waiting })}</p>}
@@ -66,7 +66,7 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
             </details>
           </article>
         ))}
-        <details open={types.length === 0} className="rounded-lg border-2 border-dashed border-ink p-4">
+        <details open={types.length === 0} className="rounded-2xl border-2 border-dashed border-ink/25 p-4">
           <summary className="link min-h-11 cursor-pointer py-2.5">{t("addType")}</summary>
           <div className="pt-2">
             {/* A new key empties the form after a type was added. */}
@@ -76,7 +76,7 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-extrabold">{guests ? t("guests") : t("door")}</h2>
+        <h2 className="text-3xl">{guests ? t("guests") : t("door")}</h2>
         <p>{t("scanned", counts)}</p>
         <p>{t("walkIns", counts)}</p>
         <div className="flex flex-wrap gap-x-6">
@@ -108,7 +108,7 @@ export default async function ManageTicketsPage({ params, searchParams }: Props)
               <button className="button">{t("search")}</button>
             </Form>
             {guests.length === 0 && <p>{search ? t("noneFound") : t("none")}</p>}
-            <ul className="divide-y">
+            <ul className="divide-y divide-ink/15">
               {guests.slice(0, MOST_GUESTS).map((guest) => (
                 <li key={guest.ticketId} className="flex items-center justify-between gap-4 py-3">
                   <div className="min-w-0">

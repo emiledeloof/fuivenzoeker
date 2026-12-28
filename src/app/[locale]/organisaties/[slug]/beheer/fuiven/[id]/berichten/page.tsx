@@ -52,9 +52,9 @@ export default async function EventMessagesPage({ params }: Props) {
       )}
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-extrabold">{t("sent")}</h2>
+        <h2 className="text-3xl">{t("sent")}</h2>
         {messages.length === 0 && <p>{t("none")}</p>}
-        <ul className="divide-y-2 divide-ink/10">
+        <ul className="divide-y divide-ink/15">
           {messages.map(({ id, text, state, createdAt }) => (
             <li key={id} className="py-3">
               <p className="text-sm">{formatDateTime(createdAt, locale)}</p>

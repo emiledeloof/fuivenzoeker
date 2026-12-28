@@ -41,7 +41,7 @@ export default async function FriendsPage() {
   const outgoing = people.filter((p) => p.state === "outgoing");
 
   return (
-    <div className="max-w-xl space-y-10">
+    <div className="mx-auto max-w-xl space-y-10">
       <h1>{title("friends")}</h1>
       {incoming.length > 0 && (
         <Section title={t("incoming")}>
@@ -119,7 +119,7 @@ const quiet = "link min-h-11 cursor-pointer";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-2xl font-extrabold">{title}</h2>
+      <h2 className="text-3xl">{title}</h2>
       <ul className="space-y-4">{children}</ul>
     </section>
   );

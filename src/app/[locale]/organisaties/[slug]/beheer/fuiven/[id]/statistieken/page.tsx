@@ -46,7 +46,7 @@ export default async function EventStatisticsPage({ params, searchParams }: Prop
   const arrivals = arrivalRows(quarters, event);
   const share = ({ scanned, total }: typeof door) => (total ? scanned / total : 0);
   const base = `/organisaties/${slug}/beheer/fuiven/${id}`;
-  const heading = "text-2xl font-extrabold";
+  const heading = "text-3xl";
   const cell = "py-2 pl-3 text-right align-top";
 
   const comparison: [string, string, string][] = earlierTotals
@@ -115,7 +115,7 @@ export default async function EventStatisticsPage({ params, searchParams }: Prop
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y-2 divide-ink/10">
+            <tbody className="divide-y divide-ink/15">
               {types.map((type) => (
                 <tr key={type.id}>
                   <th scope="row" className="py-2 text-left font-semibold wrap-anywhere">
@@ -217,7 +217,7 @@ export default async function EventStatisticsPage({ params, searchParams }: Prop
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y-2 divide-ink/10">
+            <tbody className="divide-y divide-ink/15">
               {comparison.map(([label, mine, theirs]) => (
                 <tr key={label}>
                   <th scope="row" className="py-2 text-left font-normal">

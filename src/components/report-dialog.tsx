@@ -24,7 +24,7 @@ export function ReportDialog({ target }: Props) {
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border-2 border-ink bg-paper p-5 text-ink backdrop:bg-ink/60"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-ink/15 bg-paper p-6 text-ink backdrop:bg-ink/60"
       >
         <form
           onSubmit={(event) => {
@@ -34,7 +34,7 @@ export function ReportDialog({ target }: Props) {
           }}
           className="space-y-4"
         >
-          <h2 id={titleId} className="text-2xl font-extrabold">
+          <h2 id={titleId} className="text-3xl">
             {t("open")}
           </h2>
           {state.done ? (

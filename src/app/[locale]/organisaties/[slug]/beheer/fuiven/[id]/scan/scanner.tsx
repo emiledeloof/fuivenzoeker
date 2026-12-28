@@ -295,7 +295,7 @@ export function Scanner({ eventId, url, initialCount }: Props) {
       <div className="sticky top-0 z-10 space-y-2 bg-paper py-2">
         <div
           role="alert"
-          className={`flex min-h-40 flex-col justify-center rounded-lg border-2 border-ink p-4 text-center ${colour}`}
+          className={`flex min-h-40 flex-col justify-center rounded-2xl border border-ink/15 p-4 text-center ${colour}`}
         >
           <p className="text-4xl font-extrabold">{shown ? titles(shown.status) : t("ready")}</p>
           {shown?.status === "already" && shown.scannedAt && (
@@ -326,10 +326,10 @@ export function Scanner({ eventId, url, initialCount }: Props) {
       {connection === "no_access" && <LostScans eventId={eventId} />}
 
       {conflicts.length > 0 && (
-        <section className="space-y-3 rounded-lg border-2 border-stamp p-4">
-          <h2 className="text-2xl font-extrabold">{t("conflicts")}</h2>
+        <section className="space-y-3 rounded-2xl border-2 border-stamp p-4">
+          <h2 className="text-3xl">{t("conflicts")}</h2>
           <p role="alert">{t("conflictsHint", { count: conflicts.length })}</p>
-          <ul className="divide-y">
+          <ul className="divide-y divide-ink/15">
             {conflicts.map(({ id, typeName, at, conflict }) => (
               <li key={id} className="py-2 break-words">
                 <p className="font-semibold">{[names[id], typeName].filter(Boolean).join(", ")}</p>
@@ -371,7 +371,7 @@ export function Scanner({ eventId, url, initialCount }: Props) {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-extrabold">{t("search")}</h2>
+        <h2 className="text-3xl">{t("search")}</h2>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -395,7 +395,7 @@ export function Scanner({ eventId, url, initialCount }: Props) {
         </form>
         {connection === "offline" && <Message>{t("searchOffline")}</Message>}
         {guests?.length === 0 && <Message>{t("noneFound")}</Message>}
-        <ul className="divide-y">
+        <ul className="divide-y divide-ink/15">
           {guests?.map((guest) => (
             <li key={guest.ticketId} className="flex items-center justify-between gap-4 py-3">
               <div className="min-w-0">

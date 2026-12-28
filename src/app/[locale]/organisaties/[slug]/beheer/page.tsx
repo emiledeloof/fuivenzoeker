@@ -57,7 +57,7 @@ export default async function ManagePage({ params }: PageProps<"/[locale]/organi
       </header>
 
       {!approvedAt && (
-        <section className="space-y-2 rounded-lg border-2 border-ink bg-flyer p-4">
+        <section className="space-y-2 rounded-2xl bg-flyer p-4">
           <h2 className="text-xl font-extrabold">{t("waiting")}</h2>
           <p>{t("waitingExplanation")}</p>
           {isEditor && !isAdmin && <p>{t("waitingEditor")}</p>}
@@ -73,14 +73,14 @@ export default async function ManagePage({ params }: PageProps<"/[locale]/organi
       )}
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-extrabold">{t("events")}</h2>
+        <h2 className="text-3xl">{t("events")}</h2>
         {isEditor && (
           <Link href={`/organisaties/${slug}/beheer/fuiven/nieuw`} className="button">
             {title("newEvent")}
           </Link>
         )}
         {events.length > 0 ? (
-          <ul className="divide-y-2 divide-ink border-y-2 border-ink">
+          <ul className="divide-y divide-ink/15 border-y border-ink/15">
             {events.map((item) => (
               <li key={item.id} className="space-y-1 py-4">
                 <h3 className="text-lg font-bold break-words">
@@ -117,7 +117,7 @@ export default async function ManagePage({ params }: PageProps<"/[locale]/organi
         <>
           <Members organisationId={id} slug={slug} viewerId={user.id} />
           <section className="max-w-sm space-y-4">
-            <h2 className="text-2xl font-extrabold">{t("details")}</h2>
+            <h2 className="text-3xl">{t("details")}</h2>
             <ActionForm action={updateOrganisation.bind(null, slug)} className="mb-2 space-y-5">
               <OrganisationFields name={name} description={description} hasLogo={logo !== null} />
               <button className="button w-full">{t("save")}</button>

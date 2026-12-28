@@ -20,7 +20,7 @@ export async function NotificationBell({ userId }: { userId: string }) {
         />
       </svg>
       {unread > 0 && (
-        <span className="absolute top-0 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-stamp px-1 text-xs font-bold text-white">
+        <span className="absolute top-0 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-flyer px-1 text-xs font-bold text-ink">
           {unread > 99 ? "99+" : unread}
         </span>
       )}

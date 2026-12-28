@@ -32,7 +32,7 @@ export function EventFields({ event }: { event?: Omit<Event, "startsAt" | "endsA
         <img
           src={`/uploads/${event.poster}`}
           alt={t("currentPoster")}
-          className="max-h-64 rounded-lg border-2 border-ink"
+          className="max-h-64 rounded-2xl border border-ink/15"
         />
       )}
       <Field

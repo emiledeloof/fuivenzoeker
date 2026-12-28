@@ -1,33 +1,83 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-bricolage);
-  --color-ink: #17130f;
-  --color-paper: #fffdf5;
-  --color-flyer: #ffd21f;
-  --color-stamp: #c8321f;
+  --font-sans: var(--font-archivo);
+  --color-ink: #14123a;
+  --color-paper: #ffffff;
+  --color-brand: #2b34e0;
+  --color-flyer: #ffb3d9;
+  --color-tangerine: #ff9142;
+  --color-stamp: #c4261d;
 }
 
 @layer base {
   body {
     @apply bg-paper text-ink;
   }
+  h1,
+  h2 {
+    @apply font-extrabold text-balance font-stretch-75%;
+  }
   h1 {
-    @apply text-4xl leading-none font-extrabold tracking-tight text-balance;
+    @apply text-5xl leading-[0.95];
   }
   :focus-visible {
     @apply outline-3 outline-offset-2 outline-ink;
+  }
+  ::selection {
+    @apply bg-flyer text-ink;
   }
 }
 
 @layer components {
   .button {
-    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg bg-ink px-5 font-bold text-paper hover:bg-ink/85 disabled:cursor-wait disabled:opacity-60;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-brand px-6 font-bold text-paper transition-colors hover:bg-ink disabled:cursor-wait disabled:opacity-60;
   }
   .input {
-    @apply min-h-12 w-full rounded-lg border-2 border-ink bg-white px-3 text-base;
+    @apply min-h-12 w-full rounded-xl border border-ink/50 bg-white px-4 text-base text-ink;
   }
   .link {
-    @apply font-semibold underline underline-offset-4;
+    @apply font-semibold underline decoration-current/40 underline-offset-4 hover:decoration-current;
+  }
+  .card {
+    @apply rounded-2xl border border-ink/15 bg-white p-5;
+  }
+  /* A choice that is on or off. */
+  .toggle {
+    @apply inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-ink/50 bg-white px-5 font-bold text-ink hover:border-ink disabled:cursor-wait disabled:opacity-60 aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-paper;
+  }
+  .brand {
+    @apply bg-brand text-paper;
+    :focus-visible {
+      @apply outline-paper;
+    }
+    .button {
+      @apply bg-flyer text-ink hover:bg-paper;
+    }
+  }
+  /* Colours the full width of the window, whatever the width of the column. */
+  .band {
+    box-shadow: 0 0 0 100vmax var(--color-brand);
+    clip-path: inset(0 -100vmax);
+  }
+  /* The grooves of a record, turning in from the corner. */
+  .grooves {
+    --groove: color-mix(in srgb, currentColor 25%, transparent);
+    background-image: radial-gradient(
+      circle at 100% 0,
+      transparent 0px 24px,
+      var(--groove) 24px 28px,
+      transparent 28px 44px,
+      var(--groove) 44px 48px,
+      transparent 48px 64px,
+      var(--groove) 64px 68px,
+      transparent 68px 84px,
+      var(--groove) 84px 88px,
+      transparent 88px 104px,
+      var(--groove) 104px 108px,
+      transparent 108px 124px,
+      var(--groove) 124px 128px,
+      transparent 128px
+    );
   }
 }
