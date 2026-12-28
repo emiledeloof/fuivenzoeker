@@ -46,5 +46,5 @@ function redirectTo(path: string, request: NextRequest) {
 
 // Not by file extension: a username in an address can hold a dot.
 export const config = {
-  matcher: "/((?!api/|uploads/|_next/|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$).*)",
+  matcher: "/((?!api/|uploads/|_next/|icon\\.svg$|robots\\.txt$|sitemap\\.xml$).*)",
 };
